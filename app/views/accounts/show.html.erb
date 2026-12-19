@@ -11,6 +11,8 @@
         <h2 class="h5 mt-4">Reading</h2>
         <div class="row g-2 mb-3">
           <div class="col-6"><%= f.label :reading_goal, "Books to read each year", class: "form-label" %><%= f.number_field :reading_goal, class: "form-control", min: 1, max: 1000, inputmode: "numeric", placeholder: "No goal" %></div>
+          <div class="col-6"><%= f.label :reminder_time, "Remind me at", class: "form-label" %><%= f.time_field :reminder_time, class: "form-control", required: true %></div>
+          <div class="form-text">Times are in <%= Time.zone.name %>. Reminders only arrive on devices where you turn them on.</div>
         </div>
         <h2 class="h5 mt-4">Change password</h2>
         <div class="mb-3"><%= label_tag :current_password, "Current password", class: "form-label" %><%= password_field_tag :current_password, nil, class: "form-control", autocomplete: "current-password" %></div>
@@ -23,6 +25,17 @@
     </div></div>
   </div>
   <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body" data-controller="push" data-push-key-value="<%= Push::Keys.pair.public_key %>">
+      <h2 class="h5">Due-date reminders</h2>
+      <p class="small text-body-secondary mb-2">A notification once a day, only when a book you borrowed is overdue or due soon, or one you reserved is back. Nothing to do means no message.</p>
+      <p class="small mb-2" data-push-target="status" aria-live="polite">Checking…</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-primary" data-action="push#enable" data-push-target="enable" hidden><i class="bi bi-bell"></i> Turn on reminders</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="push#test" data-push-target="test" hidden>Send a test</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="push#disable" data-push-target="disable" hidden>Turn off on this device</button>
+      </div>
+      <p class="small text-body-secondary mt-2 mb-0">You have <%= pluralize(current_member.push_subscriptions.count, "device") %> registered.</p>
+    </div></div>
     <div class="card mb-3"><div class="card-body" data-controller="theme">
       <h2 class="h5">Appearance</h2>
       <p class="small text-body-secondary mb-2">System follows your phone's light or dark setting. The choice is saved on this device.</p>

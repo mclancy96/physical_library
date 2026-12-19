@@ -51,6 +51,12 @@ Rails.application.routes.draw do
 
   resource :audit, only: :show
   resource :stats, only: :show
+  resources :push_subscriptions, only: :create do
+    collection do
+      delete :destroy
+      post :test
+    end
+  end
   resource :export, only: :show
 
   get "offline" => "offline#show"

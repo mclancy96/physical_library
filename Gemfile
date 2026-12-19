@@ -58,3 +58,7 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+# Web Push for due-date reminder notifications. Pin openssl to the version that ships with Ruby so the Docker build needs no compiler for it.
+gem "openssl", "3.2.0"
+gem "web-push", "~> 3.1"

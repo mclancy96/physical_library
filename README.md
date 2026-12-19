@@ -98,9 +98,21 @@ Tailscale is already set up for the Pimsleur app, so this is the same container 
 | `HARDCOVER_TOKEN` | *(optional)* your Hardcover API token | Fills in book series and missing covers (see below) |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | unset | Send password-reset emails (e.g. Gmail with an app password). Without these, reset links are written to the container log (`docker logs library`), and an admin can set a new password in Members |
 | `SECRET_KEY_BASE` | auto-generated | Generated on first boot and saved in the storage folder if you don't set it |
+| `REMINDERS` | on | Set to `off` to stop the due-date reminder scheduler |
+| `VAPID_SUBJECT` | `mailto:admin@example.com` | Contact sent to push services with reminders. Set your own address if you want; nothing personal is sent by default |
 | `RAILS_FORCE_SSL` / `RAILS_ASSUME_SSL` | `false` | Turn on if you put it behind your own HTTPS reverse proxy |
 
 The NAS needs internet access to look books up and download covers: `openlibrary.org`, `covers.openlibrary.org`, and `archive.org`, which is where Open Library stores its cover images. With a Hardcover token it also needs `api.hardcover.app` and `assets.hardcover.app` (covers).
+
+## Everyday use
+
+- **Layout:** a list on phones and a cover grid on larger screens (switch with the toggle; it's remembered). Filter chips cover Reading, Read, Unread, Liked, Lent out, No cover and Wishlist, and more books load as you scroll. Search updates as you type and also matches series, shelf and publisher.
+- **Dark mode:** Account → Appearance (System, Light or Dark).
+- **Wishlist:** books you don't own yet. LibraryThing wishlist rows are imported this way. They're kept out of the normal lists and counts, but searchable, and the offline "Do I own this?" scan says "On your wishlist".
+- **Reading goal and stats:** set a yearly goal under Account. Home shows progress, and **Stats** has books per year, top authors and genres, and page totals.
+- **Export:** Account → Export downloads your whole catalog as CSV.
+- **Scanning several books:** on Scan, turn on **Keep scanning** to add a stack of books in a row (admins add; members just check), with Undo for each.
+- **Due-date reminders:** under Account → Due-date reminders, turn on notifications and pick the time. You're told once a day when a book is overdue or due soon, or when a book you reserved is back, and nothing is sent on days with nothing to say. They need the Home Screen app over HTTPS, and the container must reach `web.push.apple.com` (and `fcm.googleapis.com` for other devices). Tapping a reminder away from home needs Tailscale connected. The signing keys are created on first start and kept in the storage folder (`vapid_keys.json`).
 
 ## Importing from LibraryThing
 

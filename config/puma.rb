@@ -34,6 +34,9 @@ port ENV.fetch("PORT", 3000)
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
+# Due-date reminder notifications: a small thread that checks once a minute (see Reminders::Scheduler).
+on_booted { Reminders::Scheduler.start } unless ENV["REMINDERS"] == "off"
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]

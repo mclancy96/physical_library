@@ -109,3 +109,32 @@ function withTimeout(promise, ms) {
     promise.then((v) => { clearTimeout(timer); resolve(v) }, (e) => { clearTimeout(timer); reject(e) })
   })
 }
+
+// ---- Due-date reminder notifications (sent by the server, see Reminders::Dispatcher) ----
+self.addEventListener("push", (event) => {
+  let data = {}
+  try { data = event.data ? event.data.json() : {} } catch (_) { data = { body: event.data && event.data.text() } }
+  event.waitUntil(self.registration.showNotification(data.title || "Millian Library", {
+    body: data.body || "",
+    icon: "/icon.png",
+    tag: data.tag || "reminder",        // a newer reminder replaces an older one instead of stacking
+    renotify: false,
+    data: { url: data.url || "/" }
+  }).catch(() => {}))
+})
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+  const target = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true })
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+        await client.focus()
+        if ("navigate" in client) return client.navigate(target)
+        return
+      }
+    }
+    return self.clients.openWindow(target)
+  })())
+})

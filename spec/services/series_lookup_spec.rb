@@ -59,6 +59,37 @@ RSpec.describe SeriesLookup do
       expect(b.reload.series_checked_at).to be_nil
     end
 
+    it "re-checks books without a series or number when asked, filling gaps but never replacing" do
+      checked = 2.days.ago
+      without = book("Late series", "9780345539786", series_checked_at: checked)
+      numberless = book("Numberless", "9781111111111", series: Series.named("Red Rising Saga"), series_checked_at: checked)
+      other = book("Other name", "9782222222222", series: Series.named("My Own Name"), series_checked_at: checked)
+      complete = book("Complete", "9783333333333", series: Series.named("Done"), series_position: 1, series_checked_at: checked)
+      allow(client).to receive(:series_for).with(%w[9780345539786 9781111111111 9782222222222]).and_return(
+        "9780345539786" => [ E.new("Red Rising Saga", 1, 6) ],
+        "9781111111111" => [ E.new("red rising saga", 2, 6) ],
+        "9782222222222" => [ E.new("Something Else", 3, 6) ]
+      )
+
+      expect(described_class.new(client: client).call(described_class.pending(recheck: true))).to eq(2)
+
+      expect(without.reload.series.name).to eq("Red Rising Saga")
+      expect(numberless.reload.series_position).to eq(2)
+      expect(other.reload.series.name).to eq("My Own Name")
+      expect(other.series_position).to be_nil
+      expect(complete.reload.series_checked_at).to be_within(1.minute).of(checked)
+    end
+
+    it "replaces an existing series only when told to overwrite" do
+      b = book("Wrong", "9780345539786", series: Series.named("Wrong Series"), series_position: 9)
+      allow(client).to receive(:series_for).and_return("9780345539786" => [ E.new("Red Rising Saga", 1, 6) ])
+      described_class.new(client: client).call(Book.where(id: b.id))
+      expect(b.reload.series.name).to eq("Wrong Series")
+      described_class.new(client: client, overwrite: true).call(Book.where(id: b.id))
+      expect(b.reload.series.name).to eq("Red Rising Saga")
+      expect(b.series_position).to eq(1)
+    end
+
     it "sends at most one batch of ISBNs per request" do
       120.times { |i| book("B#{i}", "97800000#{format('%05d', i)}") }
       sizes = []

@@ -3,18 +3,27 @@
   <h1>LibraryThing imports</h1>
   <%= link_to "New import", new_admin_import_path, class: "btn btn-info" %>
 </div>
-<div class="card mb-3"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-  <div>
-    <strong>Series lookup (Hardcover)</strong>
-    <div class="small text-body-secondary">
-      <% if Hardcover.configured? %>
-        <%= pluralize(@pending_series, "book") %> not checked yet. Each book is asked about once, in batches of <%= Hardcover::BATCH %>, well inside Hardcover's free limits.
-      <% else %>
-        Not set up. Add a free Hardcover API token as <code>HARDCOVER_TOKEN</code> (see the README).
-      <% end %>
-    </div>
+<div class="card mb-3"><div class="card-body">
+  <strong>Series lookup (Hardcover)</strong>
+  <div class="small text-body-secondary mb-2">
+    <% if Hardcover.configured? %>
+      New books are asked about once, in batches of <%= Hardcover::BATCH %>, well inside Hardcover's free limits. Re-checking asks again about books still missing a series or number, to pick up Hardcover's newer data. Series you set yourself are never replaced.
+    <% else %>
+      Not set up. Add a free Hardcover API token as <code>HARDCOVER_TOKEN</code> (see the README).
+    <% end %>
   </div>
-  <%= button_to "Look up series", admin_series_lookup_path, class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @pending_series.zero? %>
+  <div class="d-flex flex-wrap gap-2">
+    <%= button_to "Look up new books (#{@pending_series})", admin_series_lookup_path, class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @pending_series.zero? %>
+    <%= button_to "Re-check books without a series or number (#{@recheck_series})", admin_series_lookup_path(recheck: 1), class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @recheck_series.zero?, form: { data: { turbo_confirm: "Ask Hardcover again about #{@recheck_series} books? That is about #{(@recheck_series / Hardcover::BATCH.to_f).ceil} requests." } } %>
+  </div>
+</div></div>
+<div class="card mb-3"><div class="card-body">
+  <strong>Cover art (Open Library)</strong>
+  <div class="small text-body-secondary mb-2">Covers are fetched about one book a second in the background. A cover that can't be downloaded never removes the one you have.</div>
+  <div class="d-flex flex-wrap gap-2">
+    <%= button_to "Fetch missing covers (#{@missing_covers})", admin_cover_refresh_path, class: "btn btn-outline-primary", disabled: @missing_covers.zero? %>
+    <%= button_to "Replace all covers", admin_cover_refresh_path(replace: 1), class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Download a fresh cover for every book with an ISBN, replacing the current ones? This takes about #{(Book.count / 60.0).ceil} minutes." } } %>
+  </div>
 </div></div>
 <% if @imports.any? %>
   <div class="list-group">

@@ -57,6 +57,7 @@
 
     <%= link_to "Edit book", edit_book_path(@book), class: "btn btn-primary" %>
     <% if admin? %>
+      <%= button_to "Refresh cover & series", refresh_book_path(@book), class: "btn btn-outline-secondary", form: { class: "d-inline", data: { turbo_confirm: "Fetch a fresh cover and series for this book? The current cover and series are replaced when something is found." } } %>
       <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete book</button>
       <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
         <div class="modal-dialog"><div class="modal-content">

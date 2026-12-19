@@ -20,7 +20,10 @@ Rails.application.routes.draw do
     resource :read_status, only: %i[update]
     resources :borrowings, only: %i[create]
     resources :reservations, only: %i[create]
-    member { post :fetch_cover }
+    member do
+      post :fetch_cover
+      post :refresh
+    end
   end
   resources :borrowings, only: %i[index] do
     member { patch :return }
@@ -40,6 +43,7 @@ Rails.application.routes.draw do
     resource :settings, only: %i[show update]
     resources :imports, only: %i[index new create show]
     resource :series_lookup, only: :create
+    resource :cover_refresh, only: :create
   end
 
   get "offline" => "offline#show"

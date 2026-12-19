@@ -1,6 +1,6 @@
 class BooksController < ApplicationController
-  before_action :set_book, only: %i[show edit update destroy fetch_cover]
-  before_action :require_admin, only: %i[destroy]
+  before_action :set_book, only: %i[show edit update destroy fetch_cover refresh]
+  before_action :require_admin, only: %i[destroy refresh]
 
   SORTS = {
     "title" => -> { Arel.sql("LOWER(books.title)") },
@@ -90,6 +90,26 @@ class BooksController < ApplicationController
     else
       redirect_to @book, alert: "No cover found on Open Library."
     end
+  end
+
+  # Admin: asks Open Library for a fresh cover and Hardcover for the series, replacing what is there.
+  def refresh
+    notes = []
+    if @book.isbn13.blank? && @book.isbn10.blank?
+      notes << "no ISBN, so nothing to look up"
+    else
+      notes << (CoverFetcher.new(@book).call(force: true) ? "cover updated" : "no cover found")
+      if Hardcover.configured?
+        begin
+          SeriesLookup.new(overwrite: true).call(Book.where(id: @book.id).where.not(isbn13: nil))
+          @book.reload
+          notes << (@book.series ? "series: #{@book.series_label}" : "no series found")
+        rescue Hardcover::Error => e
+          notes << "series lookup failed (#{e.message})"
+        end
+      end
+    end
+    redirect_to @book, notice: "Refreshed: #{notes.join("; ")}."
   end
 
   private

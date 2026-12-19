@@ -60,8 +60,11 @@ async function cacheCovers(books) {
   for (const request of await cache.keys()) if (!wanted.has(request.url)) await cache.delete(request)
   const missing = []
   for (const url of wanted) if (!(await cache.match(url))) missing.push(url)
-  for (let i = 0; i < missing.length; i += 6) {
-    await Promise.all(missing.slice(i, i + 6).map(async (url) => {
+  // Two at a time with a short rest: every thumbnail may have to be generated on the NAS the first time, and
+  // that must not starve the pages being browsed.
+  for (let i = 0; i < missing.length; i += 2) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 250))
+    await Promise.all(missing.slice(i, i + 2).map(async (url) => {
       try {
         const r = await fetch(url, { credentials: "same-origin" })
         if (r.ok && r.status === 200) await cache.put(url, r)

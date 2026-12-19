@@ -109,7 +109,7 @@ function bookRow(book) {
   const status = book.mine && book.mine.status !== "unread" ? `<span class="badge text-bg-${book.mine.status === "completed" ? "success" : book.mine.status === "reading" ? "primary" : "secondary"} ms-1">${statusLabel(book.mine.status)}</span>` : ""
   return `<a href="#/book/${book.id}" class="list-group-item list-group-item-action offline-book">
     ${cover(book)}
-    <div class="flex-grow-1 min-w-0"><div class="fw-semibold">${esc(book.title)}${status}</div>
+    <div class="flex-grow-1 min-w-0"><div class="fw-semibold">${esc(book.title)}${status}${book.owned === false ? `<span class="badge text-bg-warning ms-1">Wishlist</span>` : ""}</div>
       <div class="small text-body-secondary">${esc((book.authors || []).join(", ") || "Unknown author")}</div>
       ${book.series ? `<div class="small">${esc(book.series)}${book.series_number != null ? `, book ${esc(book.series_number)}` : ""}</div>` : ""}
       ${book.shelf || book.dewey ? `<div class="small">${esc([book.shelf, book.dewey].filter(Boolean).join(" · "))}</div>` : ""}
@@ -210,7 +210,8 @@ function wireScan(queue) {
 function showResult(el, isbn, queue) {
   const book = catalog && findByIsbn(catalog.books, isbn)
   if (book) {
-    el.innerHTML = `<div class="alert alert-success owned-result"><i class="bi bi-check-circle-fill"></i> <strong>You own this.</strong>
+    const wished = book.owned === false
+    el.innerHTML = `<div class="alert ${wished ? "alert-warning" : "alert-success"} owned-result"><i class="bi ${wished ? "bi-bookmark-star-fill" : "bi-check-circle-fill"}"></i> <strong>${wished ? "On your wishlist." : "You own this."}</strong>
       <a href="#/book/${book.id}" class="list-group-item list-group-item-action offline-book mt-2 bg-transparent border-0 p-0">${cover(book)}
       <div><div class="fw-semibold">${esc(book.title)}</div><div class="small">${esc((book.authors || []).join(", "))}</div>
       ${book.shelf ? `<div class="small">Shelf: ${esc(book.shelf)}</div>` : ""}

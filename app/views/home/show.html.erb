@@ -10,6 +10,16 @@
   <% end %>
 </div>
 
+<% if current_member.reading_goal %>
+  <% goal = current_member.reading_goal; pct = [ (@goal_done * 100.0 / goal).round, 100 ].min %>
+  <%= link_to stats_path, class: "goal-card card text-decoration-none mb-4" do %>
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between small"><strong><%= Date.current.year %> reading goal</strong><span><%= @goal_done %> of <%= goal %> books</span></div>
+      <div class="progress mt-1" role="progressbar" aria-label="Reading goal" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" style="height: 8px"><div class="progress-bar bg-success" style="width: <%= pct %>%"></div></div>
+    </div>
+  <% end %>
+<% end %>
+
 <% if @borrowings.any? || @reservations.any? %>
   <section class="mb-4">
     <h2 class="h5">Your loans</h2>

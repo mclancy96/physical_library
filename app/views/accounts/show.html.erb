@@ -8,6 +8,10 @@
         <div class="mb-3"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control", autocomplete: "username" %></div>
         <div class="mb-3"><%= f.label :email, class: "form-label" %><%= f.email_field :email, class: "form-control", autocomplete: "email" %>
           <div class="form-text">Used to sign in and for password-reset emails.</div></div>
+        <h2 class="h5 mt-4">Reading</h2>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><%= f.label :reading_goal, "Books to read each year", class: "form-label" %><%= f.number_field :reading_goal, class: "form-control", min: 1, max: 1000, inputmode: "numeric", placeholder: "No goal" %></div>
+        </div>
         <h2 class="h5 mt-4">Change password</h2>
         <div class="mb-3"><%= label_tag :current_password, "Current password", class: "form-label" %><%= password_field_tag :current_password, nil, class: "form-control", autocomplete: "current-password" %></div>
         <div class="row g-2 mb-3">
@@ -40,6 +44,8 @@
     </div></div>
     <div class="list-group">
       <%= link_to "My shelf", member_path(current_member), class: "list-group-item list-group-item-action" %>
+      <%= link_to "Reading stats", stats_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Export my library (CSV)", export_path(format: :csv), class: "list-group-item list-group-item-action", data: { turbo: false } %>
       <%= link_to "Members", members_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Authors", authors_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Series", series_index_path, class: "list-group-item list-group-item-action" %>

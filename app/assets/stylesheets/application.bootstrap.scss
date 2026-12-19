@@ -158,3 +158,16 @@ turbo-frame.books-more[complete] { display: contents; }
 }
 .navbar { view-transition-name: topbar; }
 .tabbar { view-transition-name: tabbar; }
+
+// Stats charts (plain CSS, no chart library)
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 140px; }
+.bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.bar { width: 100%; background: var(--bs-primary); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+.bar-count { font-size: .7rem; color: var(--bs-secondary-color); }
+.bar-label { font-size: .7rem; color: var(--bs-secondary-color); margin-top: 2px; }
+.hbar { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; font-size: .85rem; }
+.hbar-label { flex: 0 0 3.2rem; }
+.hbar-track { flex: 1; background: var(--bs-tertiary-bg); border-radius: 3px; height: 14px; overflow: hidden; }
+.hbar-fill { background: var(--bs-primary); height: 100%; opacity: .85; }
+.hbar-n { flex: 0 0 2rem; text-align: right; color: var(--bs-secondary-color); }
+.goal-card:hover { border-color: var(--bs-primary); }

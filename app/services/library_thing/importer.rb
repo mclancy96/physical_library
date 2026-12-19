@@ -3,7 +3,7 @@ module LibraryThing
   # then ISBN, then title + first author; only blank fields are filled in so your edits are kept.
   # Reading dates, ratings and "Currently reading" become the importing member's reading history.
   class Importer
-    SKIP_COLLECTIONS = [ "wishlist", "read but unowned", "favorites (unowned)" ].freeze
+    SKIP_COLLECTIONS = [ "read but unowned", "favorites (unowned)" ].freeze
 
     def initialize(import)
       @import = import
@@ -38,6 +38,8 @@ module LibraryThing
       book = find_existing(row, series)
       created = book.nil?
       book ||= Book.new
+      # A row that is only on the wishlist is a book you want, not one you own.
+      book.owned = false if created && collections.include?("wishlist") && (collections - [ "wishlist" ]).empty?
       # The same book listed twice in one export is two copies, not a duplicate.
       book.copies += 1 if !created && @created_ids.include?(book.id)
       Book.transaction do

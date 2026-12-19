@@ -49,6 +49,8 @@ Rails.application.routes.draw do
   end
 
   resource :audit, only: :show
+  resource :stats, only: :show
+  resource :export, only: :show
 
   get "offline" => "offline#show"
   get "offline/catalog" => "offline#catalog"

@@ -7,6 +7,7 @@
       <ul class="dropdown-menu dropdown-menu-end">
         <li><%= link_to "Edit book", edit_book_path(@book), class: "dropdown-item" %></li>
         <li><%= button_to "Refresh cover & series", refresh_book_path(@book), class: "dropdown-item", form: { data: { turbo_confirm: "Fetch a fresh cover and series for this book? The current cover and series are replaced when something is found." } } %></li>
+        <li><%= button_to (@book.owned? ? "Move to wishlist" : "Mark as owned"), book_path(@book), method: :patch, params: { book: { owned: !@book.owned? } }, class: "dropdown-item" %></li>
         <li><%= link_to "Add another book", new_book_path, class: "dropdown-item" %></li>
         <li><hr class="dropdown-divider"></li>
         <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete book</button></li>
@@ -28,7 +29,7 @@
     <% end %>
   </div>
   <div class="book-head-info text-start">
-    <h1 class="book-title"><%= @book.title %></h1>
+    <h1 class="book-title"><%= @book.title %><% unless @book.owned? %> <span class="badge text-bg-warning align-middle fs-6">Wishlist</span><% end %></h1>
     <% if @book.subtitle.present? %><p class="lead fs-6 mb-1"><%= @book.subtitle %></p><% end %>
     <p class="mb-2">
       <% if @book.authors.any? %>

@@ -9,6 +9,10 @@ class Member < ApplicationRecord
   has_many :borrowed_books, through: :active_borrowings, source: :book
   has_many :reservations, dependent: :destroy
   has_many :read_statuses, dependent: :destroy
+  has_many :push_subscriptions, dependent: :destroy
+  validates :reading_goal, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 1000 }, allow_nil: true
+  validates :reminder_time, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/, message: "must be a time like 09:00" }
+  normalizes :reading_goal, with: ->(v) { v.presence }
   has_many :created_books, class_name: "Book", foreign_key: :created_by_id, inverse_of: :created_by, dependent: :nullify
 
   normalizes :email, with: ->(e) { e.strip.downcase }

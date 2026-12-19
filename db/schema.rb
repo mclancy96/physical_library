@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_190000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -107,11 +107,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_180000) do
     t.datetime "series_checked_at"
     t.integer "publisher_id"
     t.integer "shelf_id"
+    t.boolean "owned", default: true, null: false
     t.index ["created_by_id"], name: "index_books_on_created_by_id"
     t.index ["dewey_code_id"], name: "index_books_on_dewey_code_id"
     t.index ["isbn10"], name: "index_books_on_isbn10", unique: true, where: "isbn10 IS NOT NULL"
     t.index ["isbn13"], name: "index_books_on_isbn13", unique: true, where: "isbn13 IS NOT NULL"
     t.index ["librarything_id"], name: "index_books_on_librarything_id", unique: true, where: "librarything_id IS NOT NULL"
+    t.index ["owned"], name: "index_books_on_owned"
     t.index ["publisher_id"], name: "index_books_on_publisher_id"
     t.index ["series_id"], name: "index_books_on_series_id"
     t.index ["shelf_id"], name: "index_books_on_shelf_id"
@@ -188,6 +190,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_180000) do
     t.date "joined_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "reading_goal"
+    t.string "reminder_time", default: "09:00", null: false
+    t.date "last_reminded_on"
     t.index ["email"], name: "index_members_on_email", unique: true
     t.index ["name"], name: "index_members_on_name", unique: true
   end
@@ -201,6 +206,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_180000) do
     t.index "LOWER(name)", name: "index_publishers_on_lower_name", unique: true
     t.index ["created_by_id"], name: "index_publishers_on_created_by_id"
     t.index ["updated_by_id"], name: "index_publishers_on_updated_by_id"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.integer "member_id", null: false
+    t.text "endpoint", null: false
+    t.string "p256dh", null: false
+    t.string "auth", null: false
+    t.string "user_agent"
+    t.datetime "last_success_at"
+    t.integer "failures_count", default: 0, null: false
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_push_subscriptions_on_created_by_id"
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["member_id"], name: "index_push_subscriptions_on_member_id"
+    t.index ["updated_by_id"], name: "index_push_subscriptions_on_updated_by_id"
   end
 
   create_table "read_statuses", force: :cascade do |t|
@@ -305,6 +328,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_180000) do
   add_foreign_key "likes", "members", on_delete: :cascade
   add_foreign_key "publishers", "members", column: "created_by_id"
   add_foreign_key "publishers", "members", column: "updated_by_id"
+  add_foreign_key "push_subscriptions", "members"
+  add_foreign_key "push_subscriptions", "members", column: "created_by_id"
+  add_foreign_key "push_subscriptions", "members", column: "updated_by_id"
   add_foreign_key "read_statuses", "books", on_delete: :cascade
   add_foreign_key "read_statuses", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "read_statuses", "members", column: "updated_by_id", on_delete: :nullify

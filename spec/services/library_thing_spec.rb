@@ -18,10 +18,10 @@ RSpec.describe LibraryThing::Importer do
     DeweyCode.create!(code: "823.912", level: 5)
   end
 
-  it "imports a UTF-16 tab-delimited export, skipping the wishlist" do
+  it "imports a UTF-16 tab-delimited export, keeping wishlist rows as books you don't own" do
     result = import("librarything.tsv")
     expect(result).to be_finished
-    expect(result.created_count).to eq(2)
+    expect(result.created_count).to eq(3)
     hobbit = Book.find_by!(librarything_id: "101")
     expect(hobbit).to have_attributes(title: "The Hobbit", isbn13: "9780618260300", publication_year: 1937, page_count: 300)
     expect(hobbit.publisher).to be_a(Publisher).and have_attributes(name: "Houghton Mifflin")
@@ -32,7 +32,9 @@ RSpec.describe LibraryThing::Importer do
     expect(DeweyCode.find_by(code: "823.912").description).to eq("Fiction")
     expect(admin.reading_status_for(hobbit)).to have_attributes(status: "completed", rating: 5, finished_on: Date.new(2023, 2, 20))
     expect(admin.reading_status_for(Book.find_by!(title: "Origin"))).to be_reading
-    expect(Book.where(title: "Wish Book")).to be_empty
+    expect(Book.find_by!(title: "Wish Book")).not_to be_owned
+    expect(hobbit).to be_owned
+    expect(Book.owned.count).to eq(2)
   end
 
   it "matches authors to existing ones instead of making lookalikes, and logs the match" do

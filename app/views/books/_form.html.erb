@@ -5,6 +5,13 @@
     <% if @cover_url.present? %>
       <div class="col-12 text-center"><img src="<%= @cover_url %>" alt="Cover from Open Library" class="img-thumbnail" style="max-height: 220px"></div>
     <% end %>
+    <div class="col-12">
+      <div class="form-check form-switch">
+        <%= f.check_box :owned, class: "form-check-input", role: "switch" %>
+        <%= f.label :owned, "I own this book", class: "form-check-label" %>
+      </div>
+      <div class="form-text">Turn it off to keep it on your wishlist instead.</div>
+    </div>
     <div class="col-md-8"><%= f.label :title, class: "form-label" %><%= f.text_field :title, class: "form-control", required: true %></div>
     <div class="col-md-4"><%= f.label :subtitle, class: "form-label" %><%= f.text_field :subtitle, class: "form-control" %></div>
     <div class="col-md-8">

@@ -4,7 +4,7 @@ class BooksController < ApplicationController
   before_action :require_admin, except: %i[index show scan lookup]
 
   PER_PAGE = 24
-  FILTERS = [ [ "All", "" ], [ "Reading", "reading" ], [ "Read", "read" ], [ "Unread", "unread" ], [ "Liked", "liked" ], [ "Lent out", "borrowed" ], [ "No cover", "no_cover" ] ].freeze
+  FILTERS = [ [ "All", "" ], [ "Reading", "reading" ], [ "Read", "read" ], [ "Unread", "unread" ], [ "Liked", "liked" ], [ "Lent out", "borrowed" ], [ "No cover", "no_cover" ], [ "Wishlist", "wishlist" ] ].freeze
 
   SORTS = {
     "title" => -> { Arel.sql("LOWER(books.title)") },
@@ -21,6 +21,8 @@ class BooksController < ApplicationController
     scope = Book.search(@query).includes(:authors, :series, :shelf, :read_statuses, :reservations, borrowings: :member, cover_image_attachment: :blob)
     scope = scope.joins(:book_genres).where(book_genres: { genre_id: params[:genre_id] }) if params[:genre_id].present?
     scope = scope.where(series_id: params[:series_id]) if params[:series_id].present?
+    # Your wishlist is its own view; searching still finds a wishlist book so you can tell you already want it.
+    scope = scope.owned unless params[:filter] == "wishlist" || @query.present?
     scope = filter(scope, params[:filter])
     @books = scope.reorder(SORTS[@sort].call).paginate(page: params[:page], per_page: PER_PAGE)
     @total = scope.count(:id)
@@ -50,7 +52,7 @@ class BooksController < ApplicationController
       return redirect_to new_book_path, alert: "Enter an ISBN or Open Library ID."
     end
     if params[:isbn].present? && (existing = Book.find_by_isbn(params[:isbn]))
-      return redirect_to existing, notice: "You already have this book."
+      return redirect_to existing, notice: existing.owned? ? "You already have this book." : "This book is on your wishlist."
     end
     # Members can check whether a book is owned; only an admin gets the add-a-book form.
     return redirect_to scan_books_path, alert: "That book isn't in the library yet. Ask an admin to add it." unless admin?
@@ -137,13 +139,14 @@ class BooksController < ApplicationController
     when "borrowed" then scope.where(id: Borrowing.active.select(:book_id))
     when "needs_details" then scope.where(needs_details: true)
     when "no_cover" then scope.where.missing(:cover_image_attachment)
+    when "wishlist" then scope.wishlisted
     else scope
     end
   end
 
   def book_params
     params.expect(book: [ :title, :subtitle, :publication_year, :publisher_id, :isbn10, :isbn13, :page_count, :series_id, :series_position,
-                          :shelf_id, :summary, :language, :dewey_number, :copies, :acquired_on, :cover_image, { author_ids: [], genre_ids: [] } ]).tap do |p|
+                          :shelf_id, :owned, :summary, :language, :dewey_number, :copies, :acquired_on, :cover_image, { author_ids: [], genre_ids: [] } ]).tap do |p|
       p[:needs_details] = false if p[:title].present?
     end
   end

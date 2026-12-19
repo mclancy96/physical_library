@@ -32,6 +32,9 @@ class Book < ApplicationRecord
   validates :series_position, numericality: { greater_than: 0, less_than: 10_000 }, allow_nil: true
   validates :copies, numericality: { only_integer: true, greater_than: 0 }
 
+  # Wishlist books are ones you want but don't own yet; everything else in the app is about owned books.
+  scope :owned, -> { where(owned: true) }
+  scope :wishlisted, -> { where(owned: false) }
   scope :alphabetical, -> { order(Arel.sql("LOWER(books.title)")) }
 
   def self.search(query)

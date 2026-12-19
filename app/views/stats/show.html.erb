@@ -1,0 +1,89 @@
+<% content_for :title, "Reading stats" %>
+<div class="d-flex align-items-center justify-content-between mb-3 gap-2">
+  <h1 class="h3 mb-0">Reading stats</h1>
+  <% if @years.size > 1 || (@years.any? && !@years.key?(@year)) %>
+    <div class="chips"><% (@years.keys | [ @year ]).sort.reverse.each do |y| %><%= link_to y, stats_path(year: y), class: "chip #{'active' if y == @year}" %><% end %></div>
+  <% end %>
+</div>
+
+<div class="stat-strip mb-3">
+  <div class="stat-strip-item"><strong><%= @finished %></strong><span>Finished in <%= @year %></span></div>
+  <div class="stat-strip-item"><strong><%= number_with_delimiter(@pages) %></strong><span>Pages</span></div>
+  <div class="stat-strip-item"><strong><%= @average_rating || "–" %></strong><span>Avg rating</span></div>
+  <div class="stat-strip-item"><strong><%= @reading_now %></strong><span>Reading now</span></div>
+</div>
+
+<% if @goal && @year == Date.current.year %>
+  <% pct = [ (@finished * 100.0 / @goal).round, 100 ].min %>
+  <div class="card mb-3"><div class="card-body py-2">
+    <div class="d-flex justify-content-between small"><strong>Goal: <%= @goal %> books</strong><span><%= @finished %> done · <%= [ @goal - @finished, 0 ].max %> to go</span></div>
+    <div class="progress mt-1" role="progressbar" aria-label="Reading goal" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" style="height: 8px"><div class="progress-bar bg-success" style="width: <%= pct %>%"></div></div>
+  </div></div>
+<% elsif @year == Date.current.year %>
+  <p class="small text-body-secondary"><%= link_to "Set a yearly reading goal", account_path %> to track it here and on Home.</p>
+<% end %>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Books finished by month</h2>
+      <% max = [ @by_month.values.max.to_i, 1 ].max %>
+      <div class="bars" role="img" aria-label="Books finished each month of <%= @year %>">
+        <% (1..12).each do |m| %>
+          <div class="bar-col"><span class="bar-count"><%= @by_month[m] %></span><div class="bar" style="height: <%= (@by_month[m].to_i * 100.0 / max).round %>%"></div><span class="bar-label"><%= Date::ABBR_MONTHNAMES[m][0] %></span></div>
+        <% end %>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Books per year</h2>
+      <% if @years.any? %>
+        <% ymax = @years.values.max %>
+        <% @years.sort.reverse.each do |y, n| %>
+          <div class="hbar"><span class="hbar-label"><%= link_to y, stats_path(year: y) %></span><div class="hbar-track"><div class="hbar-fill" style="width: <%= (n * 100.0 / ymax).round %>%"></div></div><span class="hbar-n"><%= n %></span></div>
+        <% end %>
+      <% else %>
+        <p class="text-body-secondary small mb-0">Finish a book and set its finish date to see this fill in.</p>
+      <% end %>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Most-read authors in <%= @year %></h2>
+      <% if @top_authors.any? %>
+        <ol class="mb-0 ps-3"><% @top_authors.each do |(id, name), n| %><li><%= link_to name, author_path(id) %> <span class="text-body-secondary small">× <%= n %></span></li><% end %></ol>
+      <% else %><p class="text-body-secondary small mb-0">Nothing finished yet this year.</p><% end %>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Top genres in <%= @year %></h2>
+      <% if @top_genres.any? %>
+        <ol class="mb-0 ps-3"><% @top_genres.each do |(id, name), n| %><li><%= link_to name, genre_path(id) %> <span class="text-body-secondary small">× <%= n %></span></li><% end %></ol>
+      <% else %><p class="text-body-secondary small mb-0">No genres yet.</p><% end %>
+    </div></div>
+  </div>
+  <% if @ratings.any? %>
+    <div class="col-12">
+      <div class="card"><div class="card-body">
+        <h2 class="h6">Your ratings</h2>
+        <% rmax = @ratings.values.max %>
+        <% 5.downto(1).each do |stars| %>
+          <div class="hbar"><span class="hbar-label"><%= "★" * stars %></span><div class="hbar-track"><div class="hbar-fill" style="width: <%= (@ratings[stars].to_i * 100.0 / rmax).round %>%"></div></div><span class="hbar-n"><%= @ratings[stars].to_i %></span></div>
+        <% end %>
+      </div></div>
+    </div>
+  <% end %>
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">The library</h2>
+      <p class="mb-0 small">
+        <%= link_to pluralize(number_with_delimiter(@library[:books]), "book"), books_path %> by <%= link_to pluralize(number_with_delimiter(@library[:authors]), "author"), authors_path %>,
+        <%= link_to "#{@library[:series]} series", series_index_path %>, about <%= number_with_delimiter(@library[:pages]) %> pages in all.
+        You haven't started <%= link_to number_with_delimiter(@library[:unread]), books_path(filter: "unread") %> of them.
+        <% if @library[:wishlist].positive? %>Wishlist: <%= link_to @library[:wishlist], books_path(filter: "wishlist") %> books.<% end %>
+      </p>
+    </div></div>
+  </div>
+</div>

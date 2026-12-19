@@ -1,74 +1,30 @@
-# frozen_string_literal: true
-#
 class AuthorsController < ApplicationController
-  before_action :authenticate
-  before_action :set_author, only: %i[ show edit update destroy ]
+  before_action :require_admin, only: %i[edit update]
+  before_action :set_author, only: %i[show edit update]
 
-  # GET /authors or /authors.json
   def index
-    @authors = Author.all
+    @query = params[:query].to_s.strip
+    scope = Author.all
+    scope = scope.where("LOWER(authors.name) LIKE ?", "%#{Author.sanitize_sql_like(@query.downcase)}%") if @query.present?
+    @authors = scope.select("authors.*, (SELECT COUNT(*) FROM author_books WHERE author_books.author_id = authors.id) AS books_count")
+                    .order(Arel.sql("LOWER(authors.name)")).paginate(page: params[:page], per_page: 60, total_entries: scope.count)
   end
 
-  # GET /authors/1 or /authors/1.json
   def show
+    @books = @author.books.includes(:authors, cover_image_attachment: :blob).alphabetical
   end
 
-  # GET /authors/new
-  def new
-    @author = Author.new
-  end
+  def edit; end
 
-  # GET /authors/1/edit
-  def edit
-  end
-
-  # POST /authors or /authors.json
-  def create
-    @author = Author.new(author_params)
-
-    respond_to do |format|
-      if @author.save
-        format.html { redirect_to @author, notice: "Author was successfully created." }
-        format.json { render :show, status: :created, location: @author }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @author.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  # PATCH/PUT /authors/1 or /authors/1.json
   def update
-    respond_to do |format|
-      if @author.update(author_params)
-        format.html { redirect_to @author, notice: "Author was successfully updated." }
-        format.json { render :show, status: :ok, location: @author }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @author.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  # DELETE /authors/1 or /authors/1.json
-  def destroy
-    @author.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to authors_path, status: :see_other, notice: "Author was successfully destroyed." }
-      format.json { head :no_content }
+    if @author.update(params.expect(author: %i[name biography born_on]))
+      redirect_to @author, notice: "Saved."
+    else
+      render :edit, status: :unprocessable_content
     end
   end
 
   private
 
-  # Use callbacks to share common setup or constraints between actions.
-  def set_author
-    @author = Author.find(params[:id])
-  end
-
-  # Only allow a list of trusted parameters through.
-  def author_params
-    params.require(:author).permit(:name, :biography, :dob)
-  end
+  def set_author = @author = Author.find(params[:id])
 end

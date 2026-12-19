@@ -1,0 +1,28 @@
+<% content_for :title, "Import from LibraryThing" %>
+<h1>Import from LibraryThing</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <%= form_with model: @import, url: admin_imports_path, data: { turbo: false } do |f| %>
+        <div class="mb-3">
+          <%= f.label :file, "Export file", class: "form-label" %>
+          <%= f.file_field :file, class: "form-control", accept: ".csv,.tsv,.txt,.json", required: true %>
+        </div>
+        <div class="form-check mb-3">
+          <%= f.check_box :fetch_covers, { class: "form-check-input", checked: true }, "1", "0" %>
+          <%= f.label :fetch_covers, "Download covers from Open Library", class: "form-check-label" %>
+        </div>
+        <%= f.submit "Import", class: "btn btn-primary" %>
+      <% end %>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5">Getting the file</h2>
+    <ol>
+      <li>On librarything.com, open <strong>Your books</strong>.</li>
+      <li>Choose <strong>More → Import/Export</strong>, then <strong>Export</strong>.</li>
+      <li>Download the <strong>CSV</strong>, <strong>tab-delimited</strong> or <strong>JSON</strong> file and choose it here.</li>
+    </ol>
+    <p class="small text-body-secondary">You can import again any time: books already here are matched by LibraryThing id, ISBN or title and only their blank details are filled in. Dates read, ratings and the “Currently reading” collection become your reading history. Wishlist books are skipped.</p>
+  </div>
+</div>

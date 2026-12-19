@@ -1,38 +1,32 @@
-<%= form_with(model: read_status, url: read_status_path, method: :patch, class: 'row g-3') do |form| %>
-  <% if read_status&.errors&.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(read_status.errors.count, "errors") %> prohibited this read_status from being saved:</h2>
-      <ul>
-        <% read_status.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+<%= form_with model: read_status, url: book_read_status_path(book), method: :patch do |f| %>
+  <div class="row g-2">
+    <div class="col-6">
+      <%= f.label :status, class: "form-label" %>
+      <%= f.select :status, ReadStatus.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "form-select" %>
     </div>
-  <% end %>
-
-  <div class="mb-3 col-lg-4 col-md-6 col-sm-12">
-    <%= form.label :status, "Read Status", class: "form-label", for: 'status_selector' %>
-    <div class="form-group">
-      <select class="form-select" id="status_selector">
-        <option value="unread">Unread</option>
-        <option value="reading">Reading</option>
-        <option value="completed">Completed</option>
-        <option value="abandoned">Abandoned</option>
-      </select>
+    <div class="col-6">
+      <%= f.label :last_page_read, "Page", class: "form-label" %>
+      <div class="input-group">
+        <%= f.number_field :last_page_read, class: "form-control", min: 0, max: book.page_count, inputmode: "numeric" %>
+        <% if book.page_count %><span class="input-group-text">of <%= book.page_count %></span><% end %>
+      </div>
+    </div>
+    <div class="col-6">
+      <%= f.label :started_on, "Started", class: "form-label" %>
+      <%= f.date_field :started_on, class: "form-control" %>
+    </div>
+    <div class="col-6">
+      <%= f.label :finished_on, "Finished", class: "form-label" %>
+      <%= f.date_field :finished_on, class: "form-control" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :rating, "Your rating", class: "form-label" %>
+      <%= f.select :rating, (1..5).map { |n| ["★" * n, n] }, { include_blank: "No rating" }, class: "form-select" %>
+    </div>
+    <div class="col-12">
+      <%= f.label :notes, class: "form-label" %>
+      <%= f.text_area :notes, rows: 2, class: "form-control" %>
     </div>
   </div>
-
-  <div class="mb-3 col-lg-4 col-md-6 col-sm-12">
-    <%= form.label :finished_date, style: "display: block", class: "form-label" %>
-    <%= form.date_field :finished_date, class: 'form-control date' %>
-  </div>
-
-  <div class="mb-3 col-lg-4 col-md-6 col-sm-12">
-    <%= form.label :last_page_read, style: "display: block", class: "form-label" %>
-    <%= form.number_field :last_page_read, class: 'form-control', min: 0, max: book.page_count  %>
-  </div>
-
-  <div>
-    <%= form.submit class: 'btn btn-primary', label: 'Update Status'%>
-  </div>
+  <%= f.submit "Save", class: "btn btn-primary mt-3" %>
 <% end %>

@@ -1,10 +1,11 @@
-<h1>Editing author</h1>
-
-<%= render "form", author: @author %>
-
-<br>
-
-<div>
-  <%= link_to "Show this author", @author %> |
-  <%= link_to "Back to authors", authors_path %>
-</div>
+<% content_for :title, "Edit #{@author.name}" %>
+<h1>Edit author</h1>
+<div class="card"><div class="card-body">
+  <%= form_with model: @author do |f| %>
+    <%= render "shared/errors", record: @author %>
+    <div class="mb-3"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control" %></div>
+    <div class="mb-3"><%= f.label :born_on, "Born", class: "form-label" %><%= f.date_field :born_on, class: "form-control" %></div>
+    <div class="mb-3"><%= f.label :biography, class: "form-label" %><%= f.text_area :biography, rows: 4, class: "form-control" %></div>
+    <%= f.submit "Save", class: "btn btn-primary" %> <%= link_to "Cancel", @author, class: "btn btn-outline-secondary" %>
+  <% end %>
+</div></div>

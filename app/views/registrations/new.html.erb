@@ -1,0 +1,7 @@
+<% content_for :title, "Create an account" %>
+<h2 class="h5 mb-3">Create an account</h2>
+<%= form_with model: @member, url: registration_path, data: { turbo: false } do |f| %>
+  <%= render "setups/member_fields", f: f, member: @member %>
+  <%= f.submit "Create account", class: "btn btn-primary w-100" %>
+<% end %>
+<div class="mt-3 small"><%= link_to "Already have an account? Sign in", new_session_path %></div>

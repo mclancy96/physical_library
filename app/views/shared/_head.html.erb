@@ -1,0 +1,15 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Library">
+<meta name="application-name" content="Millian Library">
+<meta name="theme-color" content="#f8f9fa">
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+<%= yield :head %>
+<%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+<link rel="icon" href="<%= asset_path("favicon.ico") %>">
+<link rel="apple-touch-icon" href="/icon.png">
+<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+<%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>

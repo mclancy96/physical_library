@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_12_05_013010) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_132300) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,22 +39,38 @@ ActiveRecord::Schema[7.1].define(version: 2024_12_05_013010) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "app_settings", force: :cascade do |t|
+    t.boolean "registration_open", default: false, null: false
+    t.integer "loan_days", default: 30, null: false
+    t.integer "reservation_days", default: 30, null: false
+    t.integer "max_borrowings", default: 5, null: false
+    t.integer "max_reservations", default: 5, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "author_books", force: :cascade do |t|
     t.integer "author_id", null: false
     t.integer "book_id", null: false
+    t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["author_id"], name: "index_author_books_on_author_id"
+    t.index ["book_id", "author_id"], name: "index_author_books_on_book_id_and_author_id", unique: true
     t.index ["book_id"], name: "index_author_books_on_book_id"
   end
 
   create_table "authors", force: :cascade do |t|
     t.string "name", null: false
     t.text "biography"
-    t.datetime "dob"
+    t.date "born_on"
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_authors_on_created_by_id"
     t.index ["name"], name: "index_authors_on_name", unique: true
+    t.index ["updated_by_id"], name: "index_authors_on_updated_by_id"
   end
 
   create_table "book_genres", force: :cascade do |t|
@@ -62,46 +78,66 @@ ActiveRecord::Schema[7.1].define(version: 2024_12_05_013010) do
     t.integer "genre_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["book_id", "genre_id"], name: "index_book_genres_on_book_id_and_genre_id", unique: true
     t.index ["book_id"], name: "index_book_genres_on_book_id"
     t.index ["genre_id"], name: "index_book_genres_on_genre_id"
   end
 
   create_table "books", force: :cascade do |t|
     t.string "title", null: false
+    t.string "subtitle"
     t.integer "publication_year"
+    t.string "publisher"
     t.string "isbn10"
     t.string "isbn13"
     t.integer "page_count"
+    t.string "shelf_location"
+    t.text "summary"
+    t.string "language"
+    t.integer "dewey_code_id"
+    t.string "librarything_id"
+    t.string "openlibrary_id"
+    t.integer "copies", default: 1, null: false
+    t.date "acquired_on"
+    t.boolean "needs_details", default: false, null: false
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "shelf_location"
-    t.bigint "dewey_code_id"
-    t.integer "created_by_id"
+    t.index ["created_by_id"], name: "index_books_on_created_by_id"
     t.index ["dewey_code_id"], name: "index_books_on_dewey_code_id"
     t.index ["isbn10"], name: "index_books_on_isbn10", unique: true, where: "isbn10 IS NOT NULL"
     t.index ["isbn13"], name: "index_books_on_isbn13", unique: true, where: "isbn13 IS NOT NULL"
+    t.index ["librarything_id"], name: "index_books_on_librarything_id", unique: true, where: "librarything_id IS NOT NULL"
+    t.index ["title"], name: "index_books_on_title"
+    t.index ["updated_by_id"], name: "index_books_on_updated_by_id"
   end
 
   create_table "borrowings", force: :cascade do |t|
-    t.integer "member_id", null: false
     t.integer "book_id", null: false
-    t.date "borrow_date", null: false
-    t.date "due_date", null: false
-    t.date "return_date"
-    t.string "status", default: "active"
+    t.integer "member_id", null: false
+    t.date "borrowed_on", null: false
+    t.date "due_on", null: false
+    t.date "returned_on"
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["book_id", "returned_on"], name: "index_borrowings_on_book_id_and_returned_on"
     t.index ["book_id"], name: "index_borrowings_on_book_id"
+    t.index ["created_by_id"], name: "index_borrowings_on_created_by_id"
     t.index ["member_id"], name: "index_borrowings_on_member_id"
+    t.index ["updated_by_id"], name: "index_borrowings_on_updated_by_id"
   end
 
   create_table "dewey_codes", force: :cascade do |t|
-    t.integer "level"
-    t.string "code"
+    t.integer "level", null: false
+    t.string "code", null: false
     t.string "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["level", "code"], name: "index_dewey_codes_on_level_and_code", unique: true
+    t.index ["code"], name: "index_dewey_codes_on_code", unique: true
+    t.index ["level", "code"], name: "index_dewey_codes_on_level_and_code"
   end
 
   create_table "genres", force: :cascade do |t|
@@ -109,6 +145,22 @@ ActiveRecord::Schema[7.1].define(version: 2024_12_05_013010) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_genres_on_name", unique: true
+  end
+
+  create_table "library_imports", force: :cascade do |t|
+    t.integer "member_id"
+    t.string "filename"
+    t.integer "status", default: 0, null: false
+    t.integer "total_count", default: 0, null: false
+    t.integer "created_count", default: 0, null: false
+    t.integer "updated_count", default: 0, null: false
+    t.integer "failed_count", default: 0, null: false
+    t.boolean "fetch_covers", default: true, null: false
+    t.text "log"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id"], name: "index_library_imports_on_member_id"
   end
 
   create_table "likes", force: :cascade do |t|
@@ -124,68 +176,86 @@ ActiveRecord::Schema[7.1].define(version: 2024_12_05_013010) do
   create_table "members", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
-    t.date "join_date", null: false
     t.string "password_digest", null: false
-    t.integer "role_id", null: false
+    t.boolean "admin", default: false, null: false
+    t.date "joined_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["role_id"], name: "index_members_on_role_id"
-  end
-
-  create_table "ratings", force: :cascade do |t|
-    t.float "rating"
-    t.integer "rating_count"
-    t.integer "book_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["book_id"], name: "index_ratings_on_book_id"
+    t.index ["email"], name: "index_members_on_email", unique: true
+    t.index ["name"], name: "index_members_on_name", unique: true
   end
 
   create_table "read_statuses", force: :cascade do |t|
     t.integer "member_id", null: false
     t.integer "book_id", null: false
-    t.integer "status", default: 1
-    t.date "finished_date"
+    t.integer "status", default: 0, null: false
+    t.date "started_on"
+    t.date "finished_on"
+    t.integer "last_page_read"
+    t.integer "rating"
+    t.text "notes"
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "last_page_read"
     t.index ["book_id"], name: "index_read_statuses_on_book_id"
+    t.index ["created_by_id"], name: "index_read_statuses_on_created_by_id"
+    t.index ["member_id", "book_id"], name: "index_read_statuses_on_member_id_and_book_id"
     t.index ["member_id"], name: "index_read_statuses_on_member_id"
+    t.index ["updated_by_id"], name: "index_read_statuses_on_updated_by_id"
   end
 
   create_table "reservations", force: :cascade do |t|
     t.integer "book_id", null: false
     t.integer "member_id", null: false
-    t.date "reservation_date", null: false
-    t.date "expiration_date", null: false
-    t.string "status", default: "0"
+    t.date "reserved_on", null: false
+    t.date "expires_on", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["book_id", "status"], name: "index_reservations_on_book_id_and_status"
     t.index ["book_id"], name: "index_reservations_on_book_id"
+    t.index ["created_by_id"], name: "index_reservations_on_created_by_id"
     t.index ["member_id"], name: "index_reservations_on_member_id"
+    t.index ["updated_by_id"], name: "index_reservations_on_updated_by_id"
   end
 
-  create_table "roles", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "code", null: false
+  create_table "sessions", force: :cascade do |t|
+    t.integer "member_id", null: false
+    t.string "ip_address"
+    t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["member_id"], name: "index_sessions_on_member_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "author_books", "authors"
+  add_foreign_key "author_books", "authors", on_delete: :cascade
   add_foreign_key "author_books", "books", on_delete: :cascade
+  add_foreign_key "authors", "members", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "authors", "members", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "book_genres", "books", on_delete: :cascade
-  add_foreign_key "book_genres", "genres"
-  add_foreign_key "books", "dewey_codes"
+  add_foreign_key "book_genres", "genres", on_delete: :cascade
+  add_foreign_key "books", "dewey_codes", on_delete: :nullify
+  add_foreign_key "books", "members", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "books", "members", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "borrowings", "books", on_delete: :cascade
-  add_foreign_key "borrowings", "members"
+  add_foreign_key "borrowings", "members", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "borrowings", "members", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "borrowings", "members", on_delete: :cascade
+  add_foreign_key "library_imports", "members", on_delete: :nullify
   add_foreign_key "likes", "books", on_delete: :cascade
-  add_foreign_key "likes", "members"
-  add_foreign_key "ratings", "books"
+  add_foreign_key "likes", "members", on_delete: :cascade
   add_foreign_key "read_statuses", "books", on_delete: :cascade
-  add_foreign_key "read_statuses", "members"
+  add_foreign_key "read_statuses", "members", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "read_statuses", "members", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "read_statuses", "members", on_delete: :cascade
   add_foreign_key "reservations", "books", on_delete: :cascade
-  add_foreign_key "reservations", "members"
+  add_foreign_key "reservations", "members", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "reservations", "members", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "reservations", "members", on_delete: :cascade
+  add_foreign_key "sessions", "members", on_delete: :cascade
 end

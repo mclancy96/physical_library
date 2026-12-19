@@ -1,37 +1,27 @@
-<div class="col-lg-4 col-md-6 mb-4">
-  <div class="card h-100">
+<div class="col-6 col-md-4 col-xl-3 mb-4">
+  <div class="card h-100 book-card">
     <div class="image-overlay">
-      <% if book.cover_image.present? %>
-        <%= link_to image_tag(book.cover_image.variant(resize_to_limit: [300, 300]), class: 'card-img-top img-thumbnail thumbnail', alt: "#{book.title} cover image", loading: "lazy"), book_path(book) %>
-      <% else %>
-        <%= link_to image_tag("placeholder-image.png", class: 'card-img-top img-fluid thumbnail', alt: "Placeholder cover image"), book_path(book) %>
+      <%= link_to book_path(book), class: "d-block text-center p-2" do %>
+        <%= render "shared/cover", book: book, css: "thumbnail" %>
       <% end %>
-      <button class="like-button m-2" data-book-id="<%= book.id %>">
-        <span class="heart-icon <%= book.liked_by?(current_user) ? 'filled' : 'empty' %>-heart"></span>
-      </button>
+      <%= render "books/like_button", book: book %>
     </div>
     <div class="card-body text-start">
-      <h5 class="card-title text-center"><strong><%= link_to book.title.titleize, book_path(book) %></strong></h5>
-      <div class="mx-5">
-        <%if book.rating %>
-          <span class="card-text"><strong>Rating:</strong> <%= "#{book.rating.rating}/5 - #{number_with_delimiter(book.rating.rating_count, delimiter: ",")} ratings"%></span><br>
-      <% end %>
-        <span class="card-text"><strong>Dewey:</strong> <%= link_to "#{book.dewey_code&.code} - #{book.dewey_code&.description}", dewey_code_path(book.dewey_code) if book.dewey_code%></span><br>
-        <span class="card-text"><strong>Publication Year:</strong> <%= book.publication_year %></span><br>
-        <span class="card-text"><strong>Authors:</strong> <%= book.authors.pluck(:name).map(&:titleize).join(', ') %></span><br>
-        <span class="card-text"><strong>Genres:</strong>
-          <%= book.genres.map { |genre|
-            @genres.sort_by(&:book_count).reverse.find { |g| g.id == genre.id }&.name&.titleize
-          }.compact.first(5).join(", ") %>
-      </span><br>
-        <span class="card-text"><strong>Page Count:</strong> <%= book.page_count %></span><br>
-        <span class="card-text"><strong>ISBN-10:</strong> <%= book.isbn10 %></span><br>
-        <span class="card-text"><strong>ISBN-13:</strong> <%= book.isbn13 %></span><br>
+      <h2 class="h6 card-title text-center"><strong><%= link_to book.title, book_path(book) %></strong></h2>
+      <p class="card-text small text-center text-body-secondary mb-2"><%= book.author_names.presence || "Unknown author" %></p>
+      <div class="small d-none d-sm-block">
+        <% if book.publication_year %><span class="card-text"><strong>Year:</strong> <%= book.publication_year %></span><br><% end %>
+        <% if book.dewey_code %><span class="card-text"><strong>Dewey:</strong> <%= book.dewey_code.code %></span><br><% end %>
+        <% if book.page_count %><span class="card-text"><strong>Pages:</strong> <%= book.page_count %></span><br><% end %>
+        <% if book.shelf_location.present? %><span class="card-text"><strong>Shelf:</strong> <%= book.shelf_location %></span><br><% end %>
       </div>
+      <% if (read = book.read_statuses.find { |r| r.member_id == current_member.id }) && !read.unread? %>
+        <% pct = read.progress_percent %>
+        <span class="badge <%= read.completed? ? 'text-bg-success' : read.reading? ? 'text-bg-primary' : 'text-bg-secondary' %> mt-2"><%= read.status.humanize %><%= " · #{pct}%" if read.reading? && pct %></span>
+      <% end %>
     </div>
     <div class="card-footer text-body-secondary text-center">
-      <%= render 'books/borrow_and_reserve', book: book%>
+      <%= render "books/borrow_and_reserve", book: book, compact: true %>
     </div>
   </div>
 </div>
-

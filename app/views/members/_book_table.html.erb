@@ -1,0 +1,11 @@
+<%# locals: (title:, rows:, empty:, date_label: nil) %>
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h5"><%= title %></h2>
+  <% if rows.any? %>
+    <ul class="list-unstyled mb-0">
+      <% rows.each do |book, detail| %><li class="py-1 border-bottom"><%= link_to book.title, book %> <% if detail.present? %><span class="small text-body-secondary">· <%= detail %></span><% end %></li><% end %>
+    </ul>
+  <% else %>
+    <p class="text-body-secondary mb-0"><%= empty %></p>
+  <% end %>
+</div></div>

@@ -1,0 +1,73 @@
+<% content_for :title, "Home" %>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h2 mb-0">Hi, <%= current_member.name %></h1>
+  <%= link_to scan_books_path, class: "btn btn-primary" do %><i class="bi bi-upc-scan"></i> Scan a book<% end %>
+</div>
+
+<div class="row g-2 g-md-3 mb-4 text-center">
+  <% [["Books", @stats[:books], books_path], ["Authors", @stats[:authors], authors_path], ["You've read", @stats[:read], books_path(filter: "read")], ["Lent out", @stats[:lent], borrowings_path]].each do |label, value, path| %>
+    <div class="col-6 col-md-3">
+      <%= link_to path, class: "card h-100 text-decoration-none stat-card" do %>
+        <div class="card-body py-3"><div class="fs-3 fw-semibold"><%= number_with_delimiter(value) %></div><div class="small text-body-secondary"><%= label %></div></div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% if @borrowings.any? || @reservations.any? %>
+  <section class="mb-4">
+    <h2 class="h4">Your loans</h2>
+    <div class="list-group">
+      <% @borrowings.each do |b| %>
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div><%= link_to b.book.title, b.book %> <div class="small <%= b.overdue? ? 'text-danger' : 'text-body-secondary' %>">Due <%= b.due_on.to_fs(:long) %><%= " · overdue" if b.overdue? %></div></div>
+          <%= button_to "Return", return_borrowing_path(b), method: :patch, class: "btn btn-sm btn-success" %>
+        </div>
+      <% end %>
+      <% @reservations.each do |r| %>
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div><%= link_to r.book.title, r.book %> <div class="small text-body-secondary">Reserved · <%= r.book.borrowed? ? "waiting for it to come back" : "it's back — go borrow it!" %></div></div>
+          <%= button_to "Cancel", reservation_path(r), method: :delete, class: "btn btn-sm btn-outline-secondary" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<section class="mb-4">
+  <h2 class="h4">Currently reading</h2>
+  <% if @reading.any? %>
+    <%= render "home/shelf", books: @reading.map(&:book), caption: ->(book) { pct = @reading.find { |r| r.book_id == book.id }.progress_percent; pct ? "#{pct}%" : "" } %>
+  <% else %>
+    <p class="text-body-secondary">Nothing yet. Open a book and set it to “Reading”.</p>
+  <% end %>
+</section>
+
+<% if @recently_added.any? %>
+  <section class="mb-4">
+    <h2 class="h4">Recently added</h2>
+    <%= render "home/shelf", books: @recently_added %>
+  </section>
+<% end %>
+
+<% if @recently_finished.any? %>
+  <section class="mb-4">
+    <h2 class="h4">You finished</h2>
+    <%= render "home/shelf", books: @recently_finished.map(&:book), caption: ->(book) { @recently_finished.find { |r| r.book_id == book.id }.finished_on&.to_fs(:short) } %>
+  </section>
+<% end %>
+
+<% if @recent_likes.any? %>
+  <section class="mb-4">
+    <h2 class="h4">Recent likes</h2>
+    <%= render "home/shelf", books: @recent_likes.map(&:book).uniq, caption: ->(book) { @recent_likes.select { |l| l.book_id == book.id }.map { |l| l.member.name }.uniq.join(", ") } %>
+  </section>
+<% end %>
+
+<% if Book.none? %>
+  <div class="text-center py-4">
+    <p class="lead">Your library is empty.</p>
+    <% if admin? %><%= link_to "Import from LibraryThing", new_admin_import_path, class: "btn btn-outline-primary" %><% end %>
+    <%= link_to "Add a book", new_book_path, class: "btn btn-info" %>
+  </div>
+<% end %>

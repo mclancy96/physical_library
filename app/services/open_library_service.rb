@@ -1,90 +1,65 @@
-require 'net/http'
-require 'json'
+require "net/http"
 
+# Book details from Open Library's Books API (https://openlibrary.org/dev/docs/api/books).
 class OpenLibraryService
-  BASE_URL = 'https://openlibrary.org/api/volumes/brief'.freeze
+  API = "https://openlibrary.org/api/books".freeze
+  COVERS = "https://covers.openlibrary.org/b".freeze
 
-  def self.fetch_book_details_by_isbn(isbn)
-    puts "Fetching book details for ISBN: #{isbn}"
-    return nil unless isbn.present? && (isbn.length == 10 || isbn.length == 13)
+  class << self
+    def by_isbn(isbn)
+      isbn = Isbn.clean(isbn)
+      return nil unless Isbn.valid?(isbn) || isbn.length.in?([ 10, 13 ])
+      fetch("ISBN:#{isbn}")
+    end
 
-    isbn10 =
-      begin
-        ISBN.ten(isbn)
-      rescue ISBN::No10DigitISBNAvailable
-        nil
-      end
-    isbn13 = ISBN.thirteen(isbn.to_s) # convert to ISBN13 for lookup
-    url = URI.parse("#{BASE_URL}/isbn/#{isbn}.json")
-    response = Net::HTTP.get(url)
-    data = JSON.parse(response)
-    return nil if data.nil? || data.empty?
+    def by_olid(olid)
+      olid = olid.to_s.strip[/OL\d+[MW]/i]&.upcase
+      olid && fetch("OLID:#{olid}")
+    end
 
-    # Check if the data includes book details
-    # Parse the JSON response
-    book_info = if data['records'].is_a?(Hash)
-                  data['records'].values.first
-                elsif data['records'].is_a?(Array)
-                  data['records'].first
-                end
-    return nil unless book_info
+    # A new, unsaved Book filled in from looked-up details.
+    def build_book(details)
+      Book.new(details.slice(:title, :subtitle, :publication_year, :publisher, :isbn10, :isbn13, :page_count, :openlibrary_id).merge(
+        author_names: Array(details[:authors]).join(", "),
+        genre_names: Array(details[:genres]).first(6).join(", "),
+        dewey_code: DeweyCode.best_match(details[:dewey])
+      ))
+    end
 
-    puts "Here's the data #{book_info['data']}"
-    # Extract relevant data
-    begin
-      authors = book_info['data']['authors'].map { |author| author['name'] } if book_info['data']['authors']
-      genres = book_info.dig('data', 'subjects').map { |subject| subject['name'] } if book_info['data']['subjects']
+    def cover_url(isbn, size: "L") = "#{COVERS}/isbn/#{Isbn.clean(isbn)}-#{size}.jpg?default=false"
+
+    def parse(key, json)
+      data = JSON.parse(json)[key]
+      return nil if data.blank?
+      ids = data["identifiers"] || {}
       {
-        title: book_info.dig('data', 'title'),
-        authors:,
-        genres:,
-        publication_year: book_info.dig('data', 'publish_date'),
-        isbn10:,
-        isbn13:,
-        cover_image_url: book_info.dig('data', 'cover', 'large'), # Use the large cover image
-        page_count: book_info.dig('data', 'number_of_pages')
+        title: data["title"],
+        subtitle: data["subtitle"],
+        authors: Array(data["authors"]).map { |a| a["name"] }.compact,
+        genres: Array(data["subjects"]).map { |s| s["name"].to_s.squish }.reject { |s| s.blank? || s.length > 40 },
+        publisher: Array(data["publishers"]).first&.dig("name"),
+        publication_year: data["publish_date"].to_s[/\d{4}/]&.to_i,
+        page_count: data["number_of_pages"],
+        isbn10: Array(ids["isbn_10"]).first,
+        isbn13: Array(ids["isbn_13"]).first,
+        openlibrary_id: Array(ids["openlibrary"]).first || data["key"].to_s.split("/").last,
+        dewey: Array(data.dig("classifications", "dewey_decimal_class")).first,
+        cover_url: data.dig("cover", "large") || data.dig("cover", "medium")
       }
+    rescue JSON::ParserError
+      nil
+    end
+
+    private
+
+    def fetch(key)
+      uri = URI("#{API}?bibkeys=#{CGI.escape(key)}&format=json&jscmd=data")
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10) { |http| http.get(uri.request_uri, "User-Agent" => "HomeLibrary/1.0") }
+      return nil unless response.is_a?(Net::HTTPSuccess)
+      parse(key, response.body)
     rescue StandardError => e
-      Rails.logger.error("An unexpected error occurred in open library services: #{e.message}")
+      Rails.logger.warn("[open library] #{key}: #{e.class} #{e.message}")
+      nil
     end
   end
-
-  # This method should only be used when ISBN does not exist.
-  def self.fetch_book_details_by_olid(olid)
-    puts "Fetching book details for OLID: #{olid}"
-    return nil unless olid.present?
-
-    url = URI.parse("#{BASE_URL}/olid/#{olid}.json")
-    response = Net::HTTP.get(url)
-    data = JSON.parse(response)
-    return nil if data.nil? || data.empty?
-
-    # Check if the data includes book details
-    # Parse the JSON response
-    book_info = if data['records'].is_a?(Hash)
-                  data['records'].values.first
-                elsif data['records'].is_a?(Array)
-                  data['records'].first
-                end
-    return nil unless book_info
-
-    puts "Here's the data #{book_info['data']}"
-    # Extract relevant data
-    begin
-      authors = book_info['data']['authors'].map { |author| author['name'] } if book_info['data']['authors']
-      genres = book_info.dig('data', 'subjects').map { |subject| subject['name'] } if book_info['data']['subjects']
-      {
-        title: book_info.dig('data', 'title'),
-        authors:,
-        genres:,
-        publication_year: book_info.dig('data', 'publish_date'),
-        cover_image_url: book_info.dig('data', 'cover', 'large'), # Use the large cover image
-        page_count: book_info.dig('data', 'number_of_pages')
-      }
-    rescue StandardError => e
-      Rails.logger.error("An unexpected error occurred in open library services: #{e.message}")
-      Rails.logger.error(exception.backtrace.join("\n")) # Logs the backtrace for debugging
-    end
-  end
-
 end

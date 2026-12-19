@@ -1,0 +1,7 @@
+<% content_for :title, "New password" %>
+<h2 class="h5 mb-3">Choose a new password</h2>
+<%= form_with url: password_path(params[:token]), method: :put do %>
+  <div class="mb-3"><%= label_tag :password, "New password", class: "form-label" %><%= password_field_tag :password, nil, class: "form-control", required: true, autocomplete: "new-password", minlength: 6 %></div>
+  <div class="mb-3"><%= label_tag :password_confirmation, "Confirm", class: "form-label" %><%= password_field_tag :password_confirmation, nil, class: "form-control", required: true, autocomplete: "new-password" %></div>
+  <%= submit_tag "Save password", class: "btn btn-primary w-100" %>
+<% end %>

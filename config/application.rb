@@ -1,6 +1,18 @@
-require_relative 'boot'
+require_relative "boot"
 
-require 'rails/all'
+require "rails"
+# Pick the frameworks you want:
+require "active_model/railtie"
+require "active_job/railtie"
+require "active_record/railtie"
+require "active_storage/engine"
+require "action_controller/railtie"
+require "action_mailer/railtie"
+# require "action_mailbox/engine"
+# require "action_text/engine"
+require "action_view/railtie"
+# require "action_cable/engine"
+# require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -9,15 +21,12 @@ Bundler.require(*Rails.groups)
 module HomeLibrary
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.1
+    config.load_defaults 8.1
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w(assets tasks))
-
-    config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
-
+    config.autoload_lib(ignore: %w[assets tasks])
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -26,5 +35,17 @@ module HomeLibrary
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Don't generate system test files.
+    config.generators.system_tests = nil
+
+    config.time_zone = ENV.fetch("TIME_ZONE", "Eastern Time (US & Canada)")
+
+    # Small household app: run background jobs (imports, cover downloads) in-process.
+    config.active_job.queue_adapter = :async
+
+    # Reached both as http://<nas>:port and through Tailscale's HTTPS proxy, whose Origin header
+    # differs from the Host Rails sees. The CSRF token itself is still checked.
+    config.action_controller.forgery_protection_origin_check = false
   end
 end

@@ -1,0 +1,5 @@
+<% liked = current_member.liked?(book) %>
+<button type="button" class="like-button" data-controller="like" data-like-url-value="<%= book_like_path(book, format: :json) %>"
+        data-like-liked-value="<%= liked %>" data-action="like#toggle" aria-pressed="<%= liked %>" aria-label="Like <%= book.title %>">
+  <span class="heart-icon <%= liked ? 'filled' : 'empty' %>-heart" data-like-target="icon"></span>
+</button>

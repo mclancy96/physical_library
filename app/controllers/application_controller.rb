@@ -1,54 +1,21 @@
-# frozen_string_literal: true
-
 class ApplicationController < ActionController::Base
-  include ApplicationHelper
-  before_action :authenticate
+  include Authentication
 
-  def home
-    @recent_likes = Like.order(created_at: :desc).limit(5)
-    @books = current_user.borrowed_books
-    @genres = Genre.rank_genres
-    render 'home'
-  end
-
-  def toast
-    flash[:info] = 'This is a test toast'
-    redirect_to root_path
-  end
-
-
-  helper_method def current_user
-    @current_user ||= Member.find_by(id: session[:user_id])
-  end
-
-  helper_method def logged_in?
-    !!current_user
-  end
-
-  def authenticate
-    return if logged_in?
-
-    flash[:error] = 'You must be logged in to access this section'
-    redirect_to login_path
-  end
-
-  rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
-  rescue_from ActionController::RoutingError, with: :render_not_found
-  rescue_from Exception, with: :log_and_render_internal_error
+  allow_browser versions: :modern
+  prepend_before_action :require_setup
+  helper_method :current_member, :admin?
 
   private
 
-  def render_not_found
-    redirect_to errors_not_found_path
+  def current_member = Current.member
+  def admin? = current_member&.admin?
+
+  def require_admin
+    redirect_back fallback_location: root_path, alert: "Only an admin can do that." unless admin?
   end
 
-  def log_and_render_internal_error(exception)
-    Rails.logger.error("Internal error: #{exception.class} - #{exception.message}")
-    Rails.logger.error(exception.backtrace.join("\n")) # Logs the backtrace for debugging
-    redirect_to errors_internal_error_path
-  end
-
-  def render_internal_error
-    redirect_to errors_internal_error_path
+  # Until the first account exists, everything goes to the setup screen.
+  def require_setup
+    redirect_to new_setup_path if Member.setup_required?
   end
 end

@@ -1,0 +1,60 @@
+@import 'bootstrap/scss/bootstrap';
+$bootstrap-icons-font-src: url("bootstrap-icons.woff2") format("woff2"), url("bootstrap-icons.woff") format("woff");
+@import 'bootstrap-icons/font/bootstrap-icons';
+@import 'like';
+
+// Bootstrap Icons' font ships with the bundle (no CDN), so it also works offline.
+.bi::before { vertical-align: -0.125em; }
+
+.thumbnail {
+  max-height: 300px;
+  max-width: 100%;
+  height: auto;
+  width: auto;
+}
+
+.book-cover { max-width: 100%; height: auto; }
+.book-card .book-cover { width: 100%; max-width: 180px; aspect-ratio: 2 / 3; object-fit: cover; }
+.book-cover-lg { max-height: 520px; }
+.image-overlay > .like-button { padding: .25rem .45rem; border-radius: 0 0 0 .5rem; line-height: 1; }
+
+.book-details dt { font-weight: 600; }
+.book-details dd { margin-bottom: .35rem; }
+
+.stat-card:hover { border-color: var(--bs-primary); }
+
+// Horizontal shelves of covers on the home page.
+.shelf-row { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: .5rem; scroll-snap-type: x proximity; }
+.shelf-item { flex: 0 0 auto; width: 120px; scroll-snap-align: start; color: inherit; text-align: center; }
+.shelf-item .book-cover { height: 170px; width: 120px; object-fit: cover; }
+.shelf-title { display: block; font-size: .85rem; margin-top: .25rem; line-height: 1.2; }
+.shelf-caption { display: block; font-size: .75rem; color: var(--bs-secondary-color); }
+
+.scanner-view { width: 100%; min-height: 0; border-radius: .5rem; overflow: hidden; background: #000; }
+.scanner-view:empty { display: none; }
+.scanner-view video { width: 100% !important; display: block; }
+
+.toast-container { z-index: 1100; }
+
+// iPhone: bottom tab bar instead of the navbar's hamburger menu.
+.tabbar {
+  position: fixed; inset: auto 0 0 0; z-index: 1030;
+  display: flex; justify-content: space-around;
+  background: var(--bs-tertiary-bg); border-top: 1px solid var(--bs-border-color);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: .45rem 0 .35rem; font-size: .7rem; color: var(--bs-secondary-color); text-decoration: none;
+  .bi { font-size: 1.35rem; }
+  &.active { color: var(--bs-primary); }
+}
+@include media-breakpoint-down(lg) {
+  body.has-tabbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .navbar .navbar-brand img { width: 36px; height: 36px; }
+}
+
+// Offline app
+.offline-book { display: flex; gap: .75rem; align-items: center; }
+.offline-book img { width: 48px; height: 72px; object-fit: cover; border-radius: .25rem; background: var(--bs-secondary-bg); flex: 0 0 auto; }
+.owned-result { font-size: 1.1rem; }

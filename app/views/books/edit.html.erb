@@ -1,10 +1,3 @@
-<div class="container test-start">
-  <h1>Editing <%=@book.title %></h1>
-  <%= render "form", book: @book, class: 'text-start' %>
-  <br>
-  <div>
-    <%= link_to "Show this book", @book %> |
-    <%= link_to "Back to books", books_path %>
-  </div>
-</div>
-
+<% content_for :title, "Edit #{@book.title}" %>
+<h1>Edit book</h1>
+<div class="card"><div class="card-body"><%= render "form", book: @book %></div></div>

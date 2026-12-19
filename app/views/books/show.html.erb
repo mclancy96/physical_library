@@ -1,115 +1,142 @@
-<div class="container mt-3">
-  <%= link_to books_path, class: 'btn btn-outline-primary mb-4' do %>
-    Back to Book Index
-  <% end %>
-  <%= link_to "Add book", new_book_path, class: 'btn btn-info mb-4' %>
+<% content_for :title, @book.title %>
+<div class="mb-3 d-flex flex-wrap gap-2">
+  <%= link_to books_path, class: "btn btn-outline-primary" do %><i class="bi bi-arrow-left"></i> Books<% end %>
+  <%= link_to "Add book", new_book_path, class: "btn btn-info" %>
 </div>
 
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-md-4">
-      <div class="card h-100 image-overlay border-0">
-        <% if @book.cover_image.present? %>
-          <%= image_tag @book.cover_image.variant(resize_to_limit: [1000, 1000]),
-                        class: 'card-img-top img-thumbnail img-responsive',
-                        alt: "#{@book.title} cover image" %>
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="image-overlay text-center">
+      <%= render "shared/cover", book: @book, size: :medium, css: "img-thumbnail book-cover-lg" %>
+      <%= render "books/like_button", book: @book %>
+    </div>
+    <% unless @book.cover_image.attached? %>
+      <div class="text-center mt-2">
+        <%= button_to "Find cover on Open Library", fetch_cover_book_path(@book), class: "btn btn-sm btn-outline-secondary", disabled: @book.isbn13.blank? && @book.isbn10.blank? %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-md-8 text-start">
+    <h1 class="display-6 mb-1"><%= @book.title %></h1>
+    <% if @book.subtitle.present? %><p class="lead mb-1"><%= @book.subtitle %></p><% end %>
+    <p class="mb-3">
+      <% if @book.authors.any? %>
+        by <%= safe_join(@book.authors.map { |a| link_to(a.name, a) }, ", ") %>
+      <% else %>
+        <span class="text-body-secondary">Unknown author</span>
+      <% end %>
+    </p>
+    <% if @book.needs_details? %>
+      <div class="alert alert-warning py-2">Added offline without details. <%= link_to "Fill them in", edit_book_path(@book) %>.</div>
+    <% end %>
+    <% if @read_status.persisted? && @read_status.reading? %>
+      <% pct = @read_status.progress_percent %>
+      <p class="text-success mb-2"><strong>Your progress:</strong> <%= pct ? "#{pct}%" : "reading" %><%= " (page #{@read_status.last_page_read} of #{@book.page_count})" if @read_status.last_page_read && @book.page_count %>
+        <%= link_to "Update", "#reading", class: "ms-1" %></p>
+      <% if pct %><div class="progress mb-3" role="progressbar" aria-label="Reading progress" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" style="height: 8px"><div class="progress-bar bg-success" style="width: <%= pct %>%"></div></div><% end %>
+    <% end %>
+
+    <dl class="row book-details mb-3">
+      <% { "Dewey" => (@book.dewey_code && link_to(@book.dewey_code.label, @book.dewey_code)),
+           "Shelf" => @book.shelf_location.presence,
+           "Published" => [@book.publisher, @book.publication_year].compact_blank.join(", ").presence,
+           "Genres" => (@book.genres.any? ? safe_join(@book.genres.map { |g| link_to(g.name, g) }, ", ") : nil),
+           "Pages" => @book.page_count,
+           "Language" => @book.language.presence,
+           "ISBN-13" => @book.isbn13, "ISBN-10" => @book.isbn10,
+           "Copies" => (@book.copies > 1 ? @book.copies : nil),
+           "Acquired" => @book.acquired_on&.to_fs(:long),
+           "Added by" => (@book.created_by && link_to(@book.created_by.name, @book.created_by)) }.each do |label, value| %>
+        <% next if value.blank? %>
+        <dt class="col-4 col-lg-3"><%= label %></dt><dd class="col-8 col-lg-9"><%= value %></dd>
+      <% end %>
+    </dl>
+    <% if @book.summary.present? %><p class="text-body-secondary"><%= simple_format(@book.summary) %></p><% end %>
+
+    <%= link_to "Edit book", edit_book_path(@book), class: "btn btn-primary" %>
+    <% if admin? %>
+      <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete book</button>
+      <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+          <div class="modal-header"><h2 class="modal-title fs-5" id="deleteModalLabel">Delete confirmation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+          <div class="modal-body">Are you sure you'd like to delete <%= @book.title %>? Its lending and reading history goes too.</div>
+          <div class="modal-footer">
+            <%= button_to "Delete", book_path(@book), method: :delete, class: "btn btn-danger", form: { data: { turbo: false } } %>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div></div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h4">Borrow and return</h2>
+        <% if @borrowing %>
+          <p class="mb-2">Borrowed by <strong><%= @borrowing.member == current_member ? "you" : @borrowing.member.name %></strong> on <%= @borrowing.borrowed_on.to_fs(:long) %>, due <%= @borrowing.due_on.to_fs(:long) %>.
+            <% if @borrowing.overdue? %><span class="badge text-bg-danger">Overdue</span><% end %></p>
         <% else %>
-          <%= image_tag "placeholder-image.png", class: 'card-img-top img-fluid', alt: "Placeholder cover image" %>
+          <p class="mb-2">On the shelf<%= " (#{@book.shelf_location})" if @book.shelf_location.present? %>.</p>
         <% end %>
-        <button class="like-button pt-2 pr-2" data-book-id="<%= @book.id %>">
-          <span class="heart-icon  <%= @book.liked_by?(current_user) ? 'filled' : 'empty' %>-heart"></span>
-        </button>
+        <%= render "books/borrow_and_reserve", book: @book %>
+        <% if admin? && @borrowing.nil? && Member.count > 1 %>
+          <%= form_with url: book_borrowings_path(@book), class: "d-flex gap-2 mt-3" do %>
+            <%= select_tag :member_id, options_from_collection_for_select(Member.alphabetical.where.not(id: current_member.id), :id, :name), class: "form-select form-select-sm", "aria-label": "Member" %>
+            <%= submit_tag "Lend", class: "btn btn-sm btn-outline-primary" %>
+          <% end %>
+        <% end %>
+        <% if @reservations.any? %>
+          <h3 class="h6 mt-3">Waiting list</h3>
+          <ol class="mb-0">
+            <% @reservations.each do |r| %>
+              <li><%= r.member == current_member ? "You" : r.member.name %> <span class="text-body-secondary small">until <%= r.expires_on.to_fs(:short) %></span></li>
+            <% end %>
+          </ol>
+        <% end %>
+        <% if @lending_history.any? %>
+          <details class="mt-3"><summary>Lending history</summary>
+            <ul class="small mb-0 mt-2">
+              <% @lending_history.each do |b| %><li><%= b.member.name %>: <%= b.borrowed_on.to_fs(:short) %> – <%= b.returned_on.to_fs(:short) %></li><% end %>
+            </ul>
+          </details>
+        <% end %>
       </div>
     </div>
-
-    <div class="col-md-8 p-2 text-start">
-      <h1 class="display-4"><%= @book.title.titleize %></h1>
-      <% if @book.borrowers.include?(current_user) and @read_status and @progress %>
-        <p class="text-success"><strong>Current Progress:</strong> <%= @progress %>% (<%= @read_status.last_page_read %>
-          /<%= @book.page_count %>)
-          <span><%= link_to "Update Progress", "#update-status", class: 'text-primary' %></span>
-        </p>
-      <% end %>
-      <p><strong>Rating:</strong> <%= "#{@book.rating.rating}/5 - #{number_with_delimiter(@book.rating.rating_count, delimiter: ",")} ratings" if @book.rating %></p>
-      <p><strong>Dewey:</strong> <%= link_to "#{@book.dewey_code&.code} - #{@book.dewey_code&.description}", dewey_code_path(@book.dewey_code) if @book.dewey_code %></p>
-      <p><strong>Publication Year:</strong> <%= @book.publication_year %></p>
-      <p><strong>Genres:</strong> <%= @book.genres.map { |genre|
-        @genres.sort_by(&:book_count).reverse.find { |g| g.id == genre.id }&.name&.titleize
-      }.compact.join(", ") %></p>
-      <p><strong>Authors:</strong> <%= @book.authors.pluck(:name).map(&:titleize).join(', ') %></p>
-      <p><strong>Page Count:</strong> <%= @book.page_count %></p>
-      <p><strong>ISBN-10:</strong> <%= @book.isbn10 %></p>
-      <p><strong>ISBN-13:</strong> <%= @book.isbn13 %></p>
-      <p><strong>Created By:</strong> <%= link_to @book.creator.name, member_path(@book.creator) %></p>
-      <%= link_to 'Edit Book', edit_book_path(@book), class: 'btn btn-primary' %>
-      <button type="button" class="btn btn-primary btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModel">
-        Delete Book
-      </button>
-
-      <div class="modal fade" id="deleteModel" tabindex="-1" aria-labelledby="deleteModelLabel" aria-hidden="true">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h1 class="modal-title fs-5" id="deleteModelLabel">Delete Confirmation</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              Are you sure you'd like to delete <%= @book.title %>?
-            </div>
-            <div class="modal-footer">
-              <%= button_to 'Delete', book_path(@book), method: :delete, class: 'btn btn-danger', data: { turbo: false } %>
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-          </div>
-        </div>
+  </div>
+  <div class="col-lg-6" id="reading">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h4">Your reading</h2>
+        <%= render "read_statuses/form", read_status: @read_status, book: @book %>
       </div>
     </div>
   </div>
 </div>
 
-<div class="container mt-5 p-3 border border-4">
-  <h2>Borrow and Return Status</h2>
-  <%= render 'books/borrow_and_reserve', book: @book %>
-
-  <% if @book.borrowed? %>
-    <p class="m-2">Currently borrowed by: <%= @book.borrowers.include?(current_user) ? "you" : @book.borrowers.pluck(:name).join(', ') %></p>
-    <% if @book.borrowers.include?(current_user) and @read_status %>
-      <h3 id='update-status'>Update Reading Status?</h3>
-      <p>Looks like you're currently reading this book. Would you like to update your reading status?</p>
-      <div class="container">
-        <%= render 'read_statuses/form', read_status: @read_status, book: @book %>
+<% if @history.any? %>
+  <div class="card mt-4">
+    <div class="card-body">
+      <h2 class="h4">Read history</h2>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead><tr><th>Who</th><th>Status</th><th>Started</th><th>Finished</th><th>Rating</th></tr></thead>
+          <tbody>
+            <% @history.each do |s| %>
+              <tr>
+                <td><%= s.member.name %></td>
+                <td><%= s.status.humanize %></td>
+                <td><%= s.started_on&.to_fs(:long) || "–" %></td>
+                <td><%= s.finished_on&.to_fs(:long) || "–" %></td>
+                <td><%= s.rating ? "★" * s.rating : "–" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
       </div>
-    <% end %>
-  <% end %>
-
-  <% if @book.reserved? %>
-    <p class="m-2">Currently reserved by: <%= @book.reservation.member.id == current_user.id ? "you" : @book.reservation.member.name %></p>
-  <% end %>
-
-</div>
-<% if current_user.read_statuses&.where(book_id: @book.id)&.exists? %>
-  <div class="container mt-5 border border-4 text-center p-3">
-    <h2>Read History</h2>
-
-      <table class="table ">
-        <thead>
-        <tr>
-          <th>Book Title</th>
-          <th>Status</th>
-          <th>Started Reading</th>
-          <th>Finished Reading</th>
-        </tr>
-        </thead>
-        <tbody>
-        <% current_user.read_statuses.where(book_id: @book.id)&.order(updated_at: :desc)&.each do |status| %>
-        <tr>
-          <td><%=status.book.title %></td>
-          <td><%=status.status %></td>
-          <td><%=status.created_at.localtime.strftime("%B %d, %Y %I:%M %p") %></td>
-          <td><%= status.status == 'completed' ? status.updated_at.localtime.strftime("%B %d, %Y %I:%M %p") : "-" %></td>
-        </tr>
-        <% end %>
-        </tbody>
-      </table>
+    </div>
   </div>
 <% end %>

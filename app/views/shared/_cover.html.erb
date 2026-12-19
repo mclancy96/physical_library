@@ -1,0 +1,6 @@
+<%# locals: (book:, size: :thumb, css: "") %>
+<% if book.cover_image.attached? %>
+  <%= image_tag(book.cover_image.variable? ? book.cover_image.variant(size) : book.cover_image, alt: "Cover of #{book.title}", class: "book-cover #{css}", loading: "lazy") %>
+<% else %>
+  <%= image_tag "placeholder-image.png", alt: "", class: "book-cover book-cover-placeholder #{css}", loading: "lazy" %>
+<% end %>

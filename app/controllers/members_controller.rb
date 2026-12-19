@@ -1,82 +1,65 @@
-# frozen_string_literal: true
 class MembersController < ApplicationController
-  skip_before_action :authenticate, only: %i[new create]
+  before_action :require_admin, except: %i[index show]
   before_action :set_member, only: %i[show edit update destroy]
 
-  # GET /members or /members.json
   def index
-    @members = Member.all
+    @members = Member.alphabetical
+      .select("members.*, (SELECT COUNT(*) FROM borrowings WHERE borrowings.member_id = members.id AND borrowings.returned_on IS NULL) AS borrowed_count,
+               (SELECT COUNT(*) FROM reservations WHERE reservations.member_id = members.id AND reservations.status = 0) AS reserved_count,
+               (SELECT COUNT(*) FROM read_statuses WHERE read_statuses.member_id = members.id AND read_statuses.status = 2) AS read_count,
+               (SELECT COUNT(*) FROM likes WHERE likes.member_id = members.id) AS likes_count")
   end
 
-  # GET /members/1 or /members/1.json
   def show
-    @page_title = @member.name
+    Lending.expire_reservations!
+    @borrowings = @member.borrowings.active.includes(:book).order(:due_on)
+    @reservations = @member.reservations.active.includes(:book).order(:reserved_on)
+    @liked = @member.liked_books.includes(:authors, cover_image_attachment: :blob).order("likes.created_at DESC").limit(24)
+    @reading = @member.read_statuses.reading.includes(:book).order(updated_at: :desc)
+    @finished = @member.read_statuses.completed.includes(:book).order(finished_on: :desc).limit(24)
   end
 
-  # GET /members/new
   def new
-    @page_title = 'New Member'
     @member = Member.new
   end
 
-  # GET /members/1/edit
-  def edit
-    @page_title = "Editing #{@member.name}"
-  end
-
-  # POST /members or /members.json
   def create
     @member = Member.new(member_params)
-    @member.join_date = Date.today
-    @member.role_id = Role.where(code: :member).first&.id
     if @member.save
-      flash[:notice] = "#{@member.name} created successfully!"
-      redirect_to login_path
+      redirect_to members_path, notice: "Added #{@member.name}."
     else
-      flash[:error] = 'User failed to save!'
-      render 'new', status: 422
+      render :new, status: :unprocessable_content
     end
   end
 
-  # PATCH/PUT /members/1 or /members/1.json
+  def edit; end
+
   def update
-    if @member.update(member_params)
-      flash[:notice] = "#{@member.name} updated successfully!"
-      redirect_to members_path
+    attrs = member_params
+    attrs = attrs.except(:password, :password_confirmation) if attrs[:password].blank?
+    if @member.update(attrs)
+      redirect_to members_path, notice: "Saved #{@member.name}."
     else
-      render 'edit', status: 422
-    end
-
-    respond_to do |format|
-      if @member.update(member_params)
-        format.html { redirect_to @member, notice: 'Member was successfully updated.' }
-        format.json { render :show, status: :ok, location: @member }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @member.errors, status: :unprocessable_entity }
-      end
+      render :edit, status: :unprocessable_content
     end
   end
 
-  # DELETE /members/1 or /members/1.json
   def destroy
-    @member.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to members_path, status: :see_other, notice: 'Member was successfully destroyed.' }
-      format.json { head :no_content }
+    if @member == current_member
+      redirect_to members_path, alert: "You can't delete yourself."
+    elsif @member.last_admin?
+      redirect_to members_path, alert: "Keep at least one admin."
+    else
+      @member.destroy
+      redirect_to members_path, notice: "Deleted #{@member.name}.", status: :see_other
     end
   end
 
   private
 
-  # Use callbacks to share common setup or constraints between actions.
-  def set_member
-    @member = Member.find(params[:id])
-  end
+  def set_member = @member = Member.find(params[:id])
 
-  # Only allow a list of trusted parameters through.
   def member_params
-    params.require(:member).permit(:name, :email, :password, :password_confirmation, :join_date)
+    params.expect(member: %i[name email password password_confirmation admin joined_on])
   end
 end

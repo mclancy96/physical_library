@@ -1,0 +1,6 @@
+Hi <%= @member.name %>,
+
+Someone (hopefully you) asked to reset your Millian Library password.
+Choose a new password here: <%= @url %>
+
+This link expires in <%= distance_of_time_in_words(0, @member.password_reset_token_expires_in) %>. If you didn't ask for this, you can ignore this email.

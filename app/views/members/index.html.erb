@@ -1,25 +1,20 @@
-<div class="container">
+<% content_for :title, "Members" %>
+<div class="d-flex justify-content-between align-items-center">
   <h1>Members</h1>
-  <div class="text-end">
-    <%= button_to "Add New member", signup_path, class: 'btn btn-primary' %>
-  </div>
-
-  <table class="table table-responsive">
-    <thead>
-    <tr>
-      <th scope="col">ID</th>
-      <th scope="col">Name</th>
-      <th scope="col">Email</th>
-      <th scope="col">Borrowed Books</th>
-      <th scope="col">Reservations</th>
-      <th scope="col">Likes</th>
-    </tr>
-    </thead>
+  <% if admin? %><%= link_to "Add member", new_member_path, class: "btn btn-info" %><% end %>
+</div>
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Name</th><th class="d-none d-md-table-cell">Joined</th><th>Borrowed</th><th>Reserved</th><th>Read</th><th>Likes</th><% if admin? %><th></th><% end %></tr></thead>
     <tbody>
-    <% @members.each do |member| %>
-      <%= render 'member_row', member: member %>
-    <% end %>
+      <% @members.each do |m| %>
+        <tr>
+          <td><%= link_to m.name, m %> <% if m.admin? %><span class="badge text-bg-primary">Admin</span><% end %></td>
+          <td class="d-none d-md-table-cell"><%= m.joined_on&.to_fs(:long) %></td>
+          <td><%= m.borrowed_count %></td><td><%= m.reserved_count %></td><td><%= m.read_count %></td><td><%= m.likes_count %></td>
+          <% if admin? %><td class="text-end"><%= link_to "Edit", edit_member_path(m), class: "btn btn-sm btn-outline-primary" %></td><% end %>
+        </tr>
+      <% end %>
     </tbody>
   </table>
-
 </div>

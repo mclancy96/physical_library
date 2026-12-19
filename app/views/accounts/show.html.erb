@@ -1,0 +1,44 @@
+<% content_for :title, "Account" %>
+<h1>Account</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      <%= form_with model: @member, url: account_path, method: :patch do |f| %>
+        <%= render "shared/errors", record: @member %>
+        <div class="mb-3"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control", autocomplete: "username" %></div>
+        <div class="mb-3"><%= f.label :email, class: "form-label" %><%= f.email_field :email, class: "form-control", autocomplete: "email" %>
+          <div class="form-text">Used to sign in and for password-reset emails.</div></div>
+        <h2 class="h5 mt-4">Change password</h2>
+        <div class="mb-3"><%= label_tag :current_password, "Current password", class: "form-label" %><%= password_field_tag :current_password, nil, class: "form-control", autocomplete: "current-password" %></div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6"><%= f.label :password, "New password", class: "form-label" %><%= f.password_field :password, class: "form-control", autocomplete: "new-password" %></div>
+          <div class="col-md-6"><%= f.label :password_confirmation, "Confirm", class: "form-label" %><%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password" %></div>
+        </div>
+        <%= f.submit "Save", class: "btn btn-primary" %>
+      <% end %>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body" data-controller="offline-status">
+      <h2 class="h5">Offline</h2>
+      <p class="small text-body-secondary">The catalog is saved on this device whenever you're online, so you can search it, check if you own a book, queue new ones and update your reading away from home.</p>
+      <ul class="list-unstyled small mb-2">
+        <li>Catalog saved: <strong data-offline-status-target="saved">checking…</strong></li>
+        <li>Waiting to sync: <strong data-offline-status-target="pending">–</strong></li>
+      </ul>
+      <button class="btn btn-sm btn-outline-primary" data-action="offline-status#refresh">Update now</button>
+      <%= link_to "Open offline view", "/offline", class: "btn btn-sm btn-link", data: { turbo: false } %>
+    </div></div>
+    <div class="list-group">
+      <%= link_to "My shelf", member_path(current_member), class: "list-group-item list-group-item-action" %>
+      <%= link_to "Members", members_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Authors", authors_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Shelves (Dewey)", dewey_codes_path, class: "list-group-item list-group-item-action" %>
+      <% if admin? %>
+        <%= link_to "Import from LibraryThing", admin_imports_path, class: "list-group-item list-group-item-action" %>
+        <%= link_to "Library settings", admin_settings_path, class: "list-group-item list-group-item-action" %>
+      <% end %>
+      <%= button_to "Log out", session_path, method: :delete, class: "list-group-item list-group-item-action text-danger", form: { data: { turbo: false } } %>
+    </div>
+  </div>
+</div>

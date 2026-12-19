@@ -1,24 +1,139 @@
-# README
+# Millian Library
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Our home library: a catalog of the books on our shelves, who has borrowed what, and what everyone is reading. It runs on the UGREEN NAS in Docker, works on the iPhone (bottom tab bar, add to Home Screen) and the desktop, and keeps working offline when you're away from home.
 
-Things you may want to cover:
+- **Catalog:** search by title, author or ISBN; filter by what you're reading, have read, liked or lent out; sort by title, author, Dewey number and more. Authors, genres and Dewey "shelves" each have their own pages.
+- **Adding books:** scan the barcode with the phone's camera, look up an ISBN or Open Library ID, or type it in. Details and covers come from [Open Library](https://openlibrary.org).
+- **LibraryThing import:** bring in your whole LibraryThing collection, including reading dates and ratings, and import again later without making duplicates.
+- **Lending:** borrow and return, reservations with a waiting list, loan lengths and limits set in Settings, and lending history.
+- **Reading:** status, page you're on, start and finish dates, a rating and notes for each book, per person.
+- **Members:** everyone signs in with a name or email and password. Admins manage members, settings and imports.
+- **Offline:** search the whole catalog with covers, check "do I own this?" by scanning a barcode in a bookshop, queue books to add, and update your reading. Everything syncs when the phone reaches the NAS again.
 
-* Ruby version
+Built with Rails 8.1, SQLite and Bootstrap 5 (bundled into the app, so no CDN is needed and it works offline).
 
-* System dependencies
+## Publishing the image to Docker Hub (one-time setup)
 
-* Configuration
+`.github/workflows/docker.yml` runs the tests on every push and pull request. Pushes to `master` (and manual runs) also publish `mclancy96/physical_library:latest` to Docker Hub.
 
-* Database creation
+1. On Docker Hub, create a repository named `physical_library`.
+2. Create a Docker Hub access token with Read & Write permission (Account settings → Personal access tokens).
+3. In this GitHub repo, go to Settings → Secrets and variables → Actions and add:
+   - `DOCKERHUB_USERNAME`: your Docker Hub username
+   - `DOCKERHUB_TOKEN`: the token
+4. Run it from Actions → **Test & publish Docker image** → **Run workflow**, or push to `master`.
 
-* Database initialization
+## Running on the UGREEN NAS
 
-* How to run the test suite
+The setup is two containers, like the Pimsleur app:
 
-* Services (job queues, cache servers, search engines, etc.)
+- **`library`**: the app, at `http://<nas-ip>:3002` on your home network. (3000 and 3001 are already taken.)
+- **`library-tailscale`** (optional): [Tailscale](https://tailscale.com), which gives the app the HTTPS address `https://library.<your-tailnet>.ts.net`. You need it for offline mode and camera scanning on the iPhone, because Safari only allows both on HTTPS sites.
 
-* Deployment instructions
+Everything the app stores lives on the SSD (`/volume2`).
 
-* ...
+### 1. The app container
+
+In the UGOS **Docker** app: **Image** → search for and download `mclancy96/physical_library` → **Create container**.
+
+| Setting | Value |
+| --- | --- |
+| Container name | `library` |
+| Network | bridge (default) |
+| Port | Local `3002` → Container `3000` |
+| Volume (read/write) | `/volume2/docker/library` → `/rails/storage` |
+| Environment | `TIME_ZONE` = `Eastern Time (US & Canada)` |
+| Restart policy | Unless stopped |
+
+Create the empty `/volume2/docker/library` folder first. Then open `http://<nas-ip>:3002` and create the first account, which becomes the admin. The first start takes a few extra seconds while it loads the Dewey Decimal classes.
+
+### 2. The Tailscale container (HTTPS and access away from home)
+
+Tailscale is already set up for the Pimsleur app, so this is the same container with different names:
+
+1. **Folder and config file:** create `/volume2/docker/library-tailscale` and upload [`tailscale/serve.json`](tailscale/serve.json) from this repo into it. It forwards HTTPS to port 3002. Keep `${TS_CERT_DOMAIN}` as it is.
+2. **Container:** **Image** → `tailscale/tailscale` → **Create container**.
+
+   | Setting | Value |
+   | --- | --- |
+   | Container name | `library-tailscale` |
+   | Network | **host** |
+   | Ports | none |
+   | Volume (read/write) | `/volume2/docker/library-tailscale` → `/var/lib/tailscale` |
+   | Environment | `TS_HOSTNAME` = `library` |
+   | | `TS_STATE_DIR` = `/var/lib/tailscale` |
+   | | `TS_SERVE_CONFIG` = `/var/lib/tailscale/serve.json` |
+   | | `TS_USERSPACE` = `true` |
+   | Restart policy | Unless stopped |
+
+3. **Sign in:** open the container's **Log** and use the `https://login.tailscale.com/a/…` link (or set `TS_AUTHKEY` for the first start).
+4. **Keep it signed in:** Tailscale admin console → **Machines** → `library` → `…` → **Disable key expiry**.
+5. **iPhone:** with the Tailscale app switched on, open `https://library.<your-tailnet>.ts.net` in Safari, sign in, and tap Share → **Add to Home Screen**.
+
+### Or: as a Docker Compose project
+
+`docker-compose.yml` defines the same two containers. Put `serve.json` in the Tailscale folder first, then use UGOS's **Project → Create** or `docker compose up -d` over SSH. To skip Tailscale, delete the `tailscale` service.
+
+**Updating:** pull the new `mclancy96/physical_library` image and recreate the `library` container. Your data is kept.
+
+**Backups:** the database (`production.sqlite3`), cover images and the app's secret key are all in `/volume2/docker/library`. Include that folder in your NAS backups.
+
+**If the app can't start or save:** it runs as user ID 1000 inside the container. If the log says "permission denied" or "readonly database", give everyone read/write on the storage folder, or run the container as root (in compose: `user: "0:0"`).
+
+### Options (environment variables)
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `TIME_ZONE` | `Eastern Time (US & Canada)` | Due dates and "today" |
+| `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | unset | Send password-reset emails (e.g. Gmail with an app password). Without these, reset links are written to the container log (`docker logs library`), and an admin can set a new password in Members |
+| `SECRET_KEY_BASE` | auto-generated | Generated on first boot and saved in the storage folder if you don't set it |
+| `RAILS_FORCE_SSL` / `RAILS_ASSUME_SSL` | `false` | Turn on if you put it behind your own HTTPS reverse proxy |
+
+The NAS needs internet access to look books up and download covers from `openlibrary.org` and `covers.openlibrary.org`.
+
+## Importing from LibraryThing
+
+1. On librarything.com: **Your books** → **More** → **Import/Export** → **Export**, and download the CSV, tab-delimited or JSON file.
+2. In the app (as an admin): your name → **Import from LibraryThing**, choose the file, and import. It runs in the background; the page shows progress.
+
+What comes across:
+
+| LibraryThing | Here |
+| --- | --- |
+| Title, authors, ISBNs, publisher, year, pages, language, copies, acquired date | Book details |
+| Tags (or genres in the JSON export) | Genres |
+| Dewey Decimal (+ wording) | Dewey class |
+| Other call number | Shelf location |
+| Date started / date read / rating / "Currently reading" collection | Your reading history |
+
+Books only in the Wishlist or "Read but unowned" collections are skipped. Importing again matches books by LibraryThing id, then ISBN, then title and author, and only fills in details that are blank, so edits made here are kept. Covers are downloaded from Open Library afterwards, in the background.
+
+## Offline mode
+
+Whenever the app is open with a connection to the NAS, it saves the catalog (with cover thumbnails) on the phone, at most every 10 minutes. When the NAS can't be reached, the app switches to the offline view:
+
+- **Catalog:** search everything by title, author, shelf, Dewey class or ISBN, and filter by what you've read.
+- **Do I own this?:** scan a barcode or type an ISBN. If it's not in the library, tap **Add it when I'm back home** to queue it.
+- **Your reading:** change a book's status, page and rating.
+- **Waiting to sync:** lists what's queued.
+
+When the phone can reach the NAS again, queued books are looked up on Open Library and added (or added as "missing details" if they can't be found), and reading updates are applied unless something newer was saved in the meantime. The **Account** page shows when the catalog was last saved and what's waiting.
+
+Offline mode and the camera scanner need the HTTPS (Tailscale) address and work best from the Home Screen icon: iOS can clear saved website data for sites you haven't opened in a few weeks, but not for Home Screen apps.
+
+## Members and settings
+
+- The first account is the admin. Admins add members (Members → **Add member**), make other members admins, reset passwords, change the lending settings and import from LibraryThing. There's always at least one admin.
+- Everyone can borrow, reserve, like books and track their own reading, and edit their own name, email and password under **Account**.
+- Settings: loan length, how many books each member can borrow, how long reservations last, how many reservations each member can have, and whether people can create their own accounts (off by default).
+- Every book, author, loan, reservation and reading record stores who created it and who last changed it.
+
+## Development
+
+```sh
+bundle install && yarn install
+bin/rails db:prepare      # creates the database and loads the Dewey classes
+bin/dev                   # Rails server + esbuild + sass watchers, http://localhost:3000
+bundle exec rspec
+bin/rubocop
+```

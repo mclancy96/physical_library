@@ -1,36 +1,18 @@
-<div class="container">
-  <h1><%= @dewey_code.code %></h1>
-  <p><%= @dewey_code.description %></p>
-  <hr>
-  <h2>Parent</h2>
-  <% if @dewey_code.parent %>
-    <div class="list-group">
-      <%= link_to dewey_code_path(@dewey_code.parent), class: 'list-group-item list-group-item-action' do%>
-        <div class="d-flex justify-content-center">
-          <h5 class="mb-1"><%= @dewey_code.parent.code %></h5>
-        </div>
-        <p class="mb-1"><%=@dewey_code.parent.description %></p>
-      <% end %>
+<% content_for :title, @dewey_code.label %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><%= link_to "Shelves", dewey_codes_path %></li>
+  <% @dewey_code.ancestors.each do |a| %><li class="breadcrumb-item"><%= link_to a.code, a %></li><% end %>
+  <li class="breadcrumb-item active" aria-current="page"><%= @dewey_code.code %></li>
+</ol></nav>
+<h1 class="h2"><%= @dewey_code.label %></h1>
+<% if @children.any? %>
+  <details class="mb-3" <%= "open" if @dewey_code.level <= 2 %>>
+    <summary>Subdivisions (<%= @children.size %>)</summary>
+    <div class="list-group mt-2">
+      <% @children.each do |c| %><%= link_to c.label, c, class: "list-group-item list-group-item-action" %><% end %>
     </div>
-  <% else %>
-    <h5>This code has no parent</h5>
-  <% end %>
-
-  <hr>
-  <h2>Children</h2>
-  <div class="list-group">
-    <% if @dewey_code.children %>
-      <% @dewey_code.children.each do |child| %>
-        <%= link_to dewey_code_path(child), class: 'list-group-item list-group-item-action' do%>
-          <div class="d-flex justify-content-center">
-            <h5 class="mb-1"><%= child.code %></h5>
-          </div>
-          <p class="mb-1"><%=child.description %></p>
-        <% end %>
-      <% end %>
-    <% else %>
-    <h5>This code has no child codes</h5>
-    <% end %>
-
-  </div>
-</div>
+  </details>
+<% end %>
+<h2 class="h4"><%= pluralize(@books.total_entries, "book") %></h2>
+<div class="row"><%= render partial: "books/book", collection: @books, as: :book %></div>
+<%= will_paginate @books, renderer: BootstrapPaginationRenderer, previous_label: "‹", next_label: "›" %>

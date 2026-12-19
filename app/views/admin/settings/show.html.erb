@@ -1,0 +1,18 @@
+<% content_for :title, "Settings" %>
+<h1>Library settings</h1>
+<div class="card" style="max-width: 640px"><div class="card-body">
+  <%= form_with model: @settings, url: admin_settings_path, method: :patch do |f| %>
+    <%= render "shared/errors", record: @settings %>
+    <div class="row g-3">
+      <div class="col-6"><%= f.label :loan_days, "Loan length (days)", class: "form-label" %><%= f.number_field :loan_days, class: "form-control", min: 1 %></div>
+      <div class="col-6"><%= f.label :max_borrowings, "Books per member", class: "form-label" %><%= f.number_field :max_borrowings, class: "form-control", min: 1 %></div>
+      <div class="col-6"><%= f.label :reservation_days, "Reservations last (days)", class: "form-label" %><%= f.number_field :reservation_days, class: "form-control", min: 1 %></div>
+      <div class="col-6"><%= f.label :max_reservations, "Reservations per member", class: "form-label" %><%= f.number_field :max_reservations, class: "form-control", min: 1 %></div>
+      <div class="col-12 form-check form-switch ms-2">
+        <%= f.check_box :registration_open, class: "form-check-input", role: "switch" %>
+        <%= f.label :registration_open, "Let people create their own accounts", class: "form-check-label" %>
+      </div>
+    </div>
+    <%= f.submit "Save", class: "btn btn-primary mt-3" %>
+  <% end %>
+</div></div>

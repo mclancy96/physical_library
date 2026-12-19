@@ -1,29 +1,25 @@
-# frozen_string_literal: true
-
 class SessionsController < ApplicationController
-  skip_before_action :authenticate, only: %i[new create destroy]
+  allow_unauthenticated_access only: %i[new create]
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Too many attempts. Try again in a few minutes." }
+  layout "auth"
+
   def new
-    if logged_in?
-      redirect_to root_path
-    end
-    @page_title = 'Sign In'
+    redirect_to root_path if authenticated?
   end
 
   def create
-    member = Member.find_by(email: params[:email].downcase)
-    if member&.authenticate(params[:password])
-      session[:user_id] = member.id
-      flash[:success] = 'Login successful!'
-      redirect_to root_path
+    if (member = Member.authenticate_by_login(params[:login], params[:password]))
+      start_new_session_for member
+      redirect_to after_authentication_url
     else
-      flash.now[:error] = 'Invalid email/password combination'
-      render 'new'
+      flash.now[:alert] = "That name/email and password don't match."
+      @login = params[:login]
+      render :new, status: :unprocessable_content
     end
   end
 
   def destroy
-    session.delete(:user_id)
-    flash[:success] = 'Logout successful!'
-    redirect_to root_path
+    terminate_session
+    redirect_to new_session_path, status: :see_other
   end
 end

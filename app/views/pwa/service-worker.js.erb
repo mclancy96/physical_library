@@ -1,0 +1,96 @@
+// Millian Library service worker: offline view, cached assets and saved cover thumbnails.
+// Changes to the app's assets change this file, so phones pick up new versions.
+// Assets: <%= asset_path("application.css") %> <%= asset_path("offline.js") %> <%= asset_path("application.js") %>
+
+const SHELL_CACHE = "library-shell-v1"
+const ASSET_CACHE = "library-assets-v1"
+const COVER_CACHE = "library-covers-v1"
+const SHELL_URL = "/offline"
+const NETWORK_TIMEOUT_MS = 6000
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(cacheShell().catch(() => {}).then(() => self.skipWaiting()))
+})
+
+self.addEventListener("activate", (event) => {
+  const keep = [SHELL_CACHE, ASSET_CACHE, COVER_CACHE]
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (!keep.includes(key)) await caches.delete(key)
+    await self.clients.claim()
+  })())
+})
+
+self.addEventListener("message", (event) => {
+  if (event.data === "refresh-shell") event.waitUntil(cacheShell())
+})
+
+// Caches the offline page and every stylesheet, script, font and image it references.
+async function cacheShell() {
+  const response = await fetch(SHELL_URL, { credentials: "same-origin", cache: "no-store" })
+  if (!response.ok) return
+  const html = await response.clone().text()
+  const shell = await caches.open(SHELL_CACHE)
+  await shell.put(SHELL_URL, response)
+
+  const urls = new Set()
+  for (const m of html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) urls.add(m[1])
+  const assets = await caches.open(ASSET_CACHE)
+  for (const url of urls) {
+    await cacheAsset(assets, url)
+    // Fonts referenced from the stylesheet (Bootstrap Icons).
+    if (url.endsWith(".css")) {
+      const css = await (await assets.match(url))?.text()
+      for (const m of (css || "").matchAll(/url\(["']?(\/assets\/[^"')?#]+)/g)) await cacheAsset(assets, m[1])
+    }
+  }
+}
+
+async function cacheAsset(cache, url) {
+  if (await cache.match(url)) return
+  try {
+    const r = await fetch(url, { credentials: "same-origin" })
+    if (r.ok) await cache.put(url, r)
+  } catch (_) {}
+}
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request
+  if (request.method !== "GET") return
+  const url = new URL(request.url)
+  if (url.origin !== self.location.origin) return
+
+  if (url.pathname.startsWith("/rails/active_storage/")) return event.respondWith(cacheFirst(request, COVER_CACHE, false))
+  if (url.pathname.startsWith("/assets/")) return event.respondWith(cacheFirst(request, ASSET_CACHE, true))
+  if (request.mode === "navigate") return event.respondWith(navigate(request))
+})
+
+// Pages come from the NAS. If it can't be reached, show the offline view instead.
+async function navigate(request) {
+  try {
+    return await withTimeout(fetch(request), NETWORK_TIMEOUT_MS)
+  } catch (_) {
+    const cached = await caches.match(SHELL_URL, { cacheName: SHELL_CACHE })
+    return cached || new Response("<h1>Offline</h1><p>The library can't be reached.</p>", { status: 503, headers: { "Content-Type": "text/html" } })
+  }
+}
+
+// Saved covers are only stored by the page (offline/catalog.js); assets are stored as they load.
+async function cacheFirst(request, cacheName, store) {
+  const cache = await caches.open(cacheName)
+  const cached = await cache.match(request.url)
+  if (cached) return cached
+  try {
+    const response = await fetch(request)
+    if (store && response.ok && response.status === 200) await cache.put(request.url, response.clone())
+    return response
+  } catch (error) {
+    return new Response("", { status: 504 })
+  }
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms)
+    promise.then((v) => { clearTimeout(timer); resolve(v) }, (e) => { clearTimeout(timer); reject(e) })
+  })
+}

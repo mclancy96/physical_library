@@ -1,10 +1,4 @@
-import * as ActiveStorage from "@rails/activestorage";
-import "./controllers/toast"
-import "./controllers/scan_book"
-import "./controllers/book_likes"
-import "./controllers/dewey_codes"
-import "bootstrap"
-
-// Initialize Rails UJS and ActiveStorage
-ActiveStorage.start()
-
+// Entry point for the build script in your package.json
+import "@hotwired/turbo-rails"
+import "./controllers"
+import * as bootstrap from "bootstrap"

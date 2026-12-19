@@ -1,20 +1,19 @@
-<div class="btn-group" role="group" aria-label="Action Buttons">
-  <% if book.borrowed? && book.borrowers.include?(current_user) %>
-    <%= button_to "Return Book", borrowing_path(book.borrowings.where(member_id: current_user.id).first), method: :delete, class: "btn btn-outline-danger mx-1" %>
-  <% elsif book.borrowed? or (book.reserved? && book.reservation.member != current_user) %>
-    <form><button class='btn btn-outline-primary mx-1' disabled>Borrow Book</button></form>
+<%# locals: (book:, compact: false) %>
+<% borrowing = book.borrowings.find(&:active?) || (book.borrowings.loaded? ? nil : book.active_borrowing) %>
+<% if borrowing.nil? %>
+  <%= button_to "Borrow", book_borrowings_path(book), class: "btn btn-sm btn-primary", form_class: "d-inline" %>
+<% elsif borrowing.member_id == current_member.id %>
+  <div class="small mb-1">Due <%= borrowing.due_on.to_fs(:short) %><%= " · overdue" if borrowing.overdue? %></div>
+  <%= button_to "Return", return_borrowing_path(borrowing), method: :patch, class: "btn btn-sm btn-success", form_class: "d-inline" %>
+<% else %>
+  <div class="small mb-1">With <%= borrowing.member.name %><%= compact ? "" : " until #{borrowing.due_on.to_fs(:short)}" %></div>
+  <% mine = book.reservations.find { |r| r.active? && r.member_id == current_member.id } %>
+  <% if mine %>
+    <%= button_to "Cancel reservation", reservation_path(mine), method: :delete, class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
   <% else %>
-    <%= button_to "Borrow Book", borrowings_path(book_id: book.id, member_id: current_user.id), method: :post, class: "btn btn-outline-primary mx-1" %>
+    <%= button_to "Reserve", book_reservations_path(book), class: "btn btn-sm btn-warning", form_class: "d-inline" %>
   <% end %>
-
-  <%if book.borrowed? %>
-    <% if book.reserved? && book.reservation.member == current_user %>
-      <%= button_to "Cancel Reservation", reservation_path(book.reservation), method: :delete, class: "btn btn-outline-danger mx-1" %>
-    <% elsif book.reserved? or (book.borrowed? && book.borrowers.include?(current_user)) %>
-      <form><button class='btn btn-outline-primary mx-1' disabled>Reserve Book</button></form>
-    <% else %>
-      <%= button_to "Reserve Book", reservations_path(book_id: book.id, member_id: current_user.id), method: :post, class: "btn btn-outline-primary mx-1" %>
-    <% end %>
+  <% if admin? %>
+    <%= button_to "Mark returned", return_borrowing_path(borrowing), method: :patch, class: "btn btn-sm btn-outline-success", form_class: "d-inline" %>
   <% end %>
-
-</div>
+<% end %>

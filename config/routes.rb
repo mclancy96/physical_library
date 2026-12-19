@@ -1,11 +1,45 @@
-# frozen_string_literal: true
-
 Rails.application.routes.draw do
-  root 'application#home'
-  get 'toast', to: 'application#toast', as: 'toast'
-  get '/404', to: 'errors#not_found', as: :errors_not_found
-  get '/500', to: 'errors#internal_error', as: :errors_internal_error
-  draw :members
-  draw :books
-  draw :books_and_members
+  get "up" => "rails/health#show", as: :rails_health_check
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+
+  resource :session, only: %i[new create destroy]
+  resources :passwords, param: :token, only: %i[new create edit update]
+  resource :setup, only: %i[new create]
+  resource :registration, only: %i[new create]
+  resource :account, only: %i[show update]
+
+  root "home#show"
+
+  resources :books do
+    collection do
+      get :scan
+      post :lookup
+    end
+    resource :like, only: %i[create destroy]
+    resource :read_status, only: %i[update]
+    resources :borrowings, only: %i[create]
+    resources :reservations, only: %i[create]
+    member { post :fetch_cover }
+  end
+  resources :borrowings, only: %i[index] do
+    member { patch :return }
+  end
+  resources :reservations, only: %i[destroy]
+  resources :authors, only: %i[index show edit update]
+  resources :genres, only: %i[index show]
+  resources :dewey_codes, only: %i[index show] do
+    collection { get :children }
+  end
+  resources :members
+
+  namespace :admin do
+    resource :settings, only: %i[show update]
+    resources :imports, only: %i[index new create show]
+  end
+
+  get "offline" => "offline#show"
+  get "offline/catalog" => "offline#catalog"
+  get "offline/token" => "offline#token"
+  post "offline/sync" => "offline#sync"
 end

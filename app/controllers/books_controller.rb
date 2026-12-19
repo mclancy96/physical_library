@@ -1,314 +1,127 @@
 class BooksController < ApplicationController
-  require 'open-uri'
-  before_action :authenticate
-  before_action :set_book, only: %i[show edit update destroy]
-  protect_from_forgery with: :null_session, only: :isbn
+  before_action :set_book, only: %i[show edit update destroy fetch_cover]
+  before_action :require_admin, only: %i[destroy]
 
-  # GET /books or /books.json
+  SORTS = {
+    "title" => -> { Arel.sql("LOWER(books.title)") },
+    "author" => -> { Arel.sql("(SELECT LOWER(authors.name) FROM author_books JOIN authors ON authors.id = author_books.author_id WHERE author_books.book_id = books.id ORDER BY author_books.position LIMIT 1)") },
+    "newest" => -> { { created_at: :desc } },
+    "year" => -> { Arel.sql("books.publication_year DESC NULLS LAST") },
+    "pages" => -> { Arel.sql("books.page_count DESC NULLS LAST") },
+    "dewey" => -> { Arel.sql("(SELECT code FROM dewey_codes WHERE dewey_codes.id = books.dewey_code_id) NULLS LAST") }
+  }.freeze
+
   def index
-    @books = if session[:search_query].present?
-               search_term = "%#{session[:search_query].downcase}%"
-               puts "Searching for: #{search_term}"
-
-               @books = sort_books(Book.left_joins(:authors)
-                            .where('LOWER(books.title) LIKE :search OR LOWER(authors.name) LIKE :search OR LOWER(books.isbn13) LIKE :search', search: search_term))
-             else
-               sort_books(Book.all)
-             end.paginate(page: params[:page], per_page: 12)
-    @book_count = @books.count
-    @genres = Genre.rank_genres
+    @query = params[:query].to_s.strip
+    @sort = SORTS.key?(params[:sort]) ? params[:sort] : "title"
+    scope = Book.search(@query).includes(:authors, :read_statuses, :reservations, borrowings: :member, cover_image_attachment: :blob)
+    scope = scope.joins(:book_genres).where(book_genres: { genre_id: params[:genre_id] }) if params[:genre_id].present?
+    scope = filter(scope, params[:filter])
+    @books = scope.reorder(SORTS[@sort].call).paginate(page: params[:page], per_page: 24)
+    @total = scope.count(:id)
   end
 
-  # GET /books/1 or /books/1.json
   def show
-    @genres = Genre.rank_genres
-    @read_status = ReadStatus.where(member_id: current_user.id, book_id: @book.id)
-                             .where.not(status: [2, 3]).first
-    if @read_status.present? && (@book.page_count > 0)
-      @progress = ((@read_status&.last_page_read.to_f / @book.page_count) * 100).round(2)
-    end
+    @read_status = current_member.reading_status_for(@book) || current_member.read_statuses.new(book: @book)
+    @history = @book.read_statuses.includes(:member).where.not(status: :unread).order(updated_at: :desc)
+    @borrowing = @book.active_borrowing
+    @reservations = @book.reservations.active.includes(:member).order(:reserved_on)
+    @lending_history = @book.borrowings.returned.includes(:member).order(returned_on: :desc).limit(10)
   end
 
-  # GET /books/new
   def new
-    @book = Book.new
-    @authors = ''
-    @genres = ''
+    @book = Book.new(title: params[:title], isbn13: params[:isbn])
   end
 
-  def isbn
-    isbn = params[:isbn]
-    book_data = OpenLibraryService.fetch_book_details_by_isbn(isbn.to_s)
-    puts "receive book data for #{isbn}: #{book_data}"
-    create_book_from_ol_data(book_data)
-    if !@book.nil?
-      flash[:notice] = "Successfully added #{@book.title}"
-      redirect_to book_path(@book)
-    else
-      redirect_to new_book_path
+  def scan; end
+
+  # Look a book up on Open Library by ISBN or Open Library ID and show a prefilled form.
+  def lookup
+    value = params[:isbn].presence || params[:olid].presence
+    if value.blank?
+      return redirect_to new_book_path, alert: "Enter an ISBN or Open Library ID."
     end
-  end
-
-  def olid
-    olid = params[:olid]
-    book_data = OpenLibraryService.fetch_book_details_by_olid(olid.to_s)
-    puts "receive book data for #{olid}: #{book_data}"
-    create_book_from_ol_data(book_data)
-    if !@book.nil?
-      flash[:notice] = "Successfully added #{@book.title}"
-      redirect_to book_path(@book)
-    else
-      redirect_to new_book_path
+    if params[:isbn].present? && (existing = Book.find_by_isbn(params[:isbn]))
+      return redirect_to existing, notice: "You already have this book."
     end
+    details = params[:isbn].present? ? OpenLibraryService.by_isbn(value) : OpenLibraryService.by_olid(value)
+    if details.nil?
+      @book = Book.new(isbn13: Isbn.to13(value) || (params[:isbn].present? ? Isbn.clean(value) : nil))
+      flash.now[:alert] = "Couldn't find that on Open Library — fill in the details yourself."
+      return render :new, status: :unprocessable_content
+    end
+    @book = OpenLibraryService.build_book(details)
+    @cover_url = details[:cover_url]
+    render :new
   end
 
-  # GET /books/1/edit
-  def edit
-    @authors = @book.authors.pluck(:name).join(', ')
-    @genres = @book.genres.pluck(:name).join(', ')
-  end
-
-  # POST /books or /books.json
   def create
-    if (book_params[:isbn10].nil? || book_params[:isbn10] == '') &&
-      (book_params[:isbn13].nil? || book_params[:isbn13] == '')
-      flash[:error] = 'Must include ISBN10 or ISBN13'
-      redirect_to new_book_path
-      return false
-    end
-
-    if book_params[:author_id]
-      authors = book_params[:author_id].split(', ').uniq.map do |author_name|
-        author_name_downcase = author_name.downcase
-        author = Author.where('LOWER(name) = ?', author_name_downcase).first_or_initialize
-        author.name = author_name.capitalize if author.new_record?
-        author.save
-        author
-      end
-    end
-
-    if book_params[:genre_id]
-      genres = book_params[:genre_id].split(', ').uniq.map do |genre_name|
-        genre_name_downcase = genre_name.downcase
-        genre = Genre.where('LOWER(name) = ?', genre_name_downcase).first_or_initialize
-        genre.name = genre_name.capitalize if genre.new_record?
-        genre.save
-        genre
-      end
-    end
-
-    book = Book.new(
-      title: book_params[:title],
-      publication_year: book_params[:publication_year].to_i,
-      isbn10: book_params[:isbn10].nil? || book_params[:isbn10] == '' ? ISBN.ten(book_params[:isbn13].to_s) : book_params[:isbn10],
-      isbn13: book_params[:isbn13].nil? || book_params[:isbn13] == '' ? ISBN.thirteen(book_params[:isbn10].to_s) : book_params[:isbn13],
-      page_count: book_params[:page_count].to_i,
-      created_by_id: current_user.id
-    )
-
-    book.cover_image.attach(book_params[:cover_image]) if book_params && book_params[:cover_image].present?
-
-    if book.save
-      book.genres << genres if genres
-      book.authors << authors if authors
-      flash[:success] = "Successfully added #{book.title}"
-      redirect_to book
-    else
-      flash[:error] = 'Error creating book'
-      redirect_to new_book_path
-    end
-
-  rescue StandardError => e
-    Rails.logger.error "Failed to add book: #{e.message}"
-    Rails.logger.error "Failed to add book: #{e.backtrace&.join("\n")}"
-    flash[:error] = "Failed to add book: #{e.message}"
-    redirect_to new_book_path
-  end
-
-  # PATCH/PUT /books/1 or /books/1.json
-  def update
-    if book_params[:author_id]
-      authors = book_params[:author_id].split(', ').uniq.map do |author_name|
-        author_name_downcase = author_name.downcase
-        author = Author.where('LOWER(name) = ?', author_name_downcase).first_or_initialize
-        author.name = author_name.capitalize if author.new_record?
-        author.save
-        author
-      end
-    end
-
-    if book_params[:genre_id]
-      genres = book_params[:genre_id].split(', ').uniq.map do |genre_name|
-        genre_name_downcase = genre_name.downcase
-        genre = Genre.where('LOWER(name) = ?', genre_name_downcase).first_or_initialize
-        genre.name = genre_name.capitalize if genre.new_record?
-        genre.save
-        genre
-      end
-    end
-    Rails.logger.info "Book params: #{book_params}"
-    Rails.logger.info "Dewey Code: #{book_params[:dewey_code_id]}"
-    @book.title = book_params[:title] if book_params[:title].present?
-    @book.publication_year = book_params[:publication_year] if book_params[:publication_year].present?
-    @book.isbn10 = book_params[:isbn10] if book_params[:isbn10].present?
-    @book.isbn13 = book_params[:isbn13] if book_params[:isbn13].present?
-    @book.page_count = book_params[:page_count] if book_params[:page_count].present?
-    @book.dewey_code_id = book_params[:dewey_code_id] if book_params[:dewey_code_id].present?
-    @book.cover_image.attach(book_params[:cover_image]) if book_params[:cover_image].present?
-
+    @book = Book.new(book_params)
     if @book.save
-      BookGenre.where(book_id: @book.id).destroy_all
-      AuthorBook.where(book_id: @book.id).destroy_all
-      @book.genres << genres if genres
-      @book.authors << authors if authors
-      flash[:success] = "Successfully updated #{@book.title}"
-      redirect_to @book
+      attach_cover(@book, params[:cover_url])
+      redirect_to @book, notice: "Added #{@book.title}."
     else
-      flash[:error] = 'Error updating book'
-      redirect_to edit_book_path(@book)
+      @cover_url = params[:cover_url]
+      render :new, status: :unprocessable_content
     end
-
-  rescue StandardError => e
-    Rails.logger.error "Failed to add book: #{e.message}"
-    Rails.logger.error "Failed to add book: #{e.backtrace&.join("\n")}"
-    flash[:error] = "Failed to add book: #{e.message}"
-    redirect_to edit_book_path(@book)
   end
 
-  # DELETE /books/1 or /books/1.json
+  def edit; end
+
+  def update
+    @book.cover_image.purge_later if params[:remove_cover] == "1"
+    if @book.update(book_params)
+      redirect_to @book, notice: "Saved."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   def destroy
-    if @book.creator != current_user.id && current_user.role != 'admin'
-      flash[:error] = 'You are not authorized to delete this book'
-      redirect_to book_path(@book)
-    end
-
-    remove_attachments
-    @book.destroy!
-    respond_to do |format|
-      format.html { redirect_to books_path, status: :see_other, notice: 'Book was successfully destroyed.' }
-      format.json { head :no_content }
-    end
+    @book.destroy
+    redirect_to books_path, notice: "Deleted #{@book.title}.", status: :see_other
   end
 
-  def book_data_lookup
-    @isbn = params[:isbn]
-    @book_data = OpenLibraryService.fetch_book_details_by_isbn(@isbn)
-    if @book_data['errors']
-      render json: { error: @book_data['errors'] }, status: :not_found
+  def fetch_cover
+    if CoverFetcher.new(@book).call(force: true)
+      redirect_to @book, notice: "Cover updated."
     else
-      render json: @book_data
+      redirect_to @book, alert: "No cover found on Open Library."
     end
-  end
-
-  def search
-    if params[:query].present?
-      session[:search_query] = params[:query].to_s.strip
-    else
-      session.delete(:search_query)
-    end
-    redirect_to books_path
   end
 
   private
 
-  # Use callbacks to share common setup or constraints between actions.
   def set_book
-    @book = Book.includes(:genres).find(params[:id])
+    @book = Book.find(params[:id])
   end
 
-  # Only allow a list of trusted parameters through.
-  def book_params
-    params.require(:book).permit(:title, :author_id, :genre_id, :publication_year, :isbn10, :isbn13, :cover_image,
-                                 :page_count, :dewey_code_id)
-  end
-
-  def remove_attachments
-    @book.cover_image.purge if @book.cover_image.attached?
-  end
-
-  def sort_books(book_query)
-    Rails.logger.info "direction: #{params[:direction]}"
-    Rails.logger.info "sort: #{params[:sort]}"
-    if params[:sort] == 'rating'
-      book_query.left_joins(:rating).order(Arel.sql("ratings.rating #{params[:direction]}"))
-    else
-      book_query.order("#{sort_column} #{sort_direction}")
+  def filter(scope, name)
+    member_reads = ReadStatus.where(member: current_member)
+    case name
+    when "reading" then scope.where(id: member_reads.reading.select(:book_id))
+    when "read" then scope.where(id: member_reads.completed.select(:book_id))
+    when "unread" then scope.where.not(id: member_reads.where(status: %i[reading completed abandoned]).select(:book_id))
+    when "liked" then scope.where(id: current_member.likes.select(:book_id))
+    when "borrowed" then scope.where(id: Borrowing.active.select(:book_id))
+    when "needs_details" then scope.where(needs_details: true)
+    else scope
     end
   end
 
-  def sort_column
-    Book.column_names.include?(params[:sort]) ? params[:sort] : 'title'
+  def book_params
+    params.expect(book: %i[title subtitle author_names genre_names publication_year publisher isbn10 isbn13 page_count
+                           shelf_location summary language dewey_number copies acquired_on cover_image]).tap do |p|
+      p[:needs_details] = false if p[:title].present?
+    end
   end
 
-  def sort_direction
-    %w[asc desc].include?(params[:direction]&.to_s) ? params[:direction] : 'asc'
-  end
-
-  def create_book_from_ol_data(book_data)
-    if book_data&.is_a?(Hash)
-      book_count = book_data[:isbn13].nil? ? Book.where('LOWER(title) like ?', book_data[:title]&.downcase).count : Book.where(isbn13: book_data[:isbn13]).count
-      begin
-        ActiveRecord::Base.transaction do
-          # Create or find the authors and genres
-          if book_data[:authors]
-            authors = book_data[:authors].uniq.map do |author_name|
-              author_name_capitalized = author_name.downcase.titleize # Consistent capitalization
-              author = Author.where('LOWER(name) = ?', author_name_capitalized.downcase).first_or_initialize
-              author.name = author_name_capitalized if author.new_record?
-              author.save
-              author
-            rescue StandardError => e
-              Rails.logger.error "Author validation failed: #{e.message}"
-              nil
-            end.compact
-          end
-
-          if book_data[:genres]
-            genres = book_data[:genres].uniq.map do |genre_name|
-              genre_name_capitalized = genre_name.downcase.titleize # Consistent capitalization
-              genre = Genre.where('LOWER(name) = ?', genre_name_capitalized.downcase).first_or_initialize
-              genre.name = genre_name_capitalized if genre.new_record?
-              genre.save
-              genre
-            rescue StandardError => e
-              Rails.logger.error "Genre validation failed: #{e.message}"
-              nil
-            end.compact
-          end
-
-          if book_count.zero?
-            # Create the book record
-            book = Book.new(
-              title: book_data[:title],
-              publication_year: book_data[:publication_year].to_i,
-              isbn10: book_data[:isbn10],
-              isbn13: book_data[:isbn13],
-              page_count: book_data[:page_count].to_i,
-              created_by_id: current_user.id
-            )
-
-            # Download and attach the cover image
-            if book_data[:cover_image_url].present?
-              cover_image_file = URI.open(book_data[:cover_image_url])
-              book.cover_image.attach(io: cover_image_file, filename: "cover_#{book.isbn13.nil? ? olid : book.isbn13 }.jpg")
-            end
-
-            if book.save
-              book.genres << genres if genres
-              book.authors << authors if authors
-              @book = book
-            end
-          else
-            flash[:error] = 'Book already exists'
-          end
-        end
-      rescue ActiveRecord::RecordInvalid, OpenURI::HTTPError => e
-        Rails.logger.error "Error occurred: #{e.message}"
-        Rails.logger.error(e.backtrace&.join("\n"))
-        flash[:error] = "An error occurred while adding the book: #{e.message}"
-      end
-    else
-      flash[:error] = 'No book found'
+  def attach_cover(book, url)
+    return if book.cover_image.attached?
+    if url.present? && url.start_with?("https://covers.openlibrary.org/")
+      CoverFetchJob.perform_later(book.id, url)
+    elsif book.isbn13.present? || book.isbn10.present?
+      CoverFetchJob.perform_later(book.id)
     end
   end
 end

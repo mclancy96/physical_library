@@ -1,7 +1,16 @@
 #!/bin/bash -e
 
+# Generate a persistent SECRET_KEY_BASE on first boot if one wasn't provided.
+if [ -z "${SECRET_KEY_BASE}" ]; then
+  key_file="${SECRET_KEY_BASE_FILE:-/rails/storage/secret_key_base}"
+  if [ ! -s "$key_file" ]; then
+    ruby -rsecurerandom -e 'print SecureRandom.hex(64)' > "$key_file"
+  fi
+  export SECRET_KEY_BASE="$(cat "$key_file")"
+fi
+
 # If running the rails server then create or migrate existing database
-if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
 fi
 

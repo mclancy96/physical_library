@@ -1,0 +1,37 @@
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top">
+  <div class="container-fluid">
+    <%= link_to root_path, class: "navbar-brand d-flex align-items-center gap-2" do %>
+      <%= image_tag "cat_logo.png", alt: "", width: 44, height: 44 %>
+      <span>Millian Library</span>
+    <% end %>
+    <span class="offline-pill badge text-bg-warning d-none" data-pwa-target="offlineBadge">Offline</span>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><%= link_to "Books", books_path, class: "nav-link #{'active' if controller_name == 'books' && action_name != 'scan'}" %></li>
+        <li class="nav-item"><%= link_to "Authors", authors_path, class: "nav-link #{'active' if controller_name == 'authors'}" %></li>
+        <li class="nav-item"><%= link_to "Shelves", dewey_codes_path, class: "nav-link #{'active' if controller_name.in?(%w[dewey_codes genres])}" %></li>
+        <li class="nav-item"><%= link_to "Lending", borrowings_path, class: "nav-link #{'active' if controller_name == 'borrowings'}" %></li>
+        <li class="nav-item"><%= link_to "Members", members_path, class: "nav-link #{'active' if controller_name == 'members'}" %></li>
+        <li class="nav-item"><%= link_to "Scan", scan_books_path, class: "nav-link #{'active' if action_name == 'scan'}" %></li>
+      </ul>
+      <%= form_with url: books_path, method: :get, class: "d-flex me-2", role: "search" do %>
+        <%= search_field_tag :query, params[:query], class: "form-control me-2", placeholder: "Search books…", "aria-label": "Search books" %>
+        <%= submit_tag "Search", class: "btn btn-outline-primary", name: nil %>
+      <% end %>
+      <div class="dropdown">
+        <button class="btn rounded-pill text-bg-primary px-3 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><%= current_member.name %></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><%= link_to "My shelf", member_path(current_member), class: "dropdown-item" %></li>
+          <li><%= link_to "Account", account_path, class: "dropdown-item" %></li>
+          <% if admin? %>
+            <li><hr class="dropdown-divider"></li>
+            <li><%= link_to "Import from LibraryThing", admin_imports_path, class: "dropdown-item" %></li>
+            <li><%= link_to "Settings", admin_settings_path, class: "dropdown-item" %></li>
+          <% end %>
+          <li><hr class="dropdown-divider"></li>
+          <li><%= button_to "Log out", session_path, method: :delete, class: "dropdown-item", form: { data: { turbo: false } } %></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>

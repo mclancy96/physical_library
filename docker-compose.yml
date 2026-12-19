@@ -1,0 +1,41 @@
+# Millian Library + Tailscale (HTTPS and access away from home).
+# The same two containers can be created by hand in the UGOS Docker app; see
+# "Running on the UGREEN NAS" in README.md. Check the NAS paths before deploying.
+services:
+  library:
+    image: mclancy96/physical_library:latest
+    container_name: library
+    ports:
+      # host port (left) : container port (right). 3000 and 3001 are taken on the NAS.
+      # If you change 3002, change it in tailscale/serve.json too.
+      - "3002:3000"
+    environment:
+      TIME_ZONE: "Eastern Time (US & Canada)"
+      # Optional: send password-reset emails (otherwise the link is written to the container log).
+      # SMTP_ADDRESS: smtp.gmail.com
+      # SMTP_PORT: "587"
+      # SMTP_USERNAME: you@gmail.com
+      # SMTP_PASSWORD: your-app-password
+      # MAIL_FROM: "Millian Library <you@gmail.com>"
+    volumes:
+      # Database, cover images and the app's secret key, on the SSD.
+      - /volume2/docker/library:/rails/storage
+    restart: unless-stopped
+
+  # Optional. Gives the app https://library.<your-tailnet>.ts.net. Delete this service to skip Tailscale.
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: library-tailscale
+    # Runs on the NAS's own network and forwards HTTPS to the app's port 3002 (see tailscale/serve.json).
+    network_mode: host
+    environment:
+      TS_HOSTNAME: library
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /var/lib/tailscale/serve.json
+      TS_USERSPACE: "true"
+      # Optional auth key for the first sign-in (otherwise use the login link in this container's log).
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+    volumes:
+      # Login state + serve.json, on the SSD. Put a copy of tailscale/serve.json in this folder first.
+      - /volume2/docker/library-tailscale:/var/lib/tailscale
+    restart: unless-stopped

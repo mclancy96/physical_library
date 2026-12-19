@@ -1,14 +1,43 @@
-<p style="color: green"><%= notice %></p>
-
-<h1>Borrowings</h1>
-
-<div id="borrowings">
-  <% @borrowings.each do |borrowing| %>
-    <%= render borrowing %>
-    <p>
-      <%= link_to "Show this borrowing", borrowing %>
-    </p>
+<% content_for :title, "Lending" %>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <h1>Lending</h1>
+  <% unless admin? %>
+    <%= link_to params[:all] ? "Just mine" : "Everyone's", borrowings_path(all: (params[:all] ? nil : 1)), class: "btn btn-outline-primary" %>
   <% end %>
 </div>
-
-<%= link_to "New borrowing", new_borrowing_path %>
+<h2 class="h4 mt-2">Borrowed now</h2>
+<% if @active.any? %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Book</th><th>Borrower</th><th>Borrowed</th><th>Due</th><th></th></tr></thead>
+      <tbody>
+        <% @active.each do |b| %>
+          <tr class="<%= 'table-danger' if b.overdue? %>">
+            <td><%= link_to b.book.title, b.book %></td>
+            <td><%= link_to b.member.name, b.member %></td>
+            <td><%= b.borrowed_on.to_fs(:short) %></td>
+            <td><%= b.due_on.to_fs(:short) %><%= " (overdue)" if b.overdue? %></td>
+            <td class="text-end"><% if admin? || b.member == current_member %><%= button_to "Return", return_borrowing_path(b), method: :patch, class: "btn btn-sm btn-success" %><% end %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-body-secondary">Nothing is lent out.</p>
+<% end %>
+<h2 class="h4 mt-4">Returned</h2>
+<% if @returned.any? %>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Book</th><th>Borrower</th><th>Borrowed</th><th>Returned</th></tr></thead>
+      <tbody>
+        <% @returned.each do |b| %>
+          <tr><td><%= link_to b.book.title, b.book %></td><td><%= b.member.name %></td><td><%= b.borrowed_on.to_fs(:short) %></td><td><%= b.returned_on.to_fs(:short) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-body-secondary">No history yet.</p>
+<% end %>

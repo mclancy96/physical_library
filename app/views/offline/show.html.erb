@@ -1,0 +1,23 @@
+<nav class="navbar bg-body-tertiary border-bottom sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#/">
+      <img src="<%= asset_path("cat_logo.png") %>" alt="" width="40" height="40">
+      <span>Millian Library</span>
+    </a>
+    <span class="badge text-bg-warning">Offline</span>
+    <div class="d-none d-lg-flex gap-3 ms-auto">
+      <a class="nav-link" href="#/" data-offline-tab="catalog">Catalog</a>
+      <a class="nav-link" href="#/scan" data-offline-tab="scan">Do I own this?</a>
+      <a class="nav-link" href="#/queue" data-offline-tab="queue">Waiting to sync <span class="badge text-bg-info" data-queue-count></span></a>
+      <a class="nav-link" href="/">Reconnect</a>
+    </div>
+  </div>
+</nav>
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toasts"></div>
+<main class="container py-3" id="offline-app"><p class="text-body-secondary">Loading your saved catalog…</p></main>
+<nav class="tabbar d-lg-none" aria-label="Offline">
+  <a class="tabbar-item" href="#/" data-offline-tab="catalog"><i class="bi bi-book" aria-hidden="true"></i><span>Catalog</span></a>
+  <a class="tabbar-item" href="#/scan" data-offline-tab="scan"><i class="bi bi-upc-scan" aria-hidden="true"></i><span>Own it?</span></a>
+  <a class="tabbar-item" href="#/queue" data-offline-tab="queue"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i><span>Sync <span class="badge text-bg-info" data-queue-count></span></span></a>
+  <a class="tabbar-item" href="/"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Reconnect</span></a>
+</nav>

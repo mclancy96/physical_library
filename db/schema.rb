@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -106,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.datetime "updated_at", null: false
     t.integer "series_id"
     t.decimal "series_position", precision: 6, scale: 2
+    t.datetime "series_checked_at"
     t.index ["created_by_id"], name: "index_books_on_created_by_id"
     t.index ["dewey_code_id"], name: "index_books_on_dewey_code_id"
     t.index ["isbn10"], name: "index_books_on_isbn10", unique: true, where: "isbn10 IS NOT NULL"
@@ -163,6 +164,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "lookup_series", default: true, null: false
     t.index ["member_id"], name: "index_library_imports_on_member_id"
   end
 

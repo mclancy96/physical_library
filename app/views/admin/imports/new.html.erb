@@ -12,6 +12,11 @@
           <%= f.check_box :fetch_covers, { class: "form-check-input", checked: true }, "1", "0" %>
           <%= f.label :fetch_covers, "Download covers from Open Library", class: "form-check-label" %>
         </div>
+        <div class="form-check mb-3">
+          <%= f.check_box :lookup_series, { class: "form-check-input", checked: true, disabled: !Hardcover.configured? }, "1", "0" %>
+          <%= f.label :lookup_series, "Look up missing series on Hardcover", class: "form-check-label" %>
+          <% unless Hardcover.configured? %><div class="form-text">Needs a Hardcover API token (<code>HARDCOVER_TOKEN</code>, see the README).</div><% end %>
+        </div>
         <%= f.submit "Import", class: "btn btn-primary" %>
       <% end %>
     </div></div>

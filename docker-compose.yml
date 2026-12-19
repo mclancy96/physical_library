@@ -11,6 +11,8 @@ services:
       - "3002:3000"
     environment:
       TIME_ZONE: "Eastern Time (US & Canada)"
+      # Optional: fills in book series from Hardcover (free API token from hardcover.app -> Settings -> API).
+      # HARDCOVER_TOKEN: ${HARDCOVER_TOKEN:-}
       # Optional: send password-reset emails (otherwise the link is written to the container log).
       # SMTP_ADDRESS: smtp.gmail.com
       # SMTP_PORT: "587"

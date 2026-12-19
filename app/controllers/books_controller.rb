@@ -60,6 +60,7 @@ class BooksController < ApplicationController
     @book = Book.new(book_params)
     if @book.save
       attach_cover(@book, params[:cover_url])
+      SeriesLookupJob.perform_later([ @book.id ]) if @book.series_id.nil?
       redirect_to @book, notice: "Added #{@book.title}."
     else
       @cover_url = params[:cover_url]

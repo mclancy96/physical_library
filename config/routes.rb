@@ -37,6 +37,7 @@ Rails.application.routes.draw do
   namespace :admin do
     resource :settings, only: %i[show update]
     resources :imports, only: %i[index new create show]
+    resource :series_lookup, only: :create
   end
 
   get "offline" => "offline#show"

@@ -17,7 +17,7 @@ class Author < ApplicationRecord
 
   # LibraryThing exports "Last, First"; show "First Last".
   def self.display_name(name)
-    name = name.to_s.squish
+    name = name.to_s.gsub(/[•·\u2022]/, " ").squish
     return name unless name.count(",") == 1
     last, first = name.split(",").map(&:strip)
     first.present? ? "#{first} #{last}" : last

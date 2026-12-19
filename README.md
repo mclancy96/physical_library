@@ -104,7 +104,10 @@ What comes across:
 | Tags (or genres in the JSON export) | Genres |
 | Dewey Decimal (+ wording) | Dewey class |
 | Other call number | Shelf location |
+| Series in the title, like `Final Offer (Dreamland Billionaires, 3)` | Series and book number (the title is cleaned up) |
 | Date started / date read / rating / "Currently reading" collection | Your reading history |
+
+Series: LibraryThing's export has no series column, but many titles carry one. Titles ending in a numbered series (`(Series, 3)`, `(Series Book 3)`, `(Series #3)`) are split into the title, a series and a position. A title with a series but no number, like `(A Song of Ice and Fire)`, is left alone, since it can't be told from `(Penguin Classics)`; add those by hand on the book's edit page. Authors with a contributor role (translator, editor, illustrator) aren't imported as authors, and a book listed twice becomes two copies.
 
 Books only in the Wishlist or "Read but unowned" collections are skipped. Importing again matches books by LibraryThing id, then ISBN, then title and author, and only fills in details that are blank, so edits made here are kept. Covers are downloaded from Open Library afterwards, in the background.
 

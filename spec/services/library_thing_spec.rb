@@ -37,9 +37,25 @@ RSpec.describe LibraryThing::Importer do
   it "imports JSON and matches books already in the library" do
     import("librarything.tsv")
     result = import("librarything.json")
-    expect(result.created_count).to eq(1)
-    expect(result.updated_count).to eq(1)
+    expect(result.created_count).to eq(2)
+    expect(result.updated_count).to eq(2)
     expect(Book.where(title: "The Hobbit").count).to eq(1)
-    expect(Book.find_by!(title: "Dune").author_names).to eq("Frank Herbert")
+    dune = Book.find_by!(title: "Dune")
+    expect(dune.author_names).to eq("Frank Herbert")
+    expect(dune.copies).to eq(2) # listed twice in the export
+  end
+
+  it "pulls the series out of titles" do
+    import("librarything.json")
+    messiah = Book.find_by!(librarything_id: "203")
+    expect(messiah).to have_attributes(title: "Dune Messiah", series_name: "Dune Chronicles", series_number: 2)
+    expect(import("librarything.json").created_count).to eq(0)
+    expect(Book.where(librarything_id: "203").count).to eq(1)
+  end
+
+  it "keeps only real authors" do
+    expect(Author.display_name("Shakespeare, • William")).to eq("William Shakespeare")
+    parsed = LibraryThing::Parser.call("Book Id\tTitle\tPrimary Author\tSecondary Author\tSecondary Author Roles\n1\tT\tAdams, Ann\tBee, Bo|Cee, Cy|Dee, Di\tAuthor|Translator|Autor\n")
+    expect(parsed.first[:authors]).to eq([ "Ann Adams", "Bo Bee", "Di Dee" ])
   end
 end

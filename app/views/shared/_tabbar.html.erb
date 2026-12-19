@@ -2,7 +2,7 @@
 <nav class="tabbar d-lg-none" aria-label="Main">
   <% tabs = [
        ["Home", root_path, "bi-house", controller_name == "home"],
-       ["Books", books_path, "bi-book", controller_name.in?(%w[books authors genres dewey_codes]) && action_name != "scan"],
+       ["Books", books_path, "bi-book", controller_name.in?(%w[books authors series genres dewey_codes]) && action_name != "scan"],
        ["Scan", scan_books_path, "bi-upc-scan", action_name == "scan"],
        ["Lending", borrowings_path, "bi-arrow-left-right", controller_name.in?(%w[borrowings members])],
        ["Me", account_path, "bi-person-circle", controller_name.in?(%w[accounts settings imports])]

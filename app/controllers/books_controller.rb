@@ -14,8 +14,9 @@ class BooksController < ApplicationController
   def index
     @query = params[:query].to_s.strip
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : "title"
-    scope = Book.search(@query).includes(:authors, :read_statuses, :reservations, borrowings: :member, cover_image_attachment: :blob)
+    scope = Book.search(@query).includes(:authors, :series, :read_statuses, :reservations, borrowings: :member, cover_image_attachment: :blob)
     scope = scope.joins(:book_genres).where(book_genres: { genre_id: params[:genre_id] }) if params[:genre_id].present?
+    scope = scope.where(series_id: params[:series_id]) if params[:series_id].present?
     scope = filter(scope, params[:filter])
     @books = scope.reorder(SORTS[@sort].call).paginate(page: params[:page], per_page: 24)
     @total = scope.count(:id)
@@ -111,7 +112,7 @@ class BooksController < ApplicationController
 
   def book_params
     params.expect(book: %i[title subtitle author_names genre_names publication_year publisher isbn10 isbn13 page_count
-                           shelf_location summary language dewey_number copies acquired_on cover_image]).tap do |p|
+                           series_name series_position shelf_location summary language dewey_number copies acquired_on cover_image]).tap do |p|
       p[:needs_details] = false if p[:title].present?
     end
   end

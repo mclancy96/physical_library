@@ -10,7 +10,7 @@ module Offline
     def as_json(*)
       reads = @member.read_statuses.order(:updated_at).index_by(&:book_id) # latest per book wins
       lent = Borrowing.active.includes(:member).index_by(&:book_id)
-      books = Book.includes(:authors, :genres, :dewey_code, cover_image_attachment: :blob).alphabetical.map do |book|
+      books = Book.includes(:authors, :genres, :dewey_code, :series, cover_image_attachment: :blob).alphabetical.map do |book|
         read = reads[book.id]
         loan = lent[book.id]
         {
@@ -18,6 +18,7 @@ module Offline
           authors: book.authors.map(&:name), genres: book.genres.map(&:name).first(6),
           isbn13: book.isbn13, isbn10: book.isbn10, year: book.publication_year, publisher: book.publisher.presence,
           pages: book.page_count, shelf: book.shelf_location.presence, dewey: book.dewey_code&.label,
+          series: book.series&.name, series_number: book.series_number,
           cover: cover_url(book),
           borrowed_by: loan && (loan.member_id == @member.id ? "you" : loan.member.name), due_on: loan&.due_on&.iso8601,
           mine: read && { status: read.status, last_page_read: read.last_page_read, rating: read.rating, updated_at: read.updated_at.iso8601 }

@@ -10,6 +10,7 @@ class Book < ApplicationRecord
   has_many :reservations, dependent: :destroy
   has_many :read_statuses, dependent: :destroy
   belongs_to :dewey_code, optional: true
+  belongs_to :series, optional: true
   has_one_attached :cover_image do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 300 ], preprocessed: true
     attachable.variant :medium, resize_to_limit: [ 600, 900 ]
@@ -24,6 +25,7 @@ class Book < ApplicationRecord
   validates :isbn13, uniqueness: true, allow_nil: true
   validates :publication_year, numericality: { only_integer: true, less_than_or_equal_to: -> { Date.current.year + 1 } }, allow_nil: true
   validates :page_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :series_position, numericality: { greater_than: 0, less_than: 10_000 }, allow_nil: true
   validates :copies, numericality: { only_integer: true, greater_than: 0 }
 
   scope :alphabetical, -> { order(Arel.sql("LOWER(books.title)")) }
@@ -32,8 +34,9 @@ class Book < ApplicationRecord
     return all if query.blank?
     term = "%#{sanitize_sql_like(query.to_s.downcase.strip)}%"
     isbn = Isbn.clean(query)
-    scope = left_joins(:authors).where("LOWER(books.title) LIKE :t OR LOWER(books.subtitle) LIKE :t OR LOWER(authors.name) LIKE :t", t: term)
-    scope = scope.or(left_joins(:authors).where(isbn13: Isbn.to13(isbn) || isbn)).or(left_joins(:authors).where(isbn10: isbn)) if isbn.length >= 10
+    base = left_joins(:authors, :series)
+    scope = base.where("LOWER(books.title) LIKE :t OR LOWER(books.subtitle) LIKE :t OR LOWER(authors.name) LIKE :t OR LOWER(series.name) LIKE :t", t: term)
+    scope = scope.or(base.where(isbn13: Isbn.to13(isbn) || isbn)).or(base.where(isbn10: isbn)) if isbn.length >= 10
     scope.distinct
   end
 
@@ -54,6 +57,16 @@ class Book < ApplicationRecord
   def genre_names=(value)
     self.genres = value.to_s.split(",").map(&:squish).compact_blank.uniq.map { |n| Genre.named(n) }
   end
+
+  def series_name = series&.name
+  def series_name=(value)
+    self.series = Series.named(value)
+    self.series_position = nil if series.nil?
+  end
+
+  # "Book 3" or "Book 2.5"
+  def series_number = series_position && (series_position == series_position.to_i ? series_position.to_i : series_position.to_f)
+  def series_label = series && [ series.name, (series_number && "book #{series_number}") ].compact.join(", ")
 
   def active_borrowing = borrowings.active.order(:borrowed_on).last
   def active_reservation = reservations.active.order(:reserved_on).first

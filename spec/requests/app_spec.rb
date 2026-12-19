@@ -31,16 +31,23 @@ RSpec.describe "Library app", type: :request do
   describe "pages" do
     before do
       admin
-      book = create(:book, title: "The Hobbit", author_names: "J.R.R. Tolkien", genre_names: "Fantasy", isbn13: "9780618260300")
+      book = create(:book, title: "The Hobbit", author_names: "J.R.R. Tolkien", genre_names: "Fantasy", isbn13: "9780618260300", series_name: "Middle-earth", series_position: 1)
       Current.acting_member = admin
       Lending.new(member: member).borrow(book)
       sign_in admin
     end
 
+    it "finds books by series name" do
+      get books_path(query: "middle-earth"), headers: ua
+      expect(response.body).to include("The Hobbit")
+      get books_path(series_id: Book.first.series_id), headers: ua
+      expect(response.body).to include("Middle-earth, book 1")
+    end
+
     it "renders every main page" do
       book = Book.first
       [ root_path, books_path, books_path(query: "tolkien", filter: "borrowed", sort: "author"), book_path(book), edit_book_path(book), new_book_path,
-        scan_books_path, authors_path, author_path(book.authors.first), genres_path, genre_path(book.genres.first), dewey_codes_path,
+        scan_books_path, authors_path, author_path(book.authors.first), genres_path, genre_path(book.genres.first), series_index_path, series_path(book.series), series_index_path(query: "middle"), dewey_codes_path,
         borrowings_path, members_path, member_path(member), new_member_path, edit_member_path(member), account_path,
         admin_settings_path, admin_imports_path, new_admin_import_path ].each do |path|
         get path, headers: ua

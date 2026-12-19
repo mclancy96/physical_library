@@ -8,6 +8,7 @@ module LibraryThing
     def initialize(import)
       @import = import
       @member = import.member
+      @created_ids = Set.new
     end
 
     def run
@@ -33,14 +34,18 @@ module LibraryThing
         return
       end
 
-      book = find_existing(row)
+      series = SeriesTitle.split(row[:title])
+      book = find_existing(row, series)
       created = book.nil?
       book ||= Book.new
+      # The same book listed twice in one export is two copies, not a duplicate.
+      book.copies += 1 if !created && @created_ids.include?(book.id)
       Book.transaction do
-        assign(book, row)
+        assign(book, row, series)
         book.save!
         record_reading(book, row, collections)
       end
+      @created_ids << book.id if created
       created ? @import.created_count += 1 : @import.updated_count += 1
       CoverFetchJob.perform_later(book.id) if @import.fetch_covers? && !book.cover_image.attached? && (book.isbn13 || book.isbn10)
     rescue ActiveRecord::RecordInvalid => e
@@ -48,20 +53,27 @@ module LibraryThing
       @import.append_log("#{row[:title]}: #{e.record.errors.full_messages.to_sentence}")
     end
 
-    def find_existing(row)
+    def find_existing(row, series)
+      titles = [ row[:title], series&.title ].compact.map(&:downcase)
       (row[:librarything_id] && Book.find_by(librarything_id: row[:librarything_id])) ||
         row[:isbns].lazy.map { |i| Book.find_by_isbn(i) }.find(&:itself) ||
-        Book.where("LOWER(title) = ?", row[:title].downcase).find { |b| row[:authors].empty? || b.authors.map { |a| a.name.downcase }.include?(row[:authors].first.downcase) }
+        Book.where("LOWER(title) IN (?)", titles).find { |b| row[:authors].empty? || b.authors.map { |a| a.name.downcase }.include?(row[:authors].first.downcase) }
     end
 
-    def assign(book, row)
+    def assign(book, row, series)
       isbn13 = row[:isbns].map { |i| Isbn.to13(i) }.compact.find { |i| Book.where.not(id: book.id).where(isbn13: i).none? }
       fill = {
-        title: row[:title], librarything_id: row[:librarything_id], isbn13: isbn13,
+        title: series&.title || row[:title], librarything_id: row[:librarything_id], isbn13: isbn13,
         publication_year: row[:publication_year], publisher: row[:publisher], page_count: row[:page_count],
         summary: row[:summary], language: row[:language], acquired_on: row[:acquired_on], shelf_location: row[:shelf_location]
       }
       fill.each { |attr, value| book[attr] = value if book[attr].blank? && value.present? }
+      # A book still carrying its original "(Series, 3)" title (not edited here) gets the clean one.
+      book.title = series.title if series && book.title == row[:title]
+      if series && book.series.nil?
+        book.series = Series.named(series.series)
+        book.series_position = series.position
+      end
       book.copies = row[:copies] if book.new_record?
       book.author_names = row[:authors].join(", ") if book.authors.empty? && row[:authors].any?
       book.genre_names = row[:tags].first(8).join(", ") if book.genres.empty? && row[:tags].any?

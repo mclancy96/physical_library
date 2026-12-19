@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   resources :reservations, only: %i[destroy]
   resources :authors, only: %i[index show edit update]
   resources :genres, only: %i[index show]
+  resources :series, only: %i[index show]
   resources :dewey_codes, only: %i[index show] do
     collection { get :children }
   end

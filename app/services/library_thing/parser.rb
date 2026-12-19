@@ -31,9 +31,19 @@ module LibraryThing
       elsif data.start_with?("\xFE\xFF".b) then data.byteslice(2..).force_encoding(Encoding::UTF_16BE).encode(Encoding::UTF_8)
       elsif data.start_with?("\xEF\xBB\xBF".b) then data.byteslice(3..).force_encoding(Encoding::UTF_8)
       else
-        utf8 = data.force_encoding(Encoding::UTF_8)
-        utf8.valid_encoding? ? utf8 : utf8.encode(Encoding::UTF_8, Encoding::Windows_1252, invalid: :replace, undef: :replace)
+        legacy_text(data.dup, data)
       end.scrub("")
+    end
+
+    # Mostly UTF-8 with a few stray bytes (what LibraryThing really exports) stays UTF-8 and loses just
+    # the stray bytes; a file that is mostly invalid UTF-8 is Windows-1252.
+    def legacy_text(data, original)
+      utf8 = data.force_encoding(Encoding::UTF_8)
+      return utf8 if utf8.valid_encoding?
+      high_bytes = original.count("\x80-\xFF".b)
+      dropped = utf8.bytesize - utf8.scrub("").bytesize
+      return utf8.scrub("") if high_bytes.zero? || dropped * 4 < high_bytes
+      original.dup.force_encoding(Encoding::Windows_1252).encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     end
 
     def from_table
@@ -44,7 +54,7 @@ module LibraryThing
       CSV.parse(@text, **options).map do |row|
         h = row.to_h.transform_keys { |k| k.to_s.strip.downcase }
         get = ->(*keys) { keys.lazy.map { |k| h[k] }.find(&:present?)&.strip }
-        authors = [ get.("primary author", "author (last, first)", "author"), get.("secondary author") ].compact.flat_map { |a| a.split("|") }
+        authors = [ get.("primary author", "author (last, first)", "author"), *secondary_authors(get.("secondary author"), get.("secondary author roles")) ].compact.flat_map { |a| a.split("|") }
         {
           librarything_id: get.("book id", "book_id", "books_id"),
           title: get.("title"),
@@ -66,6 +76,14 @@ module LibraryThing
           copies: get.("copies")&.to_i&.nonzero? || 1,
           shelf_location: get.("other call number")
         }
+      end
+    end
+
+    # Translators, editors, illustrators and "Introduction" writers aren't the book's authors.
+    def secondary_authors(names, roles)
+      roles = roles.to_s.split("|")
+      names.to_s.split("|").each_with_index.filter_map do |name, i|
+        name if roles[i].blank? || roles[i].strip.match?(/\A(author|autor|auteur|autore)\z/i)
       end
     end
 

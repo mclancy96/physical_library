@@ -8,7 +8,8 @@
     </div>
     <div class="card-body text-start">
       <h2 class="h6 card-title text-center"><strong><%= link_to book.title, book_path(book) %></strong></h2>
-      <p class="card-text small text-center text-body-secondary mb-2"><%= book.author_names.presence || "Unknown author" %></p>
+      <p class="card-text small text-center text-body-secondary mb-1"><%= book.author_names.presence || "Unknown author" %></p>
+      <% if book.series %><p class="card-text small text-center mb-2"><%= link_to book.series_label, series_path(book.series), class: "text-decoration-none" %></p><% else %><div class="mb-1"></div><% end %>
       <div class="small d-none d-sm-block">
         <% if book.publication_year %><span class="card-text"><strong>Year:</strong> <%= book.publication_year %></span><br><% end %>
         <% if book.dewey_code %><span class="card-text"><strong>Dewey:</strong> <%= book.dewey_code.code %></span><br><% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_132300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -104,11 +104,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_132300) do
     t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "series_id"
+    t.decimal "series_position", precision: 6, scale: 2
     t.index ["created_by_id"], name: "index_books_on_created_by_id"
     t.index ["dewey_code_id"], name: "index_books_on_dewey_code_id"
     t.index ["isbn10"], name: "index_books_on_isbn10", unique: true, where: "isbn10 IS NOT NULL"
     t.index ["isbn13"], name: "index_books_on_isbn13", unique: true, where: "isbn13 IS NOT NULL"
     t.index ["librarything_id"], name: "index_books_on_librarything_id", unique: true, where: "librarything_id IS NOT NULL"
+    t.index ["series_id"], name: "index_books_on_series_id"
     t.index ["title"], name: "index_books_on_title"
     t.index ["updated_by_id"], name: "index_books_on_updated_by_id"
   end
@@ -222,6 +225,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_132300) do
     t.index ["updated_by_id"], name: "index_reservations_on_updated_by_id"
   end
 
+  create_table "series", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "LOWER(name)", name: "index_series_on_lower_name", unique: true
+    t.index ["created_by_id"], name: "index_series_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_series_on_updated_by_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "member_id", null: false
     t.string "ip_address"
@@ -242,6 +256,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_132300) do
   add_foreign_key "books", "dewey_codes", on_delete: :nullify
   add_foreign_key "books", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "books", "members", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "books", "series", on_delete: :nullify
   add_foreign_key "borrowings", "books", on_delete: :cascade
   add_foreign_key "borrowings", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "borrowings", "members", column: "updated_by_id", on_delete: :nullify
@@ -257,5 +272,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_132300) do
   add_foreign_key "reservations", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "reservations", "members", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "reservations", "members", on_delete: :cascade
+  add_foreign_key "series", "members", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "series", "members", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "sessions", "members", on_delete: :cascade
 end

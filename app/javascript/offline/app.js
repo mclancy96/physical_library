@@ -111,6 +111,7 @@ function bookRow(book) {
     ${cover(book)}
     <div class="flex-grow-1 min-w-0"><div class="fw-semibold">${esc(book.title)}${status}</div>
       <div class="small text-body-secondary">${esc((book.authors || []).join(", ") || "Unknown author")}</div>
+      ${book.series ? `<div class="small">${esc(book.series)}${book.series_number != null ? `, book ${esc(book.series_number)}` : ""}</div>` : ""}
       ${book.shelf || book.dewey ? `<div class="small">${esc([book.shelf, book.dewey].filter(Boolean).join(" · "))}</div>` : ""}
       ${book.borrowed_by ? `<div class="small text-warning-emphasis">With ${esc(book.borrowed_by)}</div>` : ""}</div></a>`
 }
@@ -121,7 +122,7 @@ function renderBook(id, queue) {
   if (!book) { root.innerHTML = `<p>That book isn't in the saved catalog.</p><a href="#/">Back</a>`; return }
   const mine = book.mine || { status: "unread" }
   const waiting = queue.some((op) => op.key === `read_status:${id}`)
-  const details = [["Shelf", book.shelf], ["Dewey", book.dewey], ["Published", [book.publisher, book.year].filter(Boolean).join(", ")], ["Pages", book.pages],
+  const details = [["Series", book.series && `${book.series}${book.series_number != null ? `, book ${book.series_number}` : ""}`], ["Shelf", book.shelf], ["Dewey", book.dewey], ["Published", [book.publisher, book.year].filter(Boolean).join(", ")], ["Pages", book.pages],
     ["Genres", (book.genres || []).join(", ")], ["ISBN", book.isbn13 || book.isbn10], ["Borrowed by", book.borrowed_by && `${book.borrowed_by}${book.due_on ? ` (due ${book.due_on})` : ""}`]]
   root.innerHTML = `
     <a href="#/" class="btn btn-outline-primary btn-sm mb-3"><i class="bi bi-arrow-left"></i> Catalog</a>

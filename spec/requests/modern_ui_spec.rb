@@ -23,6 +23,14 @@ RSpec.describe "Modern layout", type: :request do
     expect(titles).to include("Bare")
   end
 
+  it "sends links and forms in the list out of the results frame, so a book opens as a full page" do
+    book = create(:book, title: "Linked")
+    get books_path, headers: ua
+    item = Nokogiri::HTML(response.body).at_css("turbo-frame#books-results .book-item")
+    expect(item.css("a[href='#{book_path(book)}']")).not_to be_empty
+    expect(item.css("a, form").map { |el| el["data-turbo-frame"] }).to all(eq("_top"))
+  end
+
   it "loads the next page inside a Turbo frame for 'load more'" do
     create_list(:book, BooksController::PER_PAGE + 3)
     get books_path, headers: ua

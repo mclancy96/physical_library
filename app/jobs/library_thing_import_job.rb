@@ -5,7 +5,11 @@ class LibraryThingImportJob < ApplicationJob
     import = LibraryImport.find(import_id)
     Current.acting_member = import.member
     LibraryThing::Importer.new(import).run
-    SeriesLookupJob.perform_later if import.reload.finished? && import.lookup_series?
+    import.reload
+    # Covers for the whole import in one paced pass (Open Library, then Hardcover in batches), not a burst of
+    # one request per book.
+    CoverRefreshJob.perform_later if import.finished? && import.fetch_covers?
+    SeriesLookupJob.perform_later if import.finished? && import.lookup_series?
   ensure
     Current.reset
   end

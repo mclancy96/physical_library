@@ -88,7 +88,7 @@ class BooksController < ApplicationController
     if CoverFetcher.new(@book).call(force: true)
       redirect_to @book, notice: "Cover updated."
     else
-      redirect_to @book, alert: "No cover found on Open Library."
+      redirect_to @book, alert: Hardcover.configured? ? "No cover found on Open Library or Hardcover." : "No cover found on Open Library."
     end
   end
 
@@ -141,9 +141,9 @@ class BooksController < ApplicationController
   def attach_cover(book, url)
     return if book.cover_image.attached?
     if url.present? && url.start_with?("https://covers.openlibrary.org/")
-      CoverFetchJob.perform_later(book.id, url)
+      CoverFetchJob.perform_later(book.id, url, fallback: true)
     elsif book.isbn13.present? || book.isbn10.present?
-      CoverFetchJob.perform_later(book.id)
+      CoverFetchJob.perform_later(book.id, fallback: true)
     end
   end
 end

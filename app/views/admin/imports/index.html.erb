@@ -18,8 +18,8 @@
   </div>
 </div></div>
 <div class="card mb-3"><div class="card-body">
-  <strong>Cover art (Open Library)</strong>
-  <div class="small text-body-secondary mb-2">Covers are fetched about one book a second in the background. A cover that can't be downloaded never removes the one you have.</div>
+  <strong>Cover art (Open Library, then Hardcover)</strong>
+  <div class="small text-body-secondary mb-2">Covers come from Open Library, about one book a second in the background. Books it has nothing for are then asked about on Hardcover in batches (needs the Hardcover token). A cover that can't be downloaded never removes the one you have.</div>
   <div class="d-flex flex-wrap gap-2">
     <%= button_to "Fetch missing covers (#{@missing_covers})", admin_cover_refresh_path, class: "btn btn-outline-primary", disabled: @missing_covers.zero? %>
     <%= button_to "Replace all covers", admin_cover_refresh_path(replace: 1), class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Download a fresh cover for every book with an ISBN, replacing the current ones? This takes about #{(Book.count / 60.0).ceil} minutes." } } %>

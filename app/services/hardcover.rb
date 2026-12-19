@@ -17,6 +17,17 @@ class Hardcover
     }
   GRAPHQL
 
+  COVER_QUERY = <<~GRAPHQL.freeze
+    query($isbns: [String!]) {
+      editions(where: { isbn_13: { _in: $isbns } }) {
+        isbn_13
+        image { url }
+        book { image { url } }
+      }
+    }
+  GRAPHQL
+  COVER_HOST = /(\A|\.)hardcover\.app\z/
+
   class Error < StandardError; end
   class RateLimited < Error; end
 
@@ -39,13 +50,27 @@ class Hardcover
     @requests = 0
   end
 
+  # { "9780439708180" => "https://assets.hardcover.app/….jpeg" } for the ISBNs Hardcover has a cover for
+  # (the edition's own picture, else the book's). Only Hardcover's own image host is accepted. At most BATCH
+  # ISBNs per call, paced like every other request.
+  def cover_urls(isbns)
+    data = paced_post(COVER_QUERY, isbns.uniq)
+    data.fetch("editions").each_with_object({}) do |edition, found|
+      url = edition.dig("image", "url").presence || edition.dig("book", "image", "url").presence
+      found[edition["isbn_13"]] ||= url if url && self.class.cover_url?(url)
+    end
+  end
+
+  def self.cover_url?(url)
+    uri = URI(url.to_s)
+    uri.is_a?(URI::HTTPS) && uri.host.to_s.match?(COVER_HOST)
+  rescue URI::InvalidURIError
+    false
+  end
+
   # { "9780439708180" => [Entry, ...] } for the ISBNs Hardcover knows. At most BATCH ISBNs per call.
   def series_for(isbns)
-    isbns = isbns.uniq
-    raise ArgumentError, "at most #{BATCH} ISBNs per request" if isbns.size > BATCH
-    @sleeper.call(@pause) if @requests.positive?
-    @requests += 1
-    data = post(QUERY, isbns: isbns)
+    data = paced_post(QUERY, isbns.uniq)
     data.fetch("editions").each_with_object(Hash.new { |h, k| h[k] = [] }) do |edition, found|
       Array(edition.dig("book", "book_series")).each do |bs|
         series = bs["series"] or next
@@ -55,6 +80,13 @@ class Hardcover
   end
 
   private
+
+  def paced_post(query, isbns)
+    raise ArgumentError, "at most #{BATCH} ISBNs per request" if isbns.size > BATCH
+    @sleeper.call(@pause) if @requests.positive?
+    @requests += 1
+    post(query, isbns: isbns)
+  end
 
   def post(query, variables, attempt = 1)
     raise Error, "HARDCOVER_TOKEN is not set" unless self.class.configured?

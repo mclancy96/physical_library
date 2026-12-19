@@ -12,7 +12,7 @@
     </div>
     <% unless @book.cover_image.attached? %>
       <div class="text-center mt-2">
-        <%= button_to "Find cover on Open Library", fetch_cover_book_path(@book), class: "btn btn-sm btn-outline-secondary", disabled: @book.isbn13.blank? && @book.isbn10.blank? %>
+        <%= button_to "Find cover", fetch_cover_book_path(@book), class: "btn btn-sm btn-outline-secondary", disabled: @book.isbn13.blank? && @book.isbn10.blank? %>
       </div>
     <% end %>
   </div>

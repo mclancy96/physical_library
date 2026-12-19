@@ -70,7 +70,7 @@ RSpec.describe "Refreshing covers and series", type: :request do
       with_cover = create(:book, title: "Has cover", isbn13: "9780618260300")
       with_cover.cover_image.attach(io: StringIO.new("x" * 2000), filename: "c.jpg", content_type: "image/jpeg")
       fetched = []
-      allow(CoverFetcher).to receive(:new) { |b| instance_double(CoverFetcher).tap { |f| allow(f).to receive(:call) { |force: false| fetched << [ b.id, force ] } } }
+      allow(CoverFetcher).to receive(:new) { |b| instance_double(CoverFetcher).tap { |f| allow(f).to receive(:call) { |force: false, **| fetched << [ b.id, force ] } } }
 
       described_class.perform_now(pause: 0)
       expect(fetched).to eq([ [ book.id, false ] ])

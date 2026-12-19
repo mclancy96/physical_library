@@ -41,7 +41,7 @@ module Offline
       book.isbn10 ||= Isbn.to10(isbn)
       book.acquired_on ||= parse_time(op["at"])&.to_date
       book.save!
-      CoverFetchJob.perform_later(book.id, details&.dig(:cover_url))
+      CoverFetchJob.perform_later(book.id, details&.dig(:cover_url), fallback: true)
       SeriesLookupJob.perform_later([ book.id ])
       { status: details ? "added" : "added_without_details", book_id: book.id }
     end

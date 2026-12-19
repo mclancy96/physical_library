@@ -43,7 +43,7 @@ In the UGOS **Docker** app: **Image** → search for and download `mclancy96/phy
 | Port | Local `3002` → Container `3000` |
 | Volume (read/write) | `/volume2/docker/library` → `/rails/storage` |
 | Environment | `TIME_ZONE` = `Eastern Time (US & Canada)` |
-| | `HARDCOVER_TOKEN` = your Hardcover API token (optional, fills in book series) |
+| | `HARDCOVER_TOKEN` = your Hardcover API token (optional, fills in book series and missing covers) |
 | Restart policy | Unless stopped |
 
 Create the empty `/volume2/docker/library` folder first. Then open `http://<nas-ip>:3002` and create the first account, which becomes the admin. The first start takes a few extra seconds while it loads the Dewey Decimal classes.
@@ -86,12 +86,12 @@ Tailscale is already set up for the Pimsleur app, so this is the same container 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `TIME_ZONE` | `Eastern Time (US & Canada)` | Due dates and "today" |
-| `HARDCOVER_TOKEN` | *(optional)* your Hardcover API token | Fills in book series (see below) |
+| `HARDCOVER_TOKEN` | *(optional)* your Hardcover API token | Fills in book series and missing covers (see below) |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | unset | Send password-reset emails (e.g. Gmail with an app password). Without these, reset links are written to the container log (`docker logs library`), and an admin can set a new password in Members |
 | `SECRET_KEY_BASE` | auto-generated | Generated on first boot and saved in the storage folder if you don't set it |
 | `RAILS_FORCE_SSL` / `RAILS_ASSUME_SSL` | `false` | Turn on if you put it behind your own HTTPS reverse proxy |
 
-The NAS needs internet access to look books up and download covers: `openlibrary.org`, `covers.openlibrary.org`, and `archive.org`, which is where Open Library stores its cover images.
+The NAS needs internet access to look books up and download covers: `openlibrary.org`, `covers.openlibrary.org`, and `archive.org`, which is where Open Library stores its cover images. With a Hardcover token it also needs `api.hardcover.app` and `assets.hardcover.app` (covers).
 
 ## Importing from LibraryThing
 
@@ -116,6 +116,8 @@ Importing and scanning only have names, so they match them to existing records i
 Series: admins can manage them from any series page (**Manage**): rename, set each book's number, take books out, merge duplicates into one series, or delete a series (its books stay). A series with no books left disappears on its own. LibraryThing's export has no series column, but many titles carry one. Titles ending in a numbered series (`(Series, 3)`, `(Series Book 3)`, `(Series #3)`) are split into the title, a series and a position. A title with a series but no number, like `(A Song of Ice and Fire)`, is left alone, since it can't be told from `(Penguin Classics)`; add those by hand on the book's edit page. Authors with a contributor role (translator, editor, illustrator) aren't imported as authors, and a book listed twice becomes two copies.
 
 **Series from Hardcover (optional).** For the rest, the app can ask [Hardcover](https://hardcover.app), a free book site with curated series data. Make a free account, copy your token from Settings → API (the part after `Bearer`), and set it as `HARDCOVER_TOKEN`. Then either tick "Look up missing series" when importing, or use **Look up series** on the imports page. It is deliberately gentle with Hardcover's free limits (60 requests a minute, 5,000 a day): ISBNs go in batches of 50, three seconds apart, it waits when told to slow down, and it stops if the daily allowance runs low. A library of about 1,150 books takes roughly 23 requests, once. New books are checked when you add them, and each book is asked about once, whether or not Hardcover knows it. To pick up newer Hardcover data later, use **Re-check books without a series or number** on the imports page (about 15 requests for 700 books); it fills in gaps only. On a book's page, an admin can use **Refresh cover & series** to fetch a fresh cover from Open Library and replace the series with Hardcover's answer. The imports page also has **Fetch missing covers** and **Replace all covers**; covers download about one book a second in the background, and a failed download never removes the cover you already have. A series you set yourself, or that came from the title, is never replaced. When a book is in several series, reading-order and collection lists are skipped and the biggest series wins. Tokens expire after a year, so if lookups stop with a "rejected the token" message in the log, make a new one.
+
+**Covers from Hardcover (optional).** With the same token, a book Open Library has no cover for gets one from Hardcover (about 37 of 40 books in a test had one). Open Library is always tried first, and Hardcover only fills a missing cover: it never replaces a cover you already have, even under **Replace all covers**. A single book (just added, or **Refresh cover & series**) costs one request; **Fetch missing covers** and imports ask in batches of 50, paced like the series lookup. Without a token nothing changes.
 
 Books only in the Wishlist or "Read but unowned" collections are skipped. Importing again matches books by LibraryThing id, then ISBN, then title and author, and only fills in details that are blank, so edits made here are kept. Covers are downloaded from Open Library afterwards, in the background.
 

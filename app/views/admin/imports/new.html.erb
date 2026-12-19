@@ -10,7 +10,7 @@
         </div>
         <div class="form-check mb-3">
           <%= f.check_box :fetch_covers, { class: "form-check-input", checked: true }, "1", "0" %>
-          <%= f.label :fetch_covers, "Download covers from Open Library", class: "form-check-label" %>
+          <%= f.label :fetch_covers, "Download covers (Open Library, then Hardcover)", class: "form-check-label" %>
         </div>
         <div class="form-check mb-3">
           <%= f.check_box :lookup_series, { class: "form-check-input", checked: true, disabled: !Hardcover.configured? }, "1", "0" %>

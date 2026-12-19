@@ -48,7 +48,6 @@ module LibraryThing
       @created_ids << book.id if created
       log_author_matches
       created ? @import.created_count += 1 : @import.updated_count += 1
-      CoverFetchJob.perform_later(book.id) if @import.fetch_covers? && !book.cover_image.attached? && (book.isbn13 || book.isbn10)
     rescue ActiveRecord::RecordInvalid => e
       @import.failed_count += 1
       @import.append_log("#{row[:title]}: #{e.record.errors.full_messages.to_sentence}")

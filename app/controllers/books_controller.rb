@@ -1,6 +1,7 @@
 class BooksController < ApplicationController
   before_action :set_book, only: %i[show edit update destroy fetch_cover refresh]
-  before_action :require_admin, only: %i[destroy refresh]
+  # Members browse, like, rate, read and borrow. Everything that changes a book is admin-only.
+  before_action :require_admin, except: %i[index show scan lookup]
 
   SORTS = {
     "title" => -> { Arel.sql("LOWER(books.title)") },
@@ -45,6 +46,8 @@ class BooksController < ApplicationController
     if params[:isbn].present? && (existing = Book.find_by_isbn(params[:isbn]))
       return redirect_to existing, notice: "You already have this book."
     end
+    # Members can check whether a book is owned; only an admin gets the add-a-book form.
+    return redirect_to scan_books_path, alert: "That book isn't in the library yet. Ask an admin to add it." unless admin?
     details = params[:isbn].present? ? OpenLibraryService.by_isbn(value) : OpenLibraryService.by_olid(value)
     if details.nil?
       @book = Book.new(isbn13: Isbn.to13(value) || (params[:isbn].present? ? Isbn.clean(value) : nil))

@@ -1,6 +1,6 @@
 module Offline
   # Applies changes made offline. Each op is applied at most once in effect:
-  #   add_isbn    – skipped if a book with that ISBN exists; otherwise looked up on Open Library and added
+  #   add_isbn    – admins only; skipped if a book with that ISBN exists; otherwise looked up on Open Library and added
   #                 (or added as "needs details" if it can't be found)
   #   read_status – applied only if it's newer than what the NAS already has
   class Sync
@@ -30,6 +30,8 @@ module Offline
     private
 
     def add_isbn(op)
+      return { status: "forbidden" } unless @member.admin?
+
       isbn = Isbn.clean(op["isbn"])
       return { status: "invalid" } unless Isbn.valid?(isbn)
       if (book = Book.find_by_isbn(isbn))

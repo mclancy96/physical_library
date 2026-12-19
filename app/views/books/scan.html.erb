@@ -1,7 +1,7 @@
 <% content_for :title, "Scan" %>
 <div class="mx-auto" style="max-width: 560px" data-controller="scanner" data-scanner-lookup-url-value="<%= lookup_books_path %>">
   <h1 class="h3">Scan a barcode</h1>
-  <p class="text-body-secondary">Point the camera at the barcode on the back cover. If it's already in the library, you'll go straight to it; if not, it's looked up so you can add it.</p>
+  <p class="text-body-secondary">Point the camera at the barcode on the back cover. If it's already in the library, you'll go straight to it.<% if admin? %> If not, it's looked up so you can add it.<% end %></p>
   <div id="scanner-view" class="scanner-view mb-3" data-scanner-target="view"></div>
   <div class="d-flex gap-2 mb-3">
     <button class="btn btn-primary" data-action="scanner#start" data-scanner-target="startButton"><i class="bi bi-camera"></i> Start camera</button>

@@ -1,7 +1,7 @@
 <% content_for :title, @book.title %>
 <div class="mb-3 d-flex flex-wrap gap-2">
   <%= link_to books_path, class: "btn btn-outline-primary" do %><i class="bi bi-arrow-left"></i> Books<% end %>
-  <%= link_to "Add book", new_book_path, class: "btn btn-info" %>
+  <% if admin? %><%= link_to "Add book", new_book_path, class: "btn btn-info" %><% end %>
 </div>
 
 <div class="row g-4">
@@ -10,7 +10,7 @@
       <%= render "shared/cover", book: @book, size: :medium, css: "img-thumbnail book-cover-lg" %>
       <%= render "books/like_button", book: @book %>
     </div>
-    <% unless @book.cover_image.attached? %>
+    <% if admin? && !@book.cover_image.attached? %>
       <div class="text-center mt-2">
         <%= button_to "Find cover", fetch_cover_book_path(@book), class: "btn btn-sm btn-outline-secondary", disabled: @book.isbn13.blank? && @book.isbn10.blank? %>
       </div>
@@ -28,7 +28,7 @@
       <% end %>
     </p>
     <% if @book.needs_details? %>
-      <div class="alert alert-warning py-2">Added offline without details. <%= link_to "Fill them in", edit_book_path(@book) %>.</div>
+      <div class="alert alert-warning py-2">Added offline without details.<% if admin? %> <%= link_to "Fill them in", edit_book_path(@book) %>.<% end %></div>
     <% end %>
     <% if @read_status.persisted? && @read_status.reading? %>
       <% pct = @read_status.progress_percent %>
@@ -55,8 +55,8 @@
     </dl>
     <% if @book.summary.present? %><p class="text-body-secondary"><%= simple_format(@book.summary) %></p><% end %>
 
-    <%= link_to "Edit book", edit_book_path(@book), class: "btn btn-primary" %>
     <% if admin? %>
+      <%= link_to "Edit book", edit_book_path(@book), class: "btn btn-primary" %>
       <%= button_to "Refresh cover & series", refresh_book_path(@book), class: "btn btn-outline-secondary", form: { class: "d-inline", data: { turbo_confirm: "Fetch a fresh cover and series for this book? The current cover and series are replaced when something is found." } } %>
       <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete book</button>
       <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">

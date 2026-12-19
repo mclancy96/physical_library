@@ -11,7 +11,7 @@ RSpec.describe "Choosing records in forms", type: :request do
   let!(:hall) { Shelf.create!(name: "Hall") }
 
   describe "book form" do
-    before { sign_in member }
+    before { sign_in admin }
 
     it "offers dropdowns of real records, not text boxes" do
       get new_book_path, headers: ua
@@ -49,7 +49,7 @@ RSpec.describe "Choosing records in forms", type: :request do
 
   describe "adding a record from a dropdown" do
     it "makes the exact record and answers with its id" do
-      sign_in member
+      sign_in admin
       post lookups_path, params: { kind: "author", name: "  Ursula  Le Guin " }, as: :json, headers: ua
       expect(response).to have_http_status(:ok)
       author = Author.find_by!(name: "Ursula Le Guin")
@@ -60,17 +60,17 @@ RSpec.describe "Choosing records in forms", type: :request do
     end
 
     it "never turns a typed name into a lookalike" do
-      sign_in member
+      sign_in admin
       Author.create!(name: "Steven King")
       post lookups_path, params: { kind: "author", name: "Stephen King" }, as: :json, headers: ua
       expect(response.parsed_body["name"]).to eq("Stephen King")
     end
 
     it "covers each kind, refuses unknown kinds and blanks, and needs a sign-in" do
-      member
+      admin
       post lookups_path, params: { kind: "genre", name: "Horror" }, as: :json, headers: ua
       expect(response).to redirect_to(new_session_path)
-      sign_in member
+      sign_in admin
       %w[genre series publisher shelf].each do |kind|
         post lookups_path, params: { kind: kind, name: "New #{kind}" }, as: :json, headers: ua
         expect(response).to have_http_status(:ok)

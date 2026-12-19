@@ -68,6 +68,6 @@
   <div class="text-center py-4">
     <p class="lead">Your library is empty.</p>
     <% if admin? %><%= link_to "Import from LibraryThing", new_admin_import_path, class: "btn btn-outline-primary" %><% end %>
-    <%= link_to "Add a book", new_book_path, class: "btn btn-info" %>
+    <% if admin? %><%= link_to "Add a book", new_book_path, class: "btn btn-info" %><% end %>
   </div>
 <% end %>

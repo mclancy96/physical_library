@@ -24,7 +24,7 @@ module Offline
           mine: read && { status: read.status, last_page_read: read.last_page_read, rating: read.rating, updated_at: read.updated_at.iso8601 }
         }.compact
       end
-      { generated_at: Time.current.iso8601, member_id: @member.id, member_name: @member.name, books: books }
+      { generated_at: Time.current.iso8601, member_id: @member.id, member_name: @member.name, admin: @member.admin?, books: books }
     end
 
     private

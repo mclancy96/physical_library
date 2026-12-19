@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "ISBN audit", type: :request do
-  let(:member) { create(:member) }
+  let(:member) { create(:member, :admin) }
   let!(:none) { create(:book, title: "No Number Book", author_names: "Some Author") }
   let!(:blank) { create(:book, title: "Blank Number Book", isbn10: "", isbn13: "") }
   let!(:bad) { create(:book, title: "Typo Book", isbn13: "9780306406158") }
@@ -34,5 +34,15 @@ RSpec.describe "ISBN audit", type: :request do
     sign_in_as(member)
     get audit_path, headers: ua
     expect(response.body).to include("Every book has an ISBN", "All ISBNs pass")
+  end
+end
+
+RSpec.describe "ISBN audit access", type: :request do
+  it "is for admins only" do
+    create(:member, :admin)
+    sam = create(:member)
+    post session_path, params: { login: sam.email, password: "password123" }, headers: ua
+    get audit_path, headers: ua
+    expect(response).to redirect_to(root_path)
   end
 end

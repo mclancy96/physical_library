@@ -4,6 +4,8 @@ class LookupsController < ApplicationController
   KINDS = { "author" => Author, "series" => Series, "genre" => Genre, "publisher" => Publisher, "shelf" => Shelf }.freeze
 
   def create
+    return head :forbidden unless admin?
+
     model = KINDS[params[:kind].to_s]
     return head :unprocessable_content unless model
 

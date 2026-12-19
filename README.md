@@ -12,9 +12,14 @@ Our home library: a catalog of the books on our shelves, who has borrowed what, 
 
 Built with Rails 8.1, SQLite and Bootstrap 5 (bundled into the app, so no CDN is needed and it works offline).
 
+## Who can do what
+
+- **Members:** browse books, authors, series, genres and shelves; like, read-track, rate, borrow and reserve books; check a scanned barcode against the library (online or offline); change their own name, email and password.
+- **Admins:** everything that writes books, authors, series, genres, publishers, shelves or other members: adding, editing and deleting books, fetching covers, managing series, importing, settings, members and the ISBN audit. Books queued from the offline scanner by a non-admin are ignored when they sync.
+
 ## ISBN audit
 
-**Me → ISBN audit** (`/audit`, any signed-in member) lists books with no ISBN and books whose ISBN fails the check-digit test. Each row links to the book's edit page, plus an Open Library search to find the number.
+**Me → ISBN audit** (`/audit`, admins only) lists books with no ISBN and books whose ISBN fails the check-digit test. Each row links to the book's edit page, plus an Open Library search to find the number.
 
 ## Publishing the image to Docker Hub (one-time setup)
 

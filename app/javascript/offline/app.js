@@ -220,7 +220,7 @@ function showResult(el, isbn, queue) {
   const key = `add_isbn:${isbn13(isbn) || isbn}`
   const queued = queue.some((op) => op.key === key)
   el.innerHTML = `<div class="alert alert-secondary owned-result"><i class="bi bi-x-circle"></i> <strong>Not in your library</strong> <span class="small">(ISBN ${esc(isbn)})</span>
-    <div class="mt-2">${queued ? `<span class="badge text-bg-info">Already queued to add</span>` : `<button class="btn btn-sm btn-primary" data-queue>Add it when I'm back home</button>`}</div></div>`
+    ${catalog?.admin ? `<div class="mt-2">${queued ? `<span class="badge text-bg-info">Already queued to add</span>` : `<button class="btn btn-sm btn-primary" data-queue>Add it when I'm back home</button>`}</div>` : ""}</div>`
   el.querySelector("[data-queue]")?.addEventListener("click", async () => {
     await enqueue({ type: "add_isbn", isbn: isbn13(isbn) || isbn, member_id: catalog?.member_id })
     queue.push({ key })

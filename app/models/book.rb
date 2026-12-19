@@ -11,6 +11,7 @@ class Book < ApplicationRecord
   has_many :read_statuses, dependent: :destroy
   belongs_to :dewey_code, optional: true
   belongs_to :series, optional: true
+  after_save :drop_emptied_series
   has_one_attached :cover_image do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 300 ], preprocessed: true
     attachable.variant :medium, resize_to_limit: [ 600, 900 ]
@@ -88,5 +89,12 @@ class Book < ApplicationRecord
   def fill_isbns
     self.isbn13 ||= Isbn.to13(isbn10) if isbn10.present?
     self.isbn10 ||= Isbn.to10(isbn13) if isbn13.present?
+  end
+
+  # A series whose last book just moved elsewhere has nothing left to show.
+  def drop_emptied_series
+    old_id = saved_change_to_series_id&.first
+    old = old_id && Series.find_by(id: old_id)
+    old.destroy if old && !old.books.exists?
   end
 end

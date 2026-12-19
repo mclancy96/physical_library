@@ -1,0 +1,50 @@
+<% content_for :title, "Manage #{@series.name}" %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><%= link_to "Series", series_index_path %></li><li class="breadcrumb-item"><%= link_to @series.name, series_path(@series) %></li><li class="breadcrumb-item active" aria-current="page">Manage</li></ol></nav>
+<h1>Manage series</h1>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <%= form_with model: @series, url: series_path(@series), method: :patch, data: { turbo: false } do |f| %>
+      <div class="mb-3">
+        <%= f.label :name, "Name", class: "form-label" %>
+        <%= f.text_field :name, class: "form-control", required: true %>
+      </div>
+      <h2 class="h5">Books</h2>
+      <div class="list-group mb-3">
+        <% @series.ordered_books.each do |book| %>
+          <div class="list-group-item d-flex align-items-center gap-3">
+            <div class="flex-grow-1">
+              <%= link_to book.title, book_path(book) %>
+              <div class="small text-body-secondary"><%= book.author_names.presence || "Unknown author" %></div>
+            </div>
+            <div class="flex-shrink-0" style="width: 5.5rem">
+              <%= label_tag "positions_#{book.id}", "Book no.", class: "visually-hidden" %>
+              <%= number_field_tag "positions[#{book.id}]", book.series_position&.then { |p| p.to_i == p ? p.to_i : p.to_f }, id: "positions_#{book.id}", step: "any", min: 0, class: "form-control form-control-sm", placeholder: "No." %>
+            </div>
+            <div class="form-check flex-shrink-0">
+              <%= check_box_tag "remove[]", book.id, false, id: "remove_#{book.id}", class: "form-check-input" %>
+              <%= label_tag "remove_#{book.id}", "Remove", class: "form-check-label small" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <p class="small text-body-secondary">Ticked books leave the series (they stay in your library). Add a book to a series from that book's edit page.</p>
+      <%= f.submit "Save", class: "btn btn-primary" %>
+      <%= link_to "Cancel", series_path(@series), class: "btn btn-link" %>
+    <% end %>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">Merge into another series</h2>
+      <p class="small text-body-secondary">For duplicates like “Hades x Persephone” and “Hades x Persephone Saga”. All the books move across, keeping their numbers, and this series is removed.</p>
+      <%= form_with url: merge_series_path(@series), method: :post, data: { turbo_confirm: "Merge “#{@series.name}” into the chosen series?" } do %>
+        <%= select_tag :target_id, options_from_collection_for_select(Series.where.not(id: @series.id).alphabetical, :id, :name), prompt: "Choose a series…", class: "form-select mb-2", required: true %>
+        <%= submit_tag "Merge", class: "btn btn-outline-primary" %>
+      <% end %>
+    </div></div>
+    <div class="card border-danger"><div class="card-body">
+      <h2 class="h5">Delete series</h2>
+      <p class="small text-body-secondary">The <%= pluralize(@series.books.count, "book") %> stay in your library without a series.</p>
+      <%= button_to "Delete series", series_path(@series), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Delete “#{@series.name}”? Its books are kept." } } %>
+    </div></div>
+  </div>
+</div>

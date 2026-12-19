@@ -1,6 +1,9 @@
 <% content_for :title, @series.name %>
 <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><%= link_to "Series", series_index_path %></li><li class="breadcrumb-item active" aria-current="page"><%= @series.name %></li></ol></nav>
-<h1><%= @series.name %></h1>
+<div class="d-flex justify-content-between align-items-start">
+  <h1><%= @series.name %></h1>
+  <% if admin? %><%= link_to "Manage", edit_series_path(@series), class: "btn btn-outline-secondary btn-sm" %><% end %>
+</div>
 <p class="text-body-secondary"><%= pluralize(@books.size, "book") %> in your library<%= " · you've read #{@read}" if @read.positive? %></p>
 <div class="row">
   <%= render partial: "books/book", collection: @books, as: :book %>

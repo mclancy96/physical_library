@@ -14,7 +14,7 @@
         <% if book.publication_year %><span class="card-text"><strong>Year:</strong> <%= book.publication_year %></span><br><% end %>
         <% if book.dewey_code %><span class="card-text"><strong>Dewey:</strong> <%= book.dewey_code.code %></span><br><% end %>
         <% if book.page_count %><span class="card-text"><strong>Pages:</strong> <%= book.page_count %></span><br><% end %>
-        <% if book.shelf_location.present? %><span class="card-text"><strong>Shelf:</strong> <%= book.shelf_location %></span><br><% end %>
+        <% if book.shelf %><span class="card-text"><strong>Shelf:</strong> <%= book.shelf.name %></span><br><% end %>
       </div>
       <% if (read = book.read_statuses.find { |r| r.member_id == current_member.id }) && !read.unread? %>
         <% pct = read.progress_percent %>

@@ -1,0 +1,11 @@
+<% content_for :title, "New series" %>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><%= link_to "Series", series_index_path %></li><li class="breadcrumb-item active" aria-current="page">New</li></ol></nav>
+<h1>New series</h1>
+<div class="row"><div class="col-lg-6">
+  <%= render "shared/errors", record: @series %>
+  <%= form_with model: @series, url: series_index_path, data: { turbo: false } do |f| %>
+    <%= render "series/fields", f: f %>
+    <%= f.submit "Add series", class: "btn btn-primary" %>
+    <%= link_to "Cancel", series_index_path, class: "btn btn-link" %>
+  <% end %>
+</div></div>

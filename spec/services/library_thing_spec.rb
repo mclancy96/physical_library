@@ -23,8 +23,9 @@ RSpec.describe LibraryThing::Importer do
     expect(result).to be_finished
     expect(result.created_count).to eq(2)
     hobbit = Book.find_by!(librarything_id: "101")
-    expect(hobbit).to have_attributes(title: "The Hobbit", isbn13: "9780618260300", publisher: "Houghton Mifflin",
-                                      publication_year: 1937, page_count: 300, shelf_location: "Living room")
+    expect(hobbit).to have_attributes(title: "The Hobbit", isbn13: "9780618260300", publication_year: 1937, page_count: 300)
+    expect(hobbit.publisher).to be_a(Publisher).and have_attributes(name: "Houghton Mifflin")
+    expect(hobbit.shelf).to be_a(Shelf).and have_attributes(name: "Living room")
     expect(hobbit.author_names).to eq("J.R.R. Tolkien")
     expect(hobbit.genre_names).to eq("fantasy, classics")
     expect(hobbit.dewey_code.code).to eq("823.912")
@@ -32,6 +33,22 @@ RSpec.describe LibraryThing::Importer do
     expect(admin.reading_status_for(hobbit)).to have_attributes(status: "completed", rating: 5, finished_on: Date.new(2023, 2, 20))
     expect(admin.reading_status_for(Book.find_by!(title: "Origin"))).to be_reading
     expect(Book.where(title: "Wish Book")).to be_empty
+  end
+
+  it "matches authors to existing ones instead of making lookalikes, and logs the match" do
+    Current.acting_member = admin
+    existing = Author.create!(name: "J. R. R. Tolkien")
+    result = import("librarything.tsv")
+    expect(Book.find_by!(librarything_id: "101").authors).to eq([ existing ])
+    expect(Author.where("name LIKE ?", "%Tolkien%").count).to eq(1)
+    expect(result.log).to include("Matched author: J.R.R. Tolkien -> J. R. R. Tolkien")
+  end
+
+  it "shares one publisher and one shelf between books" do
+    import("librarything.tsv")
+    import("librarything.json")
+    expect(Publisher.where("LOWER(name) = ?", "houghton mifflin").count).to eq(1)
+    expect(Book.joins(:publisher).where(publishers: { name: "Houghton Mifflin" }).count).to be >= 1
   end
 
   it "imports JSON and matches books already in the library" do

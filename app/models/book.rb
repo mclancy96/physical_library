@@ -11,7 +11,10 @@ class Book < ApplicationRecord
   has_many :read_statuses, dependent: :destroy
   belongs_to :dewey_code, optional: true
   belongs_to :series, optional: true
+  belongs_to :publisher, optional: true
+  belongs_to :shelf, optional: true
   after_save :drop_emptied_series
+  after_save :seed_series_authors
   has_one_attached :cover_image do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 300 ], preprocessed: true
     attachable.variant :medium, resize_to_limit: [ 600, 900 ]
@@ -48,10 +51,20 @@ class Book < ApplicationRecord
     find_by(isbn13: Isbn.to13(isbn) || isbn) || find_by(isbn10: Isbn.to10(isbn) || isbn)
   end
 
+  # The forms choose records by id. The *_names writers below exist for importers and lookups, which only have
+  # text; each one resolves to a real record (authors by fuzzy match) and nothing is stored as a string.
+
+  # Authors by id, in the order given (the first is the main author).
+  def author_ids=(ids)
+    ids = Array(ids).compact_blank.map(&:to_i).uniq
+    self.author_books = Author.where(id: ids).index_by(&:id).values_at(*ids).compact.each_with_index.map { |a, i| AuthorBook.new(author: a, position: i) }
+  end
+
   def author_names = authors.map(&:name).join(", ")
   def author_names=(value)
-    names = value.to_s.split(/\s*[,;]\s*(?![^()]*\))/).map(&:squish).compact_blank.uniq
-    self.author_books = names.each_with_index.map { |n, i| AuthorBook.new(author: Author.named(n), position: i) }
+    names = value.to_s.split(/\s*[,;]\s*(?![^()]*\))/).map(&:squish).compact_blank
+    matcher = AuthorMatcher.new
+    self.author_ids = names.filter_map { |n| Author.named(n, matcher: matcher)&.id }
   end
 
   def genre_names = genres.map(&:name).join(", ")
@@ -63,6 +76,16 @@ class Book < ApplicationRecord
   def series_name=(value)
     self.series = Series.named(value)
     self.series_position = nil if series.nil?
+  end
+
+  def publisher_name = publisher&.name
+  def publisher_name=(value)
+    self.publisher = Publisher.named(value)
+  end
+
+  def shelf_name = shelf&.name
+  def shelf_name=(value)
+    self.shelf = Shelf.named(value)
   end
 
   # "Book 3" or "Book 2.5"
@@ -89,6 +112,13 @@ class Book < ApplicationRecord
   def fill_isbns
     self.isbn13 ||= Isbn.to13(isbn10) if isbn10.present?
     self.isbn10 ||= Isbn.to10(isbn13) if isbn13.present?
+  end
+
+  # A series that has no authors yet takes on this book's.
+  def seed_series_authors
+    return unless series && series.authors.none? && authors.any?
+    series.author_ids = authors.map(&:id)
+    series.save! if series.persisted?
   end
 
   # A series whose last book just moved elsewhere has nothing left to show.

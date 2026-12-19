@@ -30,7 +30,7 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      session[:return_to_after_authenticating] = request.url if request.get? && request.format.html? # a form POST or JSON call is not a page to come back to
       redirect_to new_session_path
     end
 

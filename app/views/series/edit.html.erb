@@ -4,10 +4,7 @@
 <div class="row g-4">
   <div class="col-lg-8">
     <%= form_with model: @series, url: series_path(@series), method: :patch, data: { turbo: false } do |f| %>
-      <div class="mb-3">
-        <%= f.label :name, "Name", class: "form-label" %>
-        <%= f.text_field :name, class: "form-control", required: true %>
-      </div>
+      <%= render "series/fields", f: f %>
       <h2 class="h5">Books</h2>
       <div class="list-group mb-3">
         <% @series.ordered_books.each do |book| %>

@@ -6,6 +6,7 @@ import LikeController from "./like_controller"
 import OfflineStatusController from "./offline_status_controller"
 import PwaController from "./pwa_controller"
 import ScannerController from "./scanner_controller"
+import TomSelectController from "./tom_select_controller"
 import ToastController from "./toast_controller"
 
 application.register("autosubmit", AutosubmitController)
@@ -15,3 +16,4 @@ application.register("offline-status", OfflineStatusController)
 application.register("pwa", PwaController)
 application.register("scanner", ScannerController)
 application.register("toast", ToastController)
+application.register("tom-select", TomSelectController)

@@ -17,18 +17,31 @@ class SeriesController < ApplicationController
     @read = current_member.read_statuses.completed.where(book_id: @books.map(&:id)).distinct.count(:book_id)
   end
 
+  def new
+    @series = Series.new
+  end
+
+  def create
+    @series = Series.new(series_params)
+    if @series.save
+      redirect_to series_path(@series), notice: "Added #{@series.name}. Put books in it from each book's edit page."
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
   def edit; end
 
   # Renames the series, sets each book's number, and takes ticked books out of it.
   def update
     Series.transaction do
-      @series.update!(name: params.dig(:series, :name))
+      @series.update!(series_params)
       @series.books.where(id: Array(params[:positions].try(:keys))).find_each do |book|
         book.update!(series_position: params[:positions][book.id.to_s].presence)
       end
       @series.books.where(id: Array(params[:remove])).find_each { |book| book.update!(series: nil, series_position: nil) }
     end
-    if @series.books.reload.none?
+    if params[:remove].present? && @series.books.reload.none?
       @series.destroy
       redirect_to series_index_path, notice: "Saved. That series has no books left, so it was removed."
     else
@@ -63,5 +76,10 @@ class SeriesController < ApplicationController
 
   def set_series
     @series = Series.find(params[:id])
+  end
+
+  # Authors are chosen by id from the dropdown (several allowed); leaving the key out leaves them alone.
+  def series_params
+    params.fetch(:series, {}).permit(:name, author_ids: [])
   end
 end

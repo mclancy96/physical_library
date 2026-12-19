@@ -1,5 +1,8 @@
 <% content_for :title, "Series" %>
-<h1>Series</h1>
+<div class="d-flex justify-content-between align-items-center">
+  <h1>Series</h1>
+  <% if admin? %><%= link_to "New series", new_series_path, class: "btn btn-info" %><% end %>
+</div>
 <%= form_with url: series_index_path, method: :get, class: "d-flex gap-2 mb-3" do %>
   <%= search_field_tag :query, @query, class: "form-control", placeholder: "Search series", "aria-label": "Search series" %>
   <%= submit_tag "Search", class: "btn btn-secondary", name: nil %>

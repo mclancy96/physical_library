@@ -19,7 +19,8 @@ class OpenLibraryService
 
     # A new, unsaved Book filled in from looked-up details.
     def build_book(details)
-      Book.new(details.slice(:title, :subtitle, :publication_year, :publisher, :isbn10, :isbn13, :page_count, :openlibrary_id).merge(
+      Book.new(details.slice(:title, :subtitle, :publication_year, :isbn10, :isbn13, :page_count, :openlibrary_id).merge(
+        publisher_name: details[:publisher],
         author_names: Array(details[:authors]).join(", "),
         genre_names: Array(details[:genres]).first(6).join(", "),
         dewey_code: DeweyCode.best_match(details[:dewey])

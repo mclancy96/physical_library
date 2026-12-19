@@ -40,8 +40,8 @@
     <dl class="row book-details mb-3">
       <% { "Series" => (@book.series && link_to(@book.series_label, series_path(@book.series))),
            "Dewey" => (@book.dewey_code && link_to(@book.dewey_code.label, @book.dewey_code)),
-           "Shelf" => @book.shelf_location.presence,
-           "Published" => [@book.publisher, @book.publication_year].compact_blank.join(", ").presence,
+           "Shelf" => @book.shelf&.name,
+           "Published" => [@book.publisher&.name, @book.publication_year].compact_blank.join(", ").presence,
            "Genres" => (@book.genres.any? ? safe_join(@book.genres.map { |g| link_to(g.name, g) }, ", ") : nil),
            "Pages" => @book.page_count,
            "Language" => @book.language.presence,
@@ -82,7 +82,7 @@
           <p class="mb-2">Borrowed by <strong><%= @borrowing.member == current_member ? "you" : @borrowing.member.name %></strong> on <%= @borrowing.borrowed_on.to_fs(:long) %>, due <%= @borrowing.due_on.to_fs(:long) %>.
             <% if @borrowing.overdue? %><span class="badge text-bg-danger">Overdue</span><% end %></p>
         <% else %>
-          <p class="mb-2">On the shelf<%= " (#{@book.shelf_location})" if @book.shelf_location.present? %>.</p>
+          <p class="mb-2">On the shelf<%= " (#{@book.shelf.name})" if @book.shelf %>.</p>
         <% end %>
         <%= render "books/borrow_and_reserve", book: @book %>
         <% if admin? && @borrowing.nil? && Member.count > 1 %>

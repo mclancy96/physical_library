@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_180000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -87,11 +87,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.string "title", null: false
     t.string "subtitle"
     t.integer "publication_year"
-    t.string "publisher"
     t.string "isbn10"
     t.string "isbn13"
     t.integer "page_count"
-    t.string "shelf_location"
     t.text "summary"
     t.string "language"
     t.integer "dewey_code_id"
@@ -107,12 +105,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.integer "series_id"
     t.decimal "series_position", precision: 6, scale: 2
     t.datetime "series_checked_at"
+    t.integer "publisher_id"
+    t.integer "shelf_id"
     t.index ["created_by_id"], name: "index_books_on_created_by_id"
     t.index ["dewey_code_id"], name: "index_books_on_dewey_code_id"
     t.index ["isbn10"], name: "index_books_on_isbn10", unique: true, where: "isbn10 IS NOT NULL"
     t.index ["isbn13"], name: "index_books_on_isbn13", unique: true, where: "isbn13 IS NOT NULL"
     t.index ["librarything_id"], name: "index_books_on_librarything_id", unique: true, where: "librarything_id IS NOT NULL"
+    t.index ["publisher_id"], name: "index_books_on_publisher_id"
     t.index ["series_id"], name: "index_books_on_series_id"
+    t.index ["shelf_id"], name: "index_books_on_shelf_id"
     t.index ["title"], name: "index_books_on_title"
     t.index ["updated_by_id"], name: "index_books_on_updated_by_id"
   end
@@ -190,6 +192,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.index ["name"], name: "index_members_on_name", unique: true
   end
 
+  create_table "publishers", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "LOWER(name)", name: "index_publishers_on_lower_name", unique: true
+    t.index ["created_by_id"], name: "index_publishers_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_publishers_on_updated_by_id"
+  end
+
   create_table "read_statuses", force: :cascade do |t|
     t.integer "member_id", null: false
     t.integer "book_id", null: false
@@ -238,6 +251,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.index ["updated_by_id"], name: "index_series_on_updated_by_id"
   end
 
+  create_table "series_authors", force: :cascade do |t|
+    t.integer "series_id", null: false
+    t.integer "author_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_series_authors_on_author_id"
+    t.index ["series_id", "author_id"], name: "index_series_authors_on_series_id_and_author_id", unique: true
+    t.index ["series_id"], name: "index_series_authors_on_series_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "member_id", null: false
     t.string "ip_address"
@@ -245,6 +269,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["member_id"], name: "index_sessions_on_member_id"
+  end
+
+  create_table "shelves", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "created_by_id"
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "LOWER(name)", name: "index_shelves_on_lower_name", unique: true
+    t.index ["created_by_id"], name: "index_shelves_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_shelves_on_updated_by_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -258,7 +293,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   add_foreign_key "books", "dewey_codes", on_delete: :nullify
   add_foreign_key "books", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "books", "members", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "books", "publishers", on_delete: :nullify
   add_foreign_key "books", "series", on_delete: :nullify
+  add_foreign_key "books", "shelves", on_delete: :nullify
   add_foreign_key "borrowings", "books", on_delete: :cascade
   add_foreign_key "borrowings", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "borrowings", "members", column: "updated_by_id", on_delete: :nullify
@@ -266,6 +303,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   add_foreign_key "library_imports", "members", on_delete: :nullify
   add_foreign_key "likes", "books", on_delete: :cascade
   add_foreign_key "likes", "members", on_delete: :cascade
+  add_foreign_key "publishers", "members", column: "created_by_id"
+  add_foreign_key "publishers", "members", column: "updated_by_id"
   add_foreign_key "read_statuses", "books", on_delete: :cascade
   add_foreign_key "read_statuses", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "read_statuses", "members", column: "updated_by_id", on_delete: :nullify
@@ -276,5 +315,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   add_foreign_key "reservations", "members", on_delete: :cascade
   add_foreign_key "series", "members", column: "created_by_id", on_delete: :nullify
   add_foreign_key "series", "members", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "series_authors", "authors"
+  add_foreign_key "series_authors", "series"
   add_foreign_key "sessions", "members", on_delete: :cascade
+  add_foreign_key "shelves", "members", column: "created_by_id"
+  add_foreign_key "shelves", "members", column: "updated_by_id"
 end

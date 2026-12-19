@@ -1,0 +1,132 @@
+require "rails_helper"
+
+RSpec.describe "Choosing records in forms", type: :request do
+  let(:admin) { create(:member, :admin) }
+  let(:member) { create(:member) }
+  let!(:tolkien) { Author.create!(name: "J.R.R. Tolkien") }
+  let!(:lewis) { Author.create!(name: "C.S. Lewis") }
+  let!(:fantasy) { Genre.create!(name: "Fantasy") }
+  let!(:arda) { Series.create!(name: "Middle-earth") }
+  let!(:allen) { Publisher.create!(name: "Allen & Unwin") }
+  let!(:hall) { Shelf.create!(name: "Hall") }
+
+  describe "book form" do
+    before { sign_in member }
+
+    it "offers dropdowns of real records, not text boxes" do
+      get new_book_path, headers: ua
+      body = response.body
+      expect(body).to include('name="book[author_ids][]"', 'name="book[genre_ids][]"', 'name="book[series_id]"', 'name="book[publisher_id]"', 'name="book[shelf_id]"')
+      expect(body).not_to include("book[author_names]", "book[genre_names]", "book[series_name]", "book[publisher]\"", "book[shelf_location]")
+      expect(body).to include(%(<option value="#{tolkien.id}">J.R.R. Tolkien</option>), %(<option value="#{arda.id}">Middle-earth</option>))
+      expect(body.scan('multiple="multiple"').size).to eq(2) # authors and genres
+    end
+
+    it "saves the chosen records, keeping author order" do
+      post books_path, params: { book: { title: "The Hobbit", author_ids: [ "", lewis.id, tolkien.id ], genre_ids: [ "", fantasy.id ], series_id: arda.id,
+                                         series_position: 1, publisher_id: allen.id, shelf_id: hall.id } }, headers: ua
+      book = Book.find_by!(title: "The Hobbit")
+      expect(response).to redirect_to(book_path(book))
+      expect(book.authors).to eq([ lewis, tolkien ])
+      expect(book).to have_attributes(series: arda, publisher: allen, shelf: hall)
+      expect(book.genres).to eq([ fantasy ])
+    end
+
+    it "edits them, and clearing the dropdowns clears the links" do
+      book = create(:book, author_ids: [ tolkien.id ], series: arda, publisher: allen, shelf: hall)
+      get edit_book_path(book), headers: ua
+      expect(response.body).to include(%(<option selected="selected" value="#{tolkien.id}">), %(<option selected="selected" value="#{allen.id}">))
+      patch book_path(book), params: { book: { title: book.title, author_ids: [ "" ], series_id: "", publisher_id: "", shelf_id: "" } }, headers: ua
+      expect(book.reload).to have_attributes(series_id: nil, publisher_id: nil, shelf_id: nil)
+      expect(book.authors).to be_empty
+    end
+
+    it "ignores ids that aren't records" do
+      post books_path, params: { book: { title: "Odd", author_ids: [ 999_999, tolkien.id ] } }, headers: ua
+      expect(Book.find_by!(title: "Odd").authors).to eq([ tolkien ])
+    end
+  end
+
+  describe "adding a record from a dropdown" do
+    it "makes the exact record and answers with its id" do
+      sign_in member
+      post lookups_path, params: { kind: "author", name: "  Ursula  Le Guin " }, as: :json, headers: ua
+      expect(response).to have_http_status(:ok)
+      author = Author.find_by!(name: "Ursula Le Guin")
+      expect(response.parsed_body).to eq("id" => author.id, "name" => "Ursula Le Guin")
+      post lookups_path, params: { kind: "author", name: "ursula le guin" }, as: :json, headers: ua
+      expect(response.parsed_body["id"]).to eq(author.id)
+      expect(Author.where("name LIKE ?", "%Guin").count).to eq(1)
+    end
+
+    it "never turns a typed name into a lookalike" do
+      sign_in member
+      Author.create!(name: "Steven King")
+      post lookups_path, params: { kind: "author", name: "Stephen King" }, as: :json, headers: ua
+      expect(response.parsed_body["name"]).to eq("Stephen King")
+    end
+
+    it "covers each kind, refuses unknown kinds and blanks, and needs a sign-in" do
+      member
+      post lookups_path, params: { kind: "genre", name: "Horror" }, as: :json, headers: ua
+      expect(response).to redirect_to(new_session_path)
+      sign_in member
+      %w[genre series publisher shelf].each do |kind|
+        post lookups_path, params: { kind: kind, name: "New #{kind}" }, as: :json, headers: ua
+        expect(response).to have_http_status(:ok)
+      end
+      expect([ Genre, Series, Publisher, Shelf ].map { |m| m.exists?(name: "New #{m.name.downcase}") }).to all(be(true))
+      post lookups_path, params: { kind: "member", name: "x" }, as: :json, headers: ua
+      expect(response).to have_http_status(:unprocessable_content)
+      post lookups_path, params: { kind: "author", name: " " }, as: :json, headers: ua
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  describe "series form" do
+    it "lets an admin add a series with several authors, in order" do
+      sign_in admin
+      get new_series_path, headers: ua
+      expect(response.body).to include('name="series[author_ids][]"')
+      post series_index_path, params: { series: { name: "Inklings", author_ids: [ "", lewis.id, tolkien.id ] } }, headers: ua
+      series = Series.find_by!(name: "Inklings")
+      expect(response).to redirect_to(series_path(series))
+      expect(series.authors).to eq([ lewis, tolkien ])
+    end
+
+    it "edits authors on the manage page, and leaves them alone when the field isn't sent" do
+      sign_in admin
+      arda.update!(author_ids: [ tolkien.id ])
+      get edit_series_path(arda), headers: ua
+      expect(response.body).to include(%(<option selected="selected" value="#{tolkien.id}">))
+      patch series_path(arda), params: { series: { name: "Middle-earth" } }, headers: ua
+      expect(arda.reload.authors).to eq([ tolkien ])
+      patch series_path(arda), params: { series: { name: "Middle-earth", author_ids: [ "", lewis.id ] } }, headers: ua
+      expect(arda.reload.authors).to eq([ lewis ])
+      patch series_path(arda), params: { series: { name: "Middle-earth", author_ids: [ "" ] } }, headers: ua
+      expect(arda.reload.authors).to be_empty
+    end
+
+    it "shows a series' authors, and keeps new/create away from ordinary members" do
+      arda.update!(author_ids: [ tolkien.id ])
+      sign_in member
+      get series_path(arda), headers: ua
+      expect(response.body).to include("J.R.R. Tolkien")
+      expect { post series_index_path, params: { series: { name: "Sneaky" } }, headers: ua }.not_to change(Series, :count)
+    end
+
+    it "keeps a series that has no books yet when it is saved" do
+      sign_in admin
+      empty = Series.create!(name: "Not yet")
+      patch series_path(empty), params: { series: { name: "Not yet", author_ids: [ lewis.id ] } }, headers: ua
+      expect(response).to redirect_to(series_path(empty))
+      expect(empty.reload.authors).to eq([ lewis ])
+    end
+
+    it "keeps an author's series when the author is deleted from a series' list" do
+      arda.update!(author_ids: [ tolkien.id, lewis.id ])
+      tolkien.destroy
+      expect(arda.reload.authors).to eq([ lewis ])
+    end
+  end
+end

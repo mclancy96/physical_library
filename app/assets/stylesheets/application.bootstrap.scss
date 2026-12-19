@@ -2,6 +2,7 @@
 $bootstrap-icons-font-src: url("bootstrap-icons.woff2") format("woff2"), url("bootstrap-icons.woff") format("woff");
 @import 'bootstrap-icons/font/bootstrap-icons';
 @import 'like';
+@import 'tom-select/dist/css/tom-select.bootstrap5';
 
 // Bootstrap Icons' font ships with the bundle (no CDN), so it also works offline.
 .bi::before { vertical-align: -0.125em; }

@@ -4,6 +4,7 @@
   <h1><%= @series.name %></h1>
   <% if admin? %><%= link_to "Manage", edit_series_path(@series), class: "btn btn-outline-secondary btn-sm" %><% end %>
 </div>
+<% if @series.authors.any? %><p class="mb-1">by <%= safe_join(@series.authors.map { |a| link_to(a.name, a) }, ", ") %></p><% end %>
 <p class="text-body-secondary"><%= pluralize(@books.size, "book") %> in your library<%= " · you've read #{@read}" if @read.positive? %></p>
 <div class="row">
   <%= render partial: "books/book", collection: @books, as: :book %>

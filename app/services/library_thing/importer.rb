@@ -46,11 +46,18 @@ module LibraryThing
         record_reading(book, row, collections)
       end
       @created_ids << book.id if created
+      log_author_matches
       created ? @import.created_count += 1 : @import.updated_count += 1
       CoverFetchJob.perform_later(book.id) if @import.fetch_covers? && !book.cover_image.attached? && (book.isbn13 || book.isbn10)
     rescue ActiveRecord::RecordInvalid => e
       @import.failed_count += 1
       @import.append_log("#{row[:title]}: #{e.record.errors.full_messages.to_sentence}")
+    end
+
+    # Names that were folded into an existing author ("J. R. R. Tolkien" -> "J.R.R. Tolkien"), so a wrong merge is easy to spot.
+    def log_author_matches
+      Array(Current.fuzzy_author_matches).uniq.each { |m| @import.append_log("Matched author: #{m}") }
+      Current.fuzzy_author_matches = nil
     end
 
     def find_existing(row, series)
@@ -64,10 +71,12 @@ module LibraryThing
       isbn13 = row[:isbns].map { |i| Isbn.to13(i) }.compact.find { |i| Book.where.not(id: book.id).where(isbn13: i).none? }
       fill = {
         title: series&.title || row[:title], librarything_id: row[:librarything_id], isbn13: isbn13,
-        publication_year: row[:publication_year], publisher: row[:publisher], page_count: row[:page_count],
-        summary: row[:summary], language: row[:language], acquired_on: row[:acquired_on], shelf_location: row[:shelf_location]
+        publication_year: row[:publication_year], page_count: row[:page_count],
+        summary: row[:summary], language: row[:language], acquired_on: row[:acquired_on]
       }
       fill.each { |attr, value| book[attr] = value if book[attr].blank? && value.present? }
+      book.publisher_name = row[:publisher] if book.publisher.nil? && row[:publisher].present?
+      book.shelf_name = row[:shelf_location] if book.shelf.nil? && row[:shelf_location].present?
       # A book still carrying its original "(Series, 3)" title (not edited here) gets the clean one.
       book.title = series.title if series && book.title == row[:title]
       if series && book.series.nil?

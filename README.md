@@ -12,6 +12,10 @@ Our home library: a catalog of the books on our shelves, who has borrowed what, 
 
 Built with Rails 8.1, SQLite and Bootstrap 5 (bundled into the app, so no CDN is needed and it works offline).
 
+## ISBN audit
+
+**Me → ISBN audit** (`/audit`, any signed-in member) lists books with no ISBN and books whose ISBN fails the check-digit test. Each row links to the book's edit page, plus an Open Library search to find the number.
+
 ## Publishing the image to Docker Hub (one-time setup)
 
 `.github/workflows/docker.yml` runs the tests on every push and pull request. Pushes to `master` (and manual runs) also publish `mclancy96/physical_library:latest` to Docker Hub.

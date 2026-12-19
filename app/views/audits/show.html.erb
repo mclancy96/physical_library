@@ -1,0 +1,9 @@
+<% content_for :title, "ISBN audit" %>
+<h1>ISBN audit</h1>
+<p class="text-body-secondary">
+  <%= pluralize(@missing.size, "book") %> without an ISBN and <%= pluralize(@invalid.size, "book") %> with an ISBN that doesn't check out,
+  out of <%= @total %>. Open a book's edit page to add or correct it.
+</p>
+
+<%= render "audits/section", title: "No ISBN", books: @missing, empty: "Every book has an ISBN. 🎉" %>
+<%= render "audits/section", title: "ISBN looks wrong", books: @invalid, empty: "All ISBNs pass the check-digit test." %>

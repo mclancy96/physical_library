@@ -1,0 +1,22 @@
+<h2 class="h5 mt-4"><%= title %> <span class="badge text-bg-secondary rounded-pill"><%= books.size %></span></h2>
+<% if books.empty? %>
+  <p class="text-body-secondary"><%= empty %></p>
+<% else %>
+  <div class="list-group mb-3">
+    <% books.each do |book| %>
+      <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="me-auto">
+          <%= link_to book.title, book_path(book), class: "fw-semibold" %>
+          <div class="small text-body-secondary">
+            <%= book.author_names.presence || "Unknown author" %>
+            <% if book.isbn13.present? || book.isbn10.present? %> · <code><%= book.isbn13.presence || book.isbn10 %></code><% end %>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <%= link_to "Edit", edit_book_path(book), class: "btn btn-sm btn-primary" %>
+          <%= link_to "Search Open Library", "https://openlibrary.org/search?q=#{ERB::Util.url_encode([ book.title, book.author_names ].compact_blank.join(' '))}", class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

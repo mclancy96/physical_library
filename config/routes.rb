@@ -48,6 +48,8 @@ Rails.application.routes.draw do
     resource :cover_refresh, only: :create
   end
 
+  resource :audit, only: :show
+
   get "offline" => "offline#show"
   get "offline/catalog" => "offline#catalog"
   get "offline/token" => "offline#token"

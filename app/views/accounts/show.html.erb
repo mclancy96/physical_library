@@ -35,6 +35,7 @@
       <%= link_to "Authors", authors_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Series", series_index_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Shelves (Dewey)", dewey_codes_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "ISBN audit", audit_path, class: "list-group-item list-group-item-action" %>
       <% if admin? %>
         <%= link_to "Import from LibraryThing", admin_imports_path, class: "list-group-item list-group-item-action" %>
         <%= link_to "Library settings", admin_settings_path, class: "list-group-item list-group-item-action" %>

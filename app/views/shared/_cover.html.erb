@@ -1,6 +1,7 @@
 <%# locals: (book:, size: :thumb, css: "") %>
 <% if book.cover_image.attached? %>
-  <%= image_tag(book.cover_image.variable? ? book.cover_image.variant(size) : book.cover_image, alt: "Cover of #{book.title}", class: "book-cover #{css}", loading: "lazy", data: { placeholder: asset_path("placeholder-image.png") }) %>
+  <%# The proxy URL is one request the browser may cache for a year; the default redirect URL is a second, expiring hop that is re-fetched on every page view. %>
+  <%= image_tag(rails_storage_proxy_path(book.cover_image.variable? ? book.cover_image.variant(size) : book.cover_image, only_path: true), alt: "Cover of #{book.title}", class: "book-cover #{css}", loading: "lazy", data: { placeholder: asset_path("placeholder-image.png") }) %>
 <% else %>
   <%= image_tag "placeholder-image.png", alt: "", class: "book-cover book-cover-placeholder #{css}", loading: "lazy" %>
 <% end %>

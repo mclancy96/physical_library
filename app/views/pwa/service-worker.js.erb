@@ -59,7 +59,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  if (url.pathname.startsWith("/rails/active_storage/")) return event.respondWith(cacheFirst(request, COVER_CACHE, false))
+  if (url.pathname.startsWith("/rails/active_storage/")) return event.respondWith(coverResponse(request))
   if (url.pathname.startsWith("/assets/")) return event.respondWith(cacheFirst(request, ASSET_CACHE, true))
   if (request.mode === "navigate") return event.respondWith(navigate(request))
 })
@@ -86,6 +86,21 @@ async function cacheFirst(request, cacheName, store) {
   } catch (error) {
     return new Response("", { status: 504 })
   }
+}
+
+// Covers: a copy saved on the phone is used straight away (a cover's URL never changes its picture), otherwise
+// the NAS, with one quick retry because a thumbnail may need generating the first time.
+async function coverResponse(request) {
+  const cached = await (await caches.open(COVER_CACHE)).match(request.url)
+  if (cached) return cached
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(request)
+      if (response.status < 500) return response
+    } catch (_) {}
+    await new Promise((resolve) => setTimeout(resolve, 400))
+  }
+  return Response.error()
 }
 
 function withTimeout(promise, ms) {

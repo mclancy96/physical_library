@@ -41,8 +41,8 @@ class Book < ApplicationRecord
     return all if query.blank?
     term = "%#{sanitize_sql_like(query.to_s.downcase.strip)}%"
     isbn = Isbn.clean(query)
-    base = left_joins(:authors, :series)
-    scope = base.where("LOWER(books.title) LIKE :t OR LOWER(books.subtitle) LIKE :t OR LOWER(authors.name) LIKE :t OR LOWER(series.name) LIKE :t", t: term)
+    base = left_joins(:authors, :series, :shelf, :publisher)
+    scope = base.where("LOWER(books.title) LIKE :t OR LOWER(books.subtitle) LIKE :t OR LOWER(authors.name) LIKE :t OR LOWER(series.name) LIKE :t OR LOWER(shelves.name) LIKE :t OR LOWER(publishers.name) LIKE :t", t: term)
     scope = scope.or(base.where(isbn13: Isbn.to13(isbn) || isbn)).or(base.where(isbn10: isbn)) if isbn.length >= 10
     scope.distinct
   end

@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     collection do
       get :scan
       post :lookup
+      post :batch
     end
     resource :like, only: %i[create destroy]
     resource :read_status, only: %i[update]

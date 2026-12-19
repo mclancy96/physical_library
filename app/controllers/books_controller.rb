@@ -1,7 +1,7 @@
 class BooksController < ApplicationController
   before_action :set_book, only: %i[show edit update destroy fetch_cover refresh]
   # Members browse, like, rate, read and borrow. Everything that changes a book is admin-only.
-  before_action :require_admin, except: %i[index show scan lookup]
+  before_action :require_admin, except: %i[index show scan lookup batch]
 
   PER_PAGE = 24
   FILTERS = [ [ "All", "" ], [ "Reading", "reading" ], [ "Read", "read" ], [ "Unread", "unread" ], [ "Liked", "liked" ], [ "Lent out", "borrowed" ], [ "No cover", "no_cover" ], [ "Wishlist", "wishlist" ] ].freeze
@@ -27,7 +27,7 @@ class BooksController < ApplicationController
     @books = scope.reorder(SORTS[@sort].call).paginate(page: params[:page], per_page: PER_PAGE)
     @total = scope.count(:id)
     # "Load more" asks for the next page inside a Turbo frame; answer with just that slice.
-    render partial: "books/frame", locals: { books: @books } if turbo_frame_request?
+    render partial: "books/frame", locals: { books: @books } if request.headers["Turbo-Frame"].to_s.start_with?("books-page-")
   end
 
   def show
@@ -65,6 +65,31 @@ class BooksController < ApplicationController
     @book = OpenLibraryService.build_book(details)
     @cover_url = details[:cover_url]
     render :new
+  end
+
+  # Scan several books in a row. Answers with JSON so the camera can stay open: members just learn whether a
+  # book is already here; an admin also adds the ones that aren't (as owned, or to the wishlist).
+  def batch
+    isbn = Isbn.clean(params[:isbn])
+    return render(json: { status: "invalid", isbn: isbn }, status: :unprocessable_content) unless Isbn.valid?(isbn)
+
+    if (book = Book.find_by_isbn(isbn))
+      return render json: batch_result(book, book.owned? ? "owned" : "wishlist")
+    end
+    return render json: { status: "unknown", isbn: isbn } unless admin?
+
+    details = OpenLibraryService.by_isbn(isbn)
+    return render json: { status: "not_found", isbn: isbn } if details.nil?
+
+    book = OpenLibraryService.build_book(details)
+    book.owned = params[:owned].to_s != "false"
+    if book.save
+      attach_cover(book, details[:cover_url])
+      SeriesLookupJob.perform_later([ book.id ]) if book.series_id.nil?
+      render json: batch_result(book, "added")
+    else
+      render json: { status: "invalid", isbn: isbn, errors: book.errors.full_messages }, status: :unprocessable_content
+    end
   end
 
   def create
@@ -124,6 +149,10 @@ class BooksController < ApplicationController
   end
 
   private
+
+  def batch_result(book, status)
+    { status: status, id: book.id, title: book.title, authors: book.author_names, url: book_path(book), wishlist: !book.owned? }
+  end
 
   def set_book
     @book = Book.find(params[:id])

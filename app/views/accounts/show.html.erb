@@ -19,6 +19,15 @@
     </div></div>
   </div>
   <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body" data-controller="theme">
+      <h2 class="h5">Appearance</h2>
+      <p class="small text-body-secondary mb-2">System follows your phone's light or dark setting. The choice is saved on this device.</p>
+      <div class="btn-group w-100" role="group" aria-label="Theme">
+        <% %w[system light dark].each do |mode| %>
+          <button type="button" class="btn btn-outline-secondary" data-theme-target="option" data-theme-mode-param="<%= mode %>" data-action="theme#choose"><%= mode.capitalize %></button>
+        <% end %>
+      </div>
+    </div></div>
     <div class="card mb-3"><div class="card-body" data-controller="offline-status">
       <h2 class="h5">Offline</h2>
       <p class="small text-body-secondary">The catalog is saved on this device whenever you're online, so you can search it, check if you own a book, queue new ones and update your reading away from home.</p>

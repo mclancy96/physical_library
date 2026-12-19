@@ -3,5 +3,9 @@
   <%# The proxy URL is one request the browser may cache for a year; the default redirect URL is a second, expiring hop that is re-fetched on every page view. %>
   <%= image_tag(rails_storage_proxy_path(book.cover_image.variable? ? book.cover_image.variant(size) : book.cover_image, only_path: true), alt: "Cover of #{book.title}", class: "book-cover #{css}", loading: "lazy", data: { placeholder: asset_path("placeholder-image.png") }) %>
 <% else %>
-  <%= image_tag "placeholder-image.png", alt: "", class: "book-cover book-cover-placeholder #{css}", loading: "lazy" %>
+  <%# No art yet: a plain cover with the title, in a colour taken from the title so each book looks different. %>
+  <div class="book-cover book-cover-generated <%= css %>" style="--cover-hue: <%= Zlib.crc32(book.title.to_s.downcase) % 360 %>" role="img" aria-label="No cover for <%= book.title %>">
+    <span class="cover-title"><%= book.title.truncate(60) %></span>
+    <% if book.authors.loaded? ? book.authors.any? : false %><span class="cover-author"><%= book.authors.first.name %></span><% end %>
+  </div>
 <% end %>

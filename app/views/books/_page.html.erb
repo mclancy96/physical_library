@@ -1,0 +1,8 @@
+<%# locals: (books:) %>
+<%# One page of the list, followed by a lazy frame that loads the next page as you scroll near it. %>
+<%= render partial: "books/book", collection: books, as: :book %>
+<% if books.next_page %>
+  <%= turbo_frame_tag "books-page-#{books.next_page}", src: url_for(request.query_parameters.merge(page: books.next_page, only_path: true)), loading: :lazy, class: "books-more" do %>
+    <div class="books-more-hint text-body-secondary small text-center py-3">Loading more…</div>
+  <% end %>
+<% end %>

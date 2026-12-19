@@ -1,28 +1,22 @@
-<div class="col-6 col-md-4 col-xl-3 mb-4">
-  <div class="card h-100 book-card">
-    <div class="image-overlay">
-      <%= link_to book_path(book), class: "d-block text-center p-2" do %>
-        <%= render "shared/cover", book: book, css: "thumbnail" %>
-      <% end %>
-      <%= render "books/like_button", book: book %>
-    </div>
-    <div class="card-body text-start">
-      <h2 class="h6 card-title text-center"><strong><%= link_to book.title, book_path(book) %></strong></h2>
-      <p class="card-text small text-center text-body-secondary mb-1"><%= book.author_names.presence || "Unknown author" %></p>
-      <% if book.series %><p class="card-text small text-center mb-2"><%= link_to book.series_label, series_path(book.series), class: "text-decoration-none" %></p><% else %><div class="mb-1"></div><% end %>
-      <div class="small d-none d-sm-block">
-        <% if book.publication_year %><span class="card-text"><strong>Year:</strong> <%= book.publication_year %></span><br><% end %>
-        <% if book.dewey_code %><span class="card-text"><strong>Dewey:</strong> <%= book.dewey_code.code %></span><br><% end %>
-        <% if book.page_count %><span class="card-text"><strong>Pages:</strong> <%= book.page_count %></span><br><% end %>
-        <% if book.shelf %><span class="card-text"><strong>Shelf:</strong> <%= book.shelf.name %></span><br><% end %>
-      </div>
-      <% if (read = book.read_statuses.find { |r| r.member_id == current_member.id }) && !read.unread? %>
-        <% pct = read.progress_percent %>
-        <span class="badge <%= read.completed? ? 'text-bg-success' : read.reading? ? 'text-bg-primary' : 'text-bg-secondary' %> mt-2"><%= read.status.humanize %><%= " · #{pct}%" if read.reading? && pct %></span>
-      <% end %>
-    </div>
-    <div class="card-footer text-body-secondary text-center">
-      <%= render "books/borrow_and_reserve", book: book, compact: true %>
-    </div>
+<%# One book as a card (grid) or a compact row (list); the container's class decides. %>
+<article class="book-item">
+  <div class="image-overlay book-item-cover">
+    <%= link_to book_path(book), class: "book-item-link", "aria-label": book.title do %>
+      <%= render "shared/cover", book: book, css: "thumbnail" %>
+    <% end %>
+    <%= render "books/like_button", book: book %>
   </div>
-</div>
+  <div class="book-item-body">
+    <h2 class="book-item-title"><%= link_to book.title, book_path(book) %></h2>
+    <p class="book-item-author"><%= book.author_names.presence || "Unknown author" %></p>
+    <% if book.series %><p class="book-item-series"><%= link_to book.series_label, series_path(book.series) %></p><% end %>
+    <p class="book-item-meta">
+      <%= [ book.publication_year, (book.page_count && "#{book.page_count} pages"), book.dewey_code&.code, book.shelf&.name ].compact_blank.join(" · ") %>
+    </p>
+    <% if (read = book.read_statuses.find { |r| r.member_id == current_member.id }) && !read.unread? %>
+      <% pct = read.progress_percent %>
+      <span class="badge <%= read.completed? ? 'text-bg-success' : read.reading? ? 'text-bg-primary' : 'text-bg-secondary' %>"><%= read.status.humanize %><%= " · #{pct}%" if read.reading? && pct %></span>
+    <% end %>
+  </div>
+  <div class="book-item-actions"><%= render "books/borrow_and_reserve", book: book, compact: true %></div>
+</article>

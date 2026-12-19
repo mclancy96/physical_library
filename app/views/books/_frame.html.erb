@@ -1,0 +1,2 @@
+<%# locals: (books:) %>
+<%= turbo_frame_tag "books-page-#{books.current_page}" do %><%= render "books/page", books: books %><% end %>

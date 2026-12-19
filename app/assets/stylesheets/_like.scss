@@ -29,7 +29,7 @@
 
 .image-overlay > button {
   position: absolute;
-  background: white;
+  background: var(--bs-body-bg);
   top: 0;
   right: 0;
 }

@@ -92,6 +92,15 @@ class Book < ApplicationRecord
   def series_number = series_position && (series_position == series_position.to_i ? series_position.to_i : series_position.to_f)
   def series_label = series && [ series.name, (series_number && "book #{series_number}") ].compact.join(", ")
 
+  # The books either side of this one in its series, for "previous / next" links.
+  def series_neighbors
+    return {} unless series && series_position
+    siblings = series.books.where.not(series_position: nil).where.not(id: id)
+    { previous: siblings.where("series_position < ?", series_position).order(series_position: :desc).first,
+      next: siblings.where("series_position > ?", series_position).order(:series_position).first,
+      total: series.books.count }
+  end
+
   def active_borrowing = borrowings.active.order(:borrowed_on).last
   def active_reservation = reservations.active.order(:reserved_on).first
   def borrowed? = borrowings.active.exists?

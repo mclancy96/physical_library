@@ -1,22 +1,18 @@
 <% content_for :title, "Home" %>
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h1 class="h2 mb-0">Hi, <%= current_member.name %></h1>
+  <h1 class="h3 mb-0">Hi, <%= current_member.name %></h1>
   <%= link_to scan_books_path, class: "btn btn-primary" do %><i class="bi bi-upc-scan"></i> Scan a book<% end %>
 </div>
 
-<div class="row g-2 g-md-3 mb-4 text-center">
-  <% [["Books", @stats[:books], books_path], ["Authors", @stats[:authors], authors_path], ["You've read", @stats[:read], books_path(filter: "read")], ["Lent out", @stats[:lent], borrowings_path]].each do |label, value, path| %>
-    <div class="col-6 col-md-3">
-      <%= link_to path, class: "card h-100 text-decoration-none stat-card" do %>
-        <div class="card-body py-3"><div class="fs-3 fw-semibold"><%= number_with_delimiter(value) %></div><div class="small text-body-secondary"><%= label %></div></div>
-      <% end %>
-    </div>
+<div class="stat-strip mb-4">
+  <% [["Books", @stats[:books], books_path], ["Authors", @stats[:authors], authors_path], ["Read", @stats[:read], books_path(filter: "read")], ["Lent out", @stats[:lent], borrowings_path]].each do |label, value, path| %>
+    <%= link_to path, class: "stat-strip-item" do %><strong><%= number_with_delimiter(value) %></strong><span><%= label %></span><% end %>
   <% end %>
 </div>
 
 <% if @borrowings.any? || @reservations.any? %>
   <section class="mb-4">
-    <h2 class="h4">Your loans</h2>
+    <h2 class="h5">Your loans</h2>
     <div class="list-group">
       <% @borrowings.each do |b| %>
         <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
@@ -35,31 +31,44 @@
 <% end %>
 
 <section class="mb-4">
-  <h2 class="h4">Currently reading</h2>
+  <h2 class="h5">Currently reading</h2>
   <% if @reading.any? %>
-    <%= render "home/shelf", books: @reading.map(&:book), caption: ->(book) { pct = @reading.find { |r| r.book_id == book.id }.progress_percent; pct ? "#{pct}%" : "" } %>
+    <div class="shelf-row">
+      <% @reading.each do |status| %>
+        <%= link_to book_path(status.book), class: "shelf-item text-decoration-none" do %>
+          <%= render "shared/cover", book: status.book, css: "img-thumbnail" %>
+          <span class="shelf-title"><%= status.book.title.truncate(40) %></span>
+          <% if (pct = status.progress_percent) %>
+            <div class="progress shelf-progress" role="progressbar" aria-label="Progress" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width: <%= pct %>%"></div></div>
+            <span class="shelf-caption"><%= pct %>%</span>
+          <% else %>
+            <span class="shelf-caption">Reading</span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
   <% else %>
-    <p class="text-body-secondary">Nothing yet. Open a book and set it to “Reading”.</p>
+    <p class="text-body-secondary mb-0">Nothing yet. Open a book and tap “Mark as read” to start tracking it.</p>
   <% end %>
 </section>
 
 <% if @recently_added.any? %>
   <section class="mb-4">
-    <h2 class="h4">Recently added</h2>
+    <h2 class="h5">Recently added</h2>
     <%= render "home/shelf", books: @recently_added %>
   </section>
 <% end %>
 
 <% if @recently_finished.any? %>
   <section class="mb-4">
-    <h2 class="h4">You finished</h2>
+    <h2 class="h5">You finished</h2>
     <%= render "home/shelf", books: @recently_finished.map(&:book), caption: ->(book) { @recently_finished.find { |r| r.book_id == book.id }.finished_on&.to_fs(:short) } %>
   </section>
 <% end %>
 
 <% if @recent_likes.any? %>
   <section class="mb-4">
-    <h2 class="h4">Recent likes</h2>
+    <h2 class="h5">Recent likes</h2>
     <%= render "home/shelf", books: @recent_likes.map(&:book).uniq, caption: ->(book) { @recent_likes.select { |l| l.book_id == book.id }.map { |l| l.member.name }.uniq.join(", ") } %>
   </section>
 <% end %>

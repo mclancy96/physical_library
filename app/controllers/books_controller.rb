@@ -3,6 +3,9 @@ class BooksController < ApplicationController
   # Members browse, like, rate, read and borrow. Everything that changes a book is admin-only.
   before_action :require_admin, except: %i[index show scan lookup]
 
+  PER_PAGE = 24
+  FILTERS = [ [ "All", "" ], [ "Reading", "reading" ], [ "Read", "read" ], [ "Unread", "unread" ], [ "Liked", "liked" ], [ "Lent out", "borrowed" ], [ "No cover", "no_cover" ] ].freeze
+
   SORTS = {
     "title" => -> { Arel.sql("LOWER(books.title)") },
     "author" => -> { Arel.sql("(SELECT LOWER(authors.name) FROM author_books JOIN authors ON authors.id = author_books.author_id WHERE author_books.book_id = books.id ORDER BY author_books.position LIMIT 1)") },
@@ -19,11 +22,14 @@ class BooksController < ApplicationController
     scope = scope.joins(:book_genres).where(book_genres: { genre_id: params[:genre_id] }) if params[:genre_id].present?
     scope = scope.where(series_id: params[:series_id]) if params[:series_id].present?
     scope = filter(scope, params[:filter])
-    @books = scope.reorder(SORTS[@sort].call).paginate(page: params[:page], per_page: 24)
+    @books = scope.reorder(SORTS[@sort].call).paginate(page: params[:page], per_page: PER_PAGE)
     @total = scope.count(:id)
+    # "Load more" asks for the next page inside a Turbo frame; answer with just that slice.
+    render partial: "books/frame", locals: { books: @books } if turbo_frame_request?
   end
 
   def show
+    @series_neighbors = @book.series_neighbors
     @read_status = current_member.reading_status_for(@book) || current_member.read_statuses.new(book: @book)
     @history = @book.read_statuses.includes(:member).where.not(status: :unread).order(updated_at: :desc)
     @borrowing = @book.active_borrowing
@@ -130,6 +136,7 @@ class BooksController < ApplicationController
     when "liked" then scope.where(id: current_member.likes.select(:book_id))
     when "borrowed" then scope.where(id: Borrowing.active.select(:book_id))
     when "needs_details" then scope.where(needs_details: true)
+    when "no_cover" then scope.where.missing(:cover_image_attachment)
     else scope
     end
   end

@@ -1,5 +1,6 @@
 import { application } from "./application"
 
+import BooksViewController from "./books_view_controller"
 import AutosubmitController from "./autosubmit_controller"
 import DeweyController from "./dewey_controller"
 import LikeController from "./like_controller"
@@ -8,12 +9,15 @@ import PwaController from "./pwa_controller"
 import ScannerController from "./scanner_controller"
 import TomSelectController from "./tom_select_controller"
 import ToastController from "./toast_controller"
+import ThemeController from "./theme_controller"
 
+application.register("books-view", BooksViewController)
 application.register("autosubmit", AutosubmitController)
 application.register("dewey", DeweyController)
 application.register("like", LikeController)
 application.register("offline-status", OfflineStatusController)
 application.register("pwa", PwaController)
 application.register("scanner", ScannerController)
+application.register("theme", ThemeController)
 application.register("toast", ToastController)
 application.register("tom-select", TomSelectController)

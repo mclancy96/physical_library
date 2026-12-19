@@ -1,11 +1,22 @@
 <% content_for :title, @book.title %>
-<div class="mb-3 d-flex flex-wrap gap-2">
-  <%= link_to books_path, class: "btn btn-outline-primary" do %><i class="bi bi-arrow-left"></i> Books<% end %>
-  <% if admin? %><%= link_to "Add book", new_book_path, class: "btn btn-info" %><% end %>
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+  <%= link_to books_path, class: "btn btn-outline-primary btn-sm" do %><i class="bi bi-arrow-left"></i> Books<% end %>
+  <% if admin? %>
+    <div class="dropdown">
+      <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Book actions"><i class="bi bi-three-dots"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><%= link_to "Edit book", edit_book_path(@book), class: "dropdown-item" %></li>
+        <li><%= button_to "Refresh cover & series", refresh_book_path(@book), class: "dropdown-item", form: { data: { turbo_confirm: "Fetch a fresh cover and series for this book? The current cover and series are replaced when something is found." } } %></li>
+        <li><%= link_to "Add another book", new_book_path, class: "dropdown-item" %></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete book</button></li>
+      </ul>
+    </div>
+  <% end %>
 </div>
 
-<div class="row g-4">
-  <div class="col-md-4">
+<div class="book-head mb-3">
+  <div class="book-head-cover">
     <div class="image-overlay text-center">
       <%= render "shared/cover", book: @book, size: :medium, css: "img-thumbnail book-cover-lg" %>
       <%= render "books/like_button", book: @book %>
@@ -16,30 +27,45 @@
       </div>
     <% end %>
   </div>
-
-  <div class="col-md-8 text-start">
-    <h1 class="display-6 mb-1"><%= @book.title %></h1>
-    <% if @book.subtitle.present? %><p class="lead mb-1"><%= @book.subtitle %></p><% end %>
-    <p class="mb-3">
+  <div class="book-head-info text-start">
+    <h1 class="book-title"><%= @book.title %></h1>
+    <% if @book.subtitle.present? %><p class="lead fs-6 mb-1"><%= @book.subtitle %></p><% end %>
+    <p class="mb-2">
       <% if @book.authors.any? %>
         by <%= safe_join(@book.authors.map { |a| link_to(a.name, a) }, ", ") %>
       <% else %>
         <span class="text-body-secondary">Unknown author</span>
       <% end %>
     </p>
+    <% if @book.series %>
+      <p class="mb-2 small">
+        <i class="bi bi-collection"></i> <%= link_to @book.series.name, series_path(@book.series) %>
+        <% if @book.series_number %> · Book <%= @book.series_number %><%= " of #{@series_neighbors[:total]}" if @series_neighbors[:total].to_i > 1 %><% end %>
+      </p>
+      <% if @series_neighbors[:previous] || @series_neighbors[:next] %>
+        <div class="series-nav small mb-2">
+          <% if (prev_book = @series_neighbors[:previous]) %><%= link_to book_path(prev_book), class: "me-3", title: prev_book.title do %><i class="bi bi-chevron-left"></i> Previous<% end %><% end %>
+          <% if (next_book = @series_neighbors[:next]) %><%= link_to book_path(next_book), title: next_book.title do %>Next <i class="bi bi-chevron-right"></i><% end %><% end %>
+        </div>
+      <% end %>
+    <% end %>
     <% if @book.needs_details? %>
       <div class="alert alert-warning py-2">Added offline without details.<% if admin? %> <%= link_to "Fill them in", edit_book_path(@book) %>.<% end %></div>
     <% end %>
-    <% if @read_status.persisted? && @read_status.reading? %>
-      <% pct = @read_status.progress_percent %>
-      <p class="text-success mb-2"><strong>Your progress:</strong> <%= pct ? "#{pct}%" : "reading" %><%= " (page #{@read_status.last_page_read} of #{@book.page_count})" if @read_status.last_page_read && @book.page_count %>
-        <%= link_to "Update", "#reading", class: "ms-1" %></p>
-      <% if pct %><div class="progress mb-3" role="progressbar" aria-label="Reading progress" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" style="height: 8px"><div class="progress-bar bg-success" style="width: <%= pct %>%"></div></div><% end %>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <% status = @read_status.persisted? ? @read_status : nil %>
+      <a href="#reading" class="btn btn-sm <%= status&.completed? ? 'btn-success' : status&.reading? ? 'btn-primary' : 'btn-outline-primary' %>"><i class="bi bi-bookmark-check"></i> <%= status && !status.unread? ? status.status.humanize : "Mark as read" %><%= " · #{status.progress_percent}%" if status&.reading? && status.progress_percent %></a>
+      <%= render "books/borrow_and_reserve", book: @book, compact: true %>
+    </div>
+    <% if @read_status.persisted? && @read_status.reading? && (pct = @read_status.progress_percent) %>
+      <div class="progress mt-2" role="progressbar" aria-label="Reading progress" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" style="height: 6px"><div class="progress-bar bg-success" style="width: <%= pct %>%"></div></div>
     <% end %>
+  </div>
+</div>
 
-    <dl class="row book-details mb-3">
-      <% { "Series" => (@book.series && link_to(@book.series_label, series_path(@book.series))),
-           "Dewey" => (@book.dewey_code && link_to(@book.dewey_code.label, @book.dewey_code)),
+<div class="card mb-3"><div class="card-body pb-2">
+<dl class="row book-details mb-2">
+      <% { "Dewey" => (@book.dewey_code && link_to(@book.dewey_code.label, @book.dewey_code)),
            "Shelf" => @book.shelf&.name,
            "Published" => [@book.publisher&.name, @book.publication_year].compact_blank.join(", ").presence,
            "Genres" => (@book.genres.any? ? safe_join(@book.genres.map { |g| link_to(g.name, g) }, ", ") : nil),
@@ -53,25 +79,8 @@
         <dt class="col-4 col-lg-3"><%= label %></dt><dd class="col-8 col-lg-9"><%= value %></dd>
       <% end %>
     </dl>
-    <% if @book.summary.present? %><p class="text-body-secondary"><%= simple_format(@book.summary) %></p><% end %>
-
-    <% if admin? %>
-      <%= link_to "Edit book", edit_book_path(@book), class: "btn btn-primary" %>
-      <%= button_to "Refresh cover & series", refresh_book_path(@book), class: "btn btn-outline-secondary", form: { class: "d-inline", data: { turbo_confirm: "Fetch a fresh cover and series for this book? The current cover and series are replaced when something is found." } } %>
-      <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete book</button>
-      <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-        <div class="modal-dialog"><div class="modal-content">
-          <div class="modal-header"><h2 class="modal-title fs-5" id="deleteModalLabel">Delete confirmation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
-          <div class="modal-body">Are you sure you'd like to delete <%= @book.title %>? Its lending and reading history goes too.</div>
-          <div class="modal-footer">
-            <%= button_to "Delete", book_path(@book), method: :delete, class: "btn btn-danger", form: { data: { turbo: false } } %>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          </div>
-        </div></div>
-      </div>
-    <% end %>
-  </div>
-</div>
+    <% if @book.summary.present? %><div class="text-body-secondary small"><%= simple_format(@book.summary) %></div><% end %>
+</div></div>
 
 <div class="row g-4 mt-1">
   <div class="col-lg-6">
@@ -141,4 +150,17 @@
       </div>
     </div>
   </div>
+<% end %>
+
+<% if admin? %>
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+          <div class="modal-header"><h2 class="modal-title fs-5" id="deleteModalLabel">Delete confirmation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+          <div class="modal-body">Are you sure you'd like to delete <%= @book.title %>? Its lending and reading history goes too.</div>
+          <div class="modal-footer">
+            <%= button_to "Delete", book_path(@book), method: :delete, class: "btn btn-danger", form: { data: { turbo: false } } %>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div></div>
+      </div>
 <% end %>

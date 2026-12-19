@@ -89,7 +89,7 @@ Tailscale is already set up for the Pimsleur app, so this is the same container 
 | `SECRET_KEY_BASE` | auto-generated | Generated on first boot and saved in the storage folder if you don't set it |
 | `RAILS_FORCE_SSL` / `RAILS_ASSUME_SSL` | `false` | Turn on if you put it behind your own HTTPS reverse proxy |
 
-The NAS needs internet access to look books up and download covers from `openlibrary.org` and `covers.openlibrary.org`.
+The NAS needs internet access to look books up and download covers: `openlibrary.org`, `covers.openlibrary.org`, and `archive.org`, which is where Open Library stores its cover images.
 
 ## Importing from LibraryThing
 

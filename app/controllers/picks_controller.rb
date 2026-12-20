@@ -6,6 +6,7 @@ class PicksController < ApplicationController
   def show
     @genres = Genre.order(Arel.sql("LOWER(name)"))
     @shelves = Shelf.alphabetical
+    @tags = current_member.tags.alphabetical
     @skipped = params[:skip].to_s.split(",").map(&:to_i).first(200)
     candidates = scope
     @count = candidates.count
@@ -23,6 +24,7 @@ class PicksController < ApplicationController
                 .includes(:authors, :series, :genres, :shelf, cover_image_attachment: :blob)
     books = books.joins(:book_genres).where(book_genres: { genre_id: params[:genre_id] }) if params[:genre_id].present?
     books = books.where(shelf_id: params[:shelf_id]) if params[:shelf_id].present?
+    books = books.where(id: Tagging.where(tag_id: current_member.tags.where(id: params[:tag_id]).select(:id)).select(:book_id)) if params[:tag_id].present?
     books = books.where(page_count: 1..params[:max_pages].to_i) if params[:max_pages].to_i.positive?
     books
   end

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     resource :read_status, only: %i[update]
     resources :borrowings, only: %i[create]
     resources :reservations, only: %i[create]
+    resources :taggings, only: %i[create destroy]
     member do
       post :fetch_cover
       post :refresh
@@ -53,6 +54,7 @@ Rails.application.routes.draw do
 
   resource :audit, only: :show
   resource :pick, only: :show
+  resources :tags, only: %i[index update destroy]
   resource :stats, only: :show
   resources :push_subscriptions, only: :create do
     collection do

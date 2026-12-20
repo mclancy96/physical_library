@@ -23,12 +23,13 @@
         <button class="btn rounded-pill text-bg-primary px-3 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><%= current_member.name %></button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li><%= link_to "My shelf", member_path(current_member), class: "dropdown-item" %></li>
+          <li><%= link_to "My collections", tags_path, class: "dropdown-item" %></li>
           <li><%= link_to "Pick something for me", pick_path, class: "dropdown-item" %></li>
           <li><%= link_to "Reading stats", stats_path, class: "dropdown-item" %></li>
           <li><%= link_to "Account", account_path, class: "dropdown-item" %></li>
           <% if admin? %>
             <li><hr class="dropdown-divider"></li>
-            <li><%= link_to "ISBN audit", audit_path, class: "dropdown-item" %></li>
+            <li><%= link_to "Needs attention", audit_path, class: "dropdown-item" %></li>
             <li><%= link_to "Possible duplicates", admin_duplicates_path, class: "dropdown-item" %></li>
             <li><%= link_to "Import from LibraryThing", admin_imports_path, class: "dropdown-item" %></li>
             <li><%= link_to "Settings", admin_settings_path, class: "dropdown-item" %></li>

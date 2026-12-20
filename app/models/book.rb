@@ -9,6 +9,7 @@ class Book < ApplicationRecord
   has_many :borrowings, dependent: :destroy
   has_many :reservations, dependent: :destroy
   has_many :read_statuses, dependent: :destroy
+  has_many :taggings, dependent: :destroy
   belongs_to :dewey_code, optional: true
   belongs_to :series, optional: true
   belongs_to :publisher, optional: true

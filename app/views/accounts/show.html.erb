@@ -57,6 +57,7 @@
     </div></div>
     <div class="list-group">
       <%= link_to "My shelf", member_path(current_member), class: "list-group-item list-group-item-action" %>
+      <%= link_to "My collections", tags_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Pick something for me", pick_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Reading stats", stats_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Export my library (CSV)", export_path(format: :csv), class: "list-group-item list-group-item-action", data: { turbo: false } %>
@@ -65,7 +66,7 @@
       <%= link_to "Series", series_index_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Shelves (Dewey)", dewey_codes_path, class: "list-group-item list-group-item-action" %>
       <% if admin? %>
-        <%= link_to "ISBN audit", audit_path, class: "list-group-item list-group-item-action" %>
+        <%= link_to "Needs attention", audit_path, class: "list-group-item list-group-item-action" %>
         <%= link_to "Possible duplicates", admin_duplicates_path, class: "list-group-item list-group-item-action" %>
         <%= link_to "Import from LibraryThing", admin_imports_path, class: "list-group-item list-group-item-action" %>
         <%= link_to "Library settings", admin_settings_path, class: "list-group-item list-group-item-action" %>

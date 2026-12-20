@@ -83,6 +83,23 @@
     <% if @book.summary.present? %><div class="text-body-secondary small"><%= simple_format(@book.summary) %></div><% end %>
 </div></div>
 
+<div class="card mb-3" id="collections"><div class="card-body py-2">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <strong class="me-1"><i class="bi bi-tags"></i> My collections</strong>
+    <% @my_taggings.each do |tagging| %>
+      <span class="badge text-bg-light border d-inline-flex align-items-center gap-1">
+        <%= link_to tagging.tag.name, books_path(tag_id: tagging.tag_id), class: "text-decoration-none" %>
+        <%= button_to book_tagging_path(@book, tagging), method: :delete, class: "btn-close", style: "font-size: .6rem", "aria-label": "Remove from #{tagging.tag.name}", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } do %><% end %>
+      </span>
+    <% end %>
+    <%= form_with url: book_taggings_path(@book), class: "d-flex gap-1 ms-auto" do %>
+      <%= text_field_tag :name, nil, placeholder: "Add to a collection", list: "my-collections", class: "form-control form-control-sm", "aria-label": "Collection name", maxlength: 40, autocomplete: "off" %>
+      <datalist id="my-collections"><%= safe_join(current_member.tags.alphabetical.pluck(:name).map { |n| tag.option(value: n) }) %></datalist>
+      <%= submit_tag "Add", class: "btn btn-sm btn-outline-primary" %>
+    <% end %>
+  </div>
+</div></div>
+
 <div class="row g-4 mt-1">
   <div class="col-lg-6">
     <div class="card h-100">

@@ -10,6 +10,7 @@ class Member < ApplicationRecord
   has_many :reservations, dependent: :destroy
   has_many :read_statuses, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
+  has_many :tags, dependent: :destroy
   validates :reading_goal, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 1000 }, allow_nil: true
   validates :reminder_time, format: { with: /\A([01]\d|2[0-3]):[0-5]\d\z/, message: "must be a time like 09:00" }
   normalizes :reading_goal, with: ->(v) { v.presence }

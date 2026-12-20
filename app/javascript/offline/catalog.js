@@ -107,7 +107,7 @@ export function search(books, query) {
     if (hit) return [hit]
   }
   return books.filter((b) => {
-    const hay = b._hay ||= normalize([b.title, b.subtitle, (b.authors || []).join(" "), b.series, b.shelf, b.dewey, (b.genres || []).join(" ")].join(" "))
+    const hay = b._hay ||= normalize([b.title, b.subtitle, (b.authors || []).join(" "), b.series, b.shelf, b.dewey, (b.genres || []).join(" "), (b.tags || []).join(" ")].join(" "))
     return terms.every((t) => hay.includes(t))
   })
 }

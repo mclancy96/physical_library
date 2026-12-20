@@ -3,8 +3,9 @@
 <p class="text-body-secondary">A book you haven't started, that's on the shelf right now, chosen to be like the ones you've enjoyed.</p>
 
 <%= form_with url: pick_path, method: :get, class: "row g-2 mb-3", data: { turbo_frame: "_top" } do %>
-  <div class="col-12 col-md-4"><%= select_tag :genre_id, options_from_collection_for_select(@genres, :id, :name, params[:genre_id]), include_blank: "Any genre", class: "form-select", "aria-label": "Genre" %></div>
-  <div class="col-6 col-md-3"><%= select_tag :shelf_id, options_from_collection_for_select(@shelves, :id, :name, params[:shelf_id]), include_blank: "Any shelf", class: "form-select", "aria-label": "Shelf" %></div>
+  <div class="col-6 col-md-3"><%= select_tag :genre_id, options_from_collection_for_select(@genres, :id, :name, params[:genre_id]), include_blank: "Any genre", class: "form-select", "aria-label": "Genre" %></div>
+  <div class="col-6 col-md-2"><%= select_tag :shelf_id, options_from_collection_for_select(@shelves, :id, :name, params[:shelf_id]), include_blank: "Any shelf", class: "form-select", "aria-label": "Shelf" %></div>
+  <% if @tags.any? %><div class="col-6 col-md-2"><%= select_tag :tag_id, options_from_collection_for_select(@tags, :id, :name, params[:tag_id]), include_blank: "Any collection", class: "form-select", "aria-label": "Collection" %></div><% end %>
   <div class="col-6 col-md-3"><%= select_tag :max_pages, options_for_select(PicksController::LENGTHS, params[:max_pages]), class: "form-select", "aria-label": "Length" %></div>
   <div class="col-12 col-md-2 d-grid"><%= submit_tag "Pick", class: "btn btn-primary" %></div>
 <% end %>
@@ -26,7 +27,7 @@
       <% if @book.summary.present? %><p class="small mt-2 mb-0"><%= truncate(@book.summary, length: 280) %></p><% end %>
       <div class="d-flex flex-wrap gap-2 mt-3">
         <%= button_to "Start reading", book_read_status_path(@book), method: :patch, params: { read_status: { status: "reading" } }, class: "btn btn-success" %>
-        <%= link_to "Not this one", pick_path(genre_id: params[:genre_id], shelf_id: params[:shelf_id], max_pages: params[:max_pages], skip: shown.join(",")), class: "btn btn-outline-secondary" %>
+        <%= link_to "Not this one", pick_path(genre_id: params[:genre_id], shelf_id: params[:shelf_id], tag_id: params[:tag_id], max_pages: params[:max_pages], skip: shown.join(",")), class: "btn btn-outline-secondary" %>
         <%= link_to "View book", book_path(@book), class: "btn btn-outline-primary" %>
       </div>
       <div class="small text-body-secondary mt-2"><%= pluralize(@count, "book") %> match<%= "es" if @count == 1 %>.</div>

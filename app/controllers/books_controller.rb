@@ -21,6 +21,8 @@ class BooksController < ApplicationController
     scope = Book.search(@query).includes(:authors, :series, :shelf, :read_statuses, :reservations, borrowings: :member, cover_image_attachment: :blob)
     scope = scope.joins(:book_genres).where(book_genres: { genre_id: params[:genre_id] }) if params[:genre_id].present?
     scope = scope.where(series_id: params[:series_id]) if params[:series_id].present?
+    @tag = current_member.tags.find_by(id: params[:tag_id]) if params[:tag_id].present?
+    scope = scope.where(id: Tagging.where(tag_id: @tag&.id).select(:book_id)) if params[:tag_id].present?
     # Your wishlist is its own view; searching still finds a wishlist book so you can tell you already want it.
     scope = scope.owned unless params[:filter] == "wishlist" || @query.present?
     scope = filter(scope, params[:filter])
@@ -34,6 +36,7 @@ class BooksController < ApplicationController
     @series_neighbors = @book.series_neighbors
     @read_status = current_member.reading_status_for(@book) || current_member.read_statuses.new(book: @book)
     @history = @book.read_statuses.includes(:member).where.not(status: :unread).order(updated_at: :desc)
+    @my_taggings = Tagging.joins(:tag).where(tags: { member_id: current_member.id }, book_id: @book.id).includes(:tag).order(Arel.sql("LOWER(tags.name)"))
     @borrowing = @book.active_borrowing
     @reservations = @book.reservations.active.includes(:member).order(:reserved_on)
     @lending_history = @book.borrowings.returned.includes(:member).order(returned_on: :desc).limit(10)

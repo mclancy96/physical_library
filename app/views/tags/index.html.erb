@@ -1,0 +1,23 @@
+<% content_for :title, "My collections" %>
+<h1>My collections</h1>
+<p class="text-body-secondary">Your own groups of books, such as “Cookbooks” or “Re-read this summer”. Only you can see them. Add a book from its page.</p>
+<% if @tags.empty? %>
+  <p class="text-body-secondary">No collections yet. Open a book and add it to one.</p>
+<% else %>
+  <div class="list-group">
+    <% @tags.each do |tag| %>
+      <div class="list-group-item">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <%= link_to books_path(tag_id: tag.id), class: "fw-semibold text-decoration-none" do %><%= tag.name %> <span class="badge text-bg-secondary rounded-pill"><%= tag.books_count %></span><% end %>
+          <div class="d-flex gap-2 flex-wrap">
+            <%= form_with model: tag, class: "d-flex gap-1" do |f| %>
+              <%= f.text_field :name, class: "form-control form-control-sm", "aria-label": "Rename #{tag.name}", maxlength: 40 %>
+              <%= f.submit "Rename", class: "btn btn-sm btn-outline-secondary" %>
+            <% end %>
+            <%= button_to "Delete", tag_path(tag), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Delete the collection #{tag.name}? The books stay in your library." } } %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

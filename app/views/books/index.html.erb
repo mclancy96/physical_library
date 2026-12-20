@@ -21,6 +21,7 @@
   <%= hidden_field_tag :filter, params[:filter], form: "books-search", id: nil if params[:filter].present? %>
   <%= hidden_field_tag :genre_id, params[:genre_id], form: "books-search", id: nil if params[:genre_id].present? %>
   <%= hidden_field_tag :series_id, params[:series_id], form: "books-search", id: nil if params[:series_id].present? %>
+  <%= hidden_field_tag :tag_id, params[:tag_id], form: "books-search", id: nil if params[:tag_id].present? %>
   <div data-controller="books-view">
     <div class="d-flex align-items-center gap-2 mb-1">
       <nav class="chips flex-grow-1" aria-label="Filter">

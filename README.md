@@ -88,6 +88,10 @@ Tailscale is already set up for the Pimsleur app, so this is the same container 
 
 **Backups:** the database (`production.sqlite3`), cover images and the app's secret key are all in `/volume2/docker/library`. Include that folder in your NAS backups.
 
+**Needs attention:** the old ISBN audit (account menu, admins) now also lists books with no cover, no page count, no author or no Dewey class, each with an Edit button (and Find cover, or a Search Open Library link, where they help). Each list shows the first 50; "Show all" opens the rest.
+
+**My collections:** anyone can put a book in their own groups ("Cookbooks", "Kids", "Re-read this summer") from the book's page. The groups are private to you. Filter the book list by one (Account → My collections), narrow "Pick something for me" to one, and search them offline. Deleting a collection never deletes books.
+
 **Lending to people who aren't members:** on a book's page, an admin can type a name under "Lend to someone else" (names used before are suggested). The loan shows up in Lending like any other, with the due date from Settings, and is kept in the book's lending history. No per-person limit applies to them.
 
 **Pick something for me:** on Home and in the account menu. It offers a book you haven't started that's on the shelf right now, chosen to be like the ones you've enjoyed: more by an author, the next book in a series you're reading, the same genres, the same Dewey area. Books you finished and rated highly, or liked, count most; ones you rated low or gave up on count against. It says why it chose each book. With nothing read yet it picks at random. You can narrow it by genre, shelf or length, and "Not this one" gives the next best.

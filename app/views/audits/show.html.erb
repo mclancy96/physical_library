@@ -1,9 +1,14 @@
-<% content_for :title, "ISBN audit" %>
-<h1>ISBN audit</h1>
+<% content_for :title, "Needs attention" %>
+<h1>Needs attention</h1>
 <p class="text-body-secondary">
-  <%= pluralize(@missing.size, "book") %> without an ISBN and <%= pluralize(@invalid.size, "book") %> with an ISBN that doesn't check out,
-  out of <%= @total %>. Open a book's edit page to add or correct it.
+  Books with something missing, out of <%= number_with_delimiter(@total) %>. Open a book's edit page to fill it in; the lists shorten as you go.
 </p>
+<nav class="chips mb-2" aria-label="Sections">
+  <% AuditsController::SECTIONS.each do |key, meta| %>
+    <%= link_to "#{meta[:title]} · #{@sections.fetch(key).size}", "##{key}", class: "chip #{'active' if @sections.fetch(key).any?}" %>
+  <% end %>
+</nav>
 
-<%= render "audits/section", title: "No ISBN", books: @missing, empty: "Every book has an ISBN. 🎉" %>
-<%= render "audits/section", title: "ISBN looks wrong", books: @invalid, empty: "All ISBNs pass the check-digit test." %>
+<% AuditsController::SECTIONS.each do |key, meta| %>
+  <%= render "audits/section", key: key, meta: meta, books: @sections.fetch(key), expanded: @expanded.include?(key) %>
+<% end %>

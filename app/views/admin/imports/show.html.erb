@@ -1,20 +1,20 @@
 <% content_for :title, "Import" %>
 <% running = @import.queued? || @import.running? %>
 <% if running %><meta http-equiv="refresh" content="3"><% end %>
-<h1>Import: <%= @import.filename %></h1>
+<h1 class="pb_title_kit pb_title_3">Import: <%= @import.filename %></h1>
 <p>
-  <span class="badge text-bg-<%= { "finished" => "success", "failed" => "danger" }.fetch(@import.status, "secondary") %>"><%= @import.status %></span>
+  <span class="pb_badge_kit_neutral {"finished" => "success", "failed" => "danger" }.fetch(@import.status, "secondary") %>"><%= @import.status %></span>
   <%= @import.summary %>
 </p>
 <% if running %>
   <% done = @import.created_count + @import.updated_count + @import.failed_count %>
-  <div class="progress mb-3" role="progressbar" aria-label="Import progress" style="height: 10px"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width: <%= @import.total_count.positive? ? (done * 100 / @import.total_count) : 5 %>%"></div></div>
-  <p class="text-body-secondary">This page refreshes by itself. Covers keep downloading in the background after the import finishes.</p>
+  <div class="ui-progress mb_sm" role="progressbar" aria-label="Import progress" style="height: 10px"><div class="ui-progress-bar is-striped" style="width: <%= @import.total_count.positive? ? (done * 100 / @import.total_count) : 5 %>%"></div></div>
+  <p class="ui-muted">This page refreshes by itself. Covers keep downloading in the background after the import finishes.</p>
 <% elsif @import.finished? %>
-  <%= link_to "See your books", books_path(sort: "newest"), class: "btn btn-primary" %>
+  <%= link_to "See your books", books_path(sort: "newest"), class: ui_btn(:primary) %>
 <% end %>
 <% if @import.log.present? %>
-  <h2 class="h5 mt-3">Notes</h2>
-  <pre class="bg-body-tertiary p-3 small" style="white-space: pre-wrap"><%= @import.log %></pre>
+  <h2 class="pb_title_kit pb_title_5 mt_sm">Notes</h2>
+  <pre class="bg-body-tertiary p_sm ui-small" style="white-space: pre-wrap"><%= @import.log %></pre>
 <% end %>
-<%= link_to "All imports", admin_imports_path, class: "btn btn-link mt-2" %>
+<%= link_to "All imports", admin_imports_path, class: ui_btn(:link, extra: "mt_xs") %>

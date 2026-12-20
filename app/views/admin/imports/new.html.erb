@@ -1,33 +1,24 @@
 <% content_for :title, "Import from LibraryThing" %>
-<h1>Import from LibraryThing</h1>
-<div class="row g-4">
-  <div class="col-lg-6">
-    <div class="card"><div class="card-body">
+<h1 class="pb_title_kit pb_title_3">Import from LibraryThing</h1>
+<div class="ui-row ui-g-4">
+  <div class="ui-col-lg-6">
+    <div class="pb_card_kit border_radius_md"><div class="p_sm">
       <%= form_with model: @import, url: admin_imports_path, data: { turbo: false } do |f| %>
-        <div class="mb-3">
-          <%= f.label :file, "Export file", class: "form-label" %>
-          <%= f.file_field :file, class: "form-control", accept: ".csv,.tsv,.txt,.json", required: true %>
-        </div>
-        <div class="form-check mb-3">
-          <%= f.check_box :fetch_covers, { class: "form-check-input", checked: true }, "1", "0" %>
-          <%= f.label :fetch_covers, "Download covers (Open Library, then Hardcover)", class: "form-check-label" %>
-        </div>
-        <div class="form-check mb-3">
-          <%= f.check_box :lookup_series, { class: "form-check-input", checked: true, disabled: !Hardcover.configured? }, "1", "0" %>
-          <%= f.label :lookup_series, "Look up missing series on Hardcover", class: "form-check-label" %>
-          <% unless Hardcover.configured? %><div class="form-text">Needs a Hardcover API token (<code>HARDCOVER_TOKEN</code>, see the README).</div><% end %>
-        </div>
-        <%= f.submit "Import", class: "btn btn-primary" %>
+        <%= ui_text f, :file, type: :file_field, label: "Export file", accept: ".csv,.tsv,.txt,.json", required: true %>
+        <%= ui_checkbox f, :fetch_covers, label: "Download covers (Open Library, then Hardcover)", checked: true %>
+        <%= ui_checkbox f, :lookup_series, label: "Look up missing series on Hardcover", checked: true, disabled: !Hardcover.configured?,
+                        hint: (Hardcover.configured? ? nil : safe_join(["Needs a Hardcover API token (", tag.code("HARDCOVER_TOKEN"), ", see the README)."])) %>
+        <%= f.submit "Import", class: ui_btn(:primary, extra: "mt_xs") %>
       <% end %>
     </div></div>
   </div>
-  <div class="col-lg-6">
-    <h2 class="h5">Getting the file</h2>
+  <div class="ui-col-lg-6">
+    <h2 class="pb_title_kit pb_title_5">Getting the file</h2>
     <ol>
       <li>On librarything.com, open <strong>Your books</strong>.</li>
       <li>Choose <strong>More → Import/Export</strong>, then <strong>Export</strong>.</li>
       <li>Download the <strong>CSV</strong>, <strong>tab-delimited</strong> or <strong>JSON</strong> file and choose it here.</li>
     </ol>
-    <p class="small text-body-secondary">You can import again any time: books already here are matched by LibraryThing id, ISBN or title and only their blank details are filled in. Dates read, ratings and the “Currently reading” collection become your reading history. Wishlist books are skipped.</p>
+    <p class="ui-small ui-muted">You can import again any time: books already here are matched by LibraryThing id, ISBN or title and only their blank details are filled in. Dates read, ratings and the “Currently reading” collection become your reading history. Wishlist books are skipped.</p>
   </div>
 </div>

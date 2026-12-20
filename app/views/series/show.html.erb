@@ -3,19 +3,19 @@
 <%# Books you have (or want) and the ones you don't, in series order; books with no number go last. %>
 <% items = @books.map { |b| [ b.series_position, :book, b ] } + missing.map { |e| [ e.position, :missing, e ] } %>
 <% items = items.each_with_index.sort_by { |(pos, _, _), i| [ pos.nil? ? 1 : 0, pos || 0, i ] }.map(&:first) %>
-<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><%= link_to "Series", series_index_path %></li><li class="breadcrumb-item active" aria-current="page"><%= @series.name %></li></ol></nav>
-<div class="d-flex justify-content-between align-items-start gap-2">
-  <h1><%= @series.name %></h1>
+<nav aria-label="breadcrumb"><ol class="ui-crumbs"><li class=""><%= link_to "Series", series_index_path %></li><li class="active" aria-current="page"><%= @series.name %></li></ol></nav>
+<div class="display_flex justify_content_space_between align_items_start gap_xs">
+  <h1 class="pb_title_kit pb_title_3"><%= @series.name %></h1>
   <% if admin? %>
-    <div class="d-flex gap-2 flex-shrink-0">
-      <% if Hardcover.configured? %><%= button_to "Check for missing books", check_missing_series_path(@series), class: "btn btn-outline-secondary btn-sm" %><% end %>
-      <%= link_to "Manage", edit_series_path(@series), class: "btn btn-outline-secondary btn-sm" %>
+    <div class="display_flex gap_xs flex_shrink_0">
+      <% if Hardcover.configured? %><%= button_to "Check for missing books", check_missing_series_path(@series), class: ui_btn(:secondary, size: :sm) %><% end %>
+      <%= link_to "Manage", edit_series_path(@series), class: ui_btn(:secondary, size: :sm) %>
     </div>
   <% end %>
 </div>
-<% if @series.authors.any? %><p class="mb-1">by <%= safe_join(@series.authors.map { |a| link_to(a.name, a) }, ", ") %></p><% end %>
+<% if @series.authors.any? %><p class="mb_xxs">by <%= safe_join(@series.authors.map { |a| link_to(a.name, a) }, ", ") %></p><% end %>
 <% owned = @books.count(&:owned?) %>
-<p class="text-body-secondary">
+<p class="ui-muted">
   <%= pluralize(owned, "book") %> in your library<%= " · you've read #{@read}" if @read.positive? %>
   <% if @series.entries_checked_at %>
     · <% if missing.any? %><strong><%= missing.size %> missing</strong><% else %>nothing missing<% end %>
@@ -27,5 +27,5 @@
   <% end %>
 </div>
 <% if missing.any? %>
-  <p class="small text-body-secondary mt-3">Dotted books are in the series (per Hardcover) but not in your library<%= admin? ? "; add one to your wishlist, or hide the ones you don't want" : "" %>.</p>
+  <p class="ui-small ui-muted mt_sm">Dotted books are in the series (per Hardcover) but not in your library<%= admin? ? "; add one to your wishlist, or hide the ones you don't want" : "" %>.</p>
 <% end %>

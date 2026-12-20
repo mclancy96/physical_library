@@ -1,32 +1,20 @@
 <%= form_with model: read_status, url: book_read_status_path(book), method: :patch do |f| %>
-  <div class="row g-2">
-    <div class="col-6">
-      <%= f.label :status, class: "form-label" %>
-      <%= f.select :status, ReadStatus.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "form-select" %>
+  <div class="ui-row ui-g-2">
+    <div class="ui-col-6">
+      <%= ui_select f, :status, ReadStatus.statuses.keys.map { |s| [s.humanize, s] } %>
     </div>
-    <div class="col-6">
-      <%= f.label :last_page_read, "Page", class: "form-label" %>
-      <div class="input-group">
-        <%= f.number_field :last_page_read, class: "form-control", min: 0, max: book.page_count, inputmode: "numeric" %>
-        <% if book.page_count %><span class="input-group-text">of <%= book.page_count %></span><% end %>
+    <div class="ui-col-6">
+      <div class="ui-input-group">
+        <div class="flex_1"><%= ui_text f, :last_page_read, type: :number_field, label: "Page", min: 0, max: book.page_count, inputmode: "numeric" %></div>
+        <% if book.page_count %><span class="ui-input-text">of <%= book.page_count %></span><% end %>
       </div>
     </div>
-    <div class="col-6">
-      <%= f.label :started_on, "Started", class: "form-label" %>
-      <%= f.date_field :started_on, class: "form-control" %>
+    <div class="ui-col-6"><%= ui_text f, :started_on, type: :date_field, label: "Started" %></div>
+    <div class="ui-col-6"><%= ui_text f, :finished_on, type: :date_field, label: "Finished" %></div>
+    <div class="ui-col-12">
+      <%= ui_select f, :rating, (1..5).map { |n| ["★" * n, n] }, label: "Your rating", options: { include_blank: "No rating" } %>
     </div>
-    <div class="col-6">
-      <%= f.label :finished_on, "Finished", class: "form-label" %>
-      <%= f.date_field :finished_on, class: "form-control" %>
-    </div>
-    <div class="col-12">
-      <%= f.label :rating, "Your rating", class: "form-label" %>
-      <%= f.select :rating, (1..5).map { |n| ["★" * n, n] }, { include_blank: "No rating" }, class: "form-select" %>
-    </div>
-    <div class="col-12">
-      <%= f.label :notes, class: "form-label" %>
-      <%= f.text_area :notes, rows: 2, class: "form-control" %>
-    </div>
+    <div class="ui-col-12"><%= ui_area f, :notes, rows: 2 %></div>
   </div>
-  <%= f.submit "Save", class: "btn btn-primary mt-3" %>
+  <%= f.submit "Save", class: ui_btn(:primary, extra: "mt_sm") %>
 <% end %>

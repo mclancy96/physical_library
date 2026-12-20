@@ -1,22 +1,21 @@
 <% content_for :title, "Edit #{@author.name}" %>
-<h1>Edit author</h1>
-<div class="card"><div class="card-body">
+<h1 class="pb_title_kit pb_title_3">Edit author</h1>
+<div class="pb_card_kit border_radius_md"><div class="p_sm">
   <%= form_with model: @author do |f| %>
     <%= render "shared/errors", record: @author %>
-    <div class="mb-3"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control" %></div>
-    <div class="mb-3"><%= f.label :born_on, "Born", class: "form-label" %><%= f.date_field :born_on, class: "form-control" %></div>
-    <div class="mb-3"><%= f.label :biography, class: "form-label" %><%= f.text_area :biography, rows: 4, class: "form-control" %></div>
-    <%= f.submit "Save", class: "btn btn-primary" %> <%= link_to "Cancel", @author, class: "btn btn-outline-secondary" %>
+    <%= ui_text f, :name %>
+    <%= ui_text f, :born_on, type: :date_field, label: "Born" %>
+    <%= ui_area f, :biography, rows: 4 %>
+    <%= f.submit "Save", class: ui_btn(:primary) %> <%= link_to "Cancel", @author, class: ui_btn(:secondary) %>
   <% end %>
 </div></div>
-<div class="card mt-3"><div class="card-body">
+<div class="pb_card_kit border_radius_md mt_sm"><div class="p_sm">
   <strong>Same author listed twice?</strong>
-  <div class="small text-body-secondary mb-2">Move all of this author's books and series to the other spelling, then remove this one.</div>
-  <%= form_with url: admin_duplicates_path, method: :post, class: "row g-2 align-items-end", data: { turbo_confirm: "Merge #{@author.name} into the author you chose? #{@author.name} is removed." } do %>
+  <div class="ui-small ui-muted mb_xs">Move all of this author's books and series to the other spelling, then remove this one.</div>
+  <%= form_with url: admin_duplicates_path, method: :post, class: "ui-row ui-g-2 align_items_end", data: { turbo_confirm: "Merge #{@author.name} into the author you chose? #{@author.name} is removed." } do %>
     <%= hidden_field_tag :kind, "author" %>
     <%= hidden_field_tag "from_ids[]", @author.id, id: nil %>
-    <div class="col-12 col-md-6"><%= label_tag :into_id, "Merge into", class: "form-label small mb-0" %>
-      <%= record_dropdown_tag :into_id, Author.where.not(id: @author.id).alphabetical.pluck(:name, :id), placeholder: "Choose the author to keep" %></div>
-    <div class="col-auto"><%= submit_tag "Merge", class: "btn btn-outline-primary" %></div>
+    <div class="ui-col-12 ui-col-md-6"><%= record_dropdown_tag :into_id, Author.where.not(id: @author.id).alphabetical.pluck(:name, :id), label: "Merge into", placeholder: "Choose the author to keep" %></div>
+    <div class="ui-col-auto"><%= submit_tag "Merge", class: ui_btn(:secondary) %></div>
   <% end %>
 </div></div>

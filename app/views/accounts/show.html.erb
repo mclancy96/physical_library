@@ -1,77 +1,76 @@
 <% content_for :title, "Account" %>
-<h1>Account</h1>
-<div class="row g-4">
-  <div class="col-lg-7">
-    <div class="card"><div class="card-body">
+<h1 class="pb_title_kit pb_title_3">Account</h1>
+<div class="ui-row ui-g-4">
+  <div class="ui-col-lg-7">
+    <div class="pb_card_kit border_radius_md"><div class="p_sm">
       <%= form_with model: @member, url: account_path, method: :patch do |f| %>
         <%= render "shared/errors", record: @member %>
-        <div class="mb-3"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control", autocomplete: "username" %></div>
-        <div class="mb-3"><%= f.label :email, class: "form-label" %><%= f.email_field :email, class: "form-control", autocomplete: "email" %>
-          <div class="form-text">Used to sign in and for password-reset emails.</div></div>
-        <h2 class="h5 mt-4">Reading</h2>
-        <div class="row g-2 mb-3">
-          <div class="col-6"><%= f.label :reading_goal, "Books to read each year", class: "form-label" %><%= f.number_field :reading_goal, class: "form-control", min: 1, max: 1000, inputmode: "numeric", placeholder: "No goal" %></div>
-          <div class="col-6"><%= f.label :reminder_time, "Remind me at", class: "form-label" %><%= f.time_field :reminder_time, class: "form-control", required: true %></div>
-          <div class="form-text">Times are in <%= Time.zone.name %>. Reminders only arrive on devices where you turn them on.</div>
+        <%= ui_text f, :name, autocomplete: "username" %>
+        <%= ui_text f, :email, type: :email_field, autocomplete: "email", hint: "Used to sign in and for password-reset emails." %>
+        <h2 class="pb_title_kit pb_title_5 mt_md">Reading</h2>
+        <div class="ui-row ui-g-2 mb_sm">
+          <div class="ui-col-6"><%= ui_text f, :reading_goal, type: :number_field, label: "Books to read each year", min: 1, max: 1000, inputmode: "numeric", placeholder: "No goal" %></div>
+          <div class="ui-col-6"><%= ui_text f, :reminder_time, type: :time_field, label: "Remind me at", required: true %></div>
+          <div class="ui-col-12"><%= ui_hint "Times are in #{Time.zone.name}. Reminders only arrive on devices where you turn them on." %></div>
         </div>
-        <h2 class="h5 mt-4">Change password</h2>
-        <div class="mb-3"><%= label_tag :current_password, "Current password", class: "form-label" %><%= password_field_tag :current_password, nil, class: "form-control", autocomplete: "current-password" %></div>
-        <div class="row g-2 mb-3">
-          <div class="col-md-6"><%= f.label :password, "New password", class: "form-label" %><%= f.password_field :password, class: "form-control", autocomplete: "new-password" %></div>
-          <div class="col-md-6"><%= f.label :password_confirmation, "Confirm", class: "form-label" %><%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password" %></div>
+        <h2 class="pb_title_kit pb_title_5 mt_md">Change password</h2>
+        <%= ui_text_tag :current_password, nil, type: :password_field_tag, label: "Current password", autocomplete: "current-password" %>
+        <div class="ui-row ui-g-2 mb_sm">
+          <div class="ui-col-md-6"><%= ui_text f, :password, type: :password_field, label: "New password", autocomplete: "new-password" %></div>
+          <div class="ui-col-md-6"><%= ui_text f, :password_confirmation, type: :password_field, label: "Confirm", autocomplete: "new-password" %></div>
         </div>
-        <%= f.submit "Save", class: "btn btn-primary" %>
+        <%= f.submit "Save", class: ui_btn(:primary) %>
       <% end %>
     </div></div>
   </div>
-  <div class="col-lg-5">
-    <div class="card mb-3"><div class="card-body" data-controller="push" data-push-key-value="<%= Push::Keys.pair.public_key %>">
-      <h2 class="h5">Due-date reminders</h2>
-      <p class="small text-body-secondary mb-2">A notification once a day, only when a book you borrowed is overdue or due soon, or one you reserved is back. Nothing to do means no message.</p>
-      <p class="small mb-2" data-push-target="status" aria-live="polite">Checking…</p>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-sm btn-primary" data-action="push#enable" data-push-target="enable" hidden><i class="bi bi-bell"></i> Turn on reminders</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="push#test" data-push-target="test" hidden>Send a test</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="push#disable" data-push-target="disable" hidden>Turn off on this device</button>
+  <div class="ui-col-lg-5">
+    <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm" data-controller="push" data-push-key-value="<%= Push::Keys.pair.public_key %>">
+      <h2 class="pb_title_kit pb_title_5">Due-date reminders</h2>
+      <p class="ui-small ui-muted mb_xs">A notification once a day, only when a book you borrowed is overdue or due soon, or one you reserved is back. Nothing to do means no message.</p>
+      <p class="ui-small mb_xs" data-push-target="status" aria-live="polite">Checking…</p>
+      <div class="display_flex flex_wrap_wrap gap_xs">
+        <button type="button" class="pb_button_kit pb_button_primary pb_button_inline pb_button_enabled pb_button_size_sm" data-action="push#enable" data-push-target="enable" hidden><%= ui_icon "bell" %> Turn on reminders</button>
+        <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled pb_button_size_sm" data-action="push#test" data-push-target="test" hidden>Send a test</button>
+        <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled pb_button_size_sm" data-action="push#disable" data-push-target="disable" hidden>Turn off on this device</button>
       </div>
-      <p class="small text-body-secondary mt-2 mb-0">You have <%= pluralize(current_member.push_subscriptions.count, "device") %> registered.</p>
+      <p class="ui-small ui-muted mt_xs mb_none">You have <%= pluralize(current_member.push_subscriptions.count, "device") %> registered.</p>
     </div></div>
-    <div class="card mb-3"><div class="card-body" data-controller="theme">
-      <h2 class="h5">Appearance</h2>
-      <p class="small text-body-secondary mb-2">System follows your phone's light or dark setting. The choice is saved on this device.</p>
-      <div class="btn-group w-100" role="group" aria-label="Theme">
+    <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm" data-controller="theme">
+      <h2 class="pb_title_kit pb_title_5">Appearance</h2>
+      <p class="ui-small ui-muted mb_xs">System follows your phone's light or dark setting. The choice is saved on this device.</p>
+      <div class="ui-btn-group width_100_percent" role="group" aria-label="Theme">
         <% %w[system light dark].each do |mode| %>
-          <button type="button" class="btn btn-outline-secondary" data-theme-target="option" data-theme-mode-param="<%= mode %>" data-action="theme#choose"><%= mode.capitalize %></button>
+          <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" data-theme-target="option" data-theme-mode-param="<%= mode %>" data-action="theme#choose"><%= mode.capitalize %></button>
         <% end %>
       </div>
     </div></div>
-    <div class="card mb-3"><div class="card-body" data-controller="offline-status">
-      <h2 class="h5">Offline</h2>
-      <p class="small text-body-secondary">The catalog is saved on this device whenever you're online, so you can search it, check if you own a book, queue new ones and update your reading away from home.</p>
-      <ul class="list-unstyled small mb-2">
+    <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm" data-controller="offline-status">
+      <h2 class="pb_title_kit pb_title_5">Offline</h2>
+      <p class="ui-small ui-muted">The catalog is saved on this device whenever you're online, so you can search it, check if you own a book, queue new ones and update your reading away from home.</p>
+      <ul class="ui-unstyled ui-small mb_xs">
         <li>Catalog saved: <strong data-offline-status-target="saved">checking…</strong></li>
         <li>Waiting to sync: <strong data-offline-status-target="pending">–</strong></li>
       </ul>
-      <button class="btn btn-sm btn-outline-primary" data-action="offline-status#refresh">Update now</button>
-      <%= link_to "Open offline view", "/offline", class: "btn btn-sm btn-link", data: { turbo: false } %>
+      <button class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled pb_button_size_sm" data-action="offline-status#refresh">Update now</button>
+      <%= link_to "Open offline view", "/offline", class: ui_btn(:link, size: :sm), data: { turbo: false } %>
     </div></div>
-    <div class="list-group">
-      <%= link_to "My shelf", member_path(current_member), class: "list-group-item list-group-item-action" %>
-      <%= link_to "My collections", tags_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Pick something for me", pick_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Reading stats", stats_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Export my library (CSV)", export_path(format: :csv), class: "list-group-item list-group-item-action", data: { turbo: false } %>
-      <%= link_to "Members", members_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Authors", authors_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Series", series_index_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Shelves (Dewey)", dewey_codes_path, class: "list-group-item list-group-item-action" %>
+    <div class="ui-list">
+      <%= link_to "My shelf", member_path(current_member), class: "ui-list-item-link" %>
+      <%= link_to "My collections", tags_path, class: "ui-list-item-link" %>
+      <%= link_to "Pick something for me", pick_path, class: "ui-list-item-link" %>
+      <%= link_to "Reading stats", stats_path, class: "ui-list-item-link" %>
+      <%= link_to "Export my library (CSV)", export_path(format: :csv), class: "ui-list-item-link", data: { turbo: false } %>
+      <%= link_to "Members", members_path, class: "ui-list-item-link" %>
+      <%= link_to "Authors", authors_path, class: "ui-list-item-link" %>
+      <%= link_to "Series", series_index_path, class: "ui-list-item-link" %>
+      <%= link_to "Shelves (Dewey)", dewey_codes_path, class: "ui-list-item-link" %>
       <% if admin? %>
-        <%= link_to "Needs attention", audit_path, class: "list-group-item list-group-item-action" %>
-        <%= link_to "Possible duplicates", admin_duplicates_path, class: "list-group-item list-group-item-action" %>
-        <%= link_to "Import from LibraryThing", admin_imports_path, class: "list-group-item list-group-item-action" %>
-        <%= link_to "Library settings", admin_settings_path, class: "list-group-item list-group-item-action" %>
+        <%= link_to "Needs attention", audit_path, class: "ui-list-item-link" %>
+        <%= link_to "Possible duplicates", admin_duplicates_path, class: "ui-list-item-link" %>
+        <%= link_to "Import from LibraryThing", admin_imports_path, class: "ui-list-item-link" %>
+        <%= link_to "Library settings", admin_settings_path, class: "ui-list-item-link" %>
       <% end %>
-      <%= button_to "Log out", session_path, method: :delete, class: "list-group-item list-group-item-action text-danger", form: { data: { turbo: false } } %>
+      <%= button_to "Log out", session_path, method: :delete, class: "ui-list-item-link ui-danger", form: { data: { turbo: false } } %>
     </div>
   </div>
 </div>

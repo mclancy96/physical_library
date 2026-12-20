@@ -1,9 +1,9 @@
 <% content_for :title, "Needs attention" %>
-<h1>Needs attention</h1>
-<p class="text-body-secondary">
+<h1 class="pb_title_kit pb_title_3">Needs attention</h1>
+<p class="ui-muted">
   Books with something missing, out of <%= number_with_delimiter(@total) %>. Open a book's edit page to fill it in; the lists shorten as you go.
 </p>
-<nav class="chips mb-2" aria-label="Sections">
+<nav class="chips mb_xs" aria-label="Sections">
   <% AuditsController::SECTIONS.each do |key, meta| %>
     <%= link_to "#{meta[:title]} · #{@sections.fetch(key).size}", "##{key}", class: "chip #{'active' if @sections.fetch(key).any?}" %>
   <% end %>

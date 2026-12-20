@@ -1,4 +1,4 @@
 <% content_for :title, @genre.name %>
-<h1><%= @genre.name %></h1>
-<div class="row"><%= render partial: "books/book", collection: @books, as: :book %></div>
-<%= will_paginate @books, renderer: BootstrapPaginationRenderer, previous_label: "‹", next_label: "›" %>
+<h1 class="pb_title_kit pb_title_3"><%= @genre.name %></h1>
+<div class="ui-row"><%= render partial: "books/book", collection: @books, as: :book %></div>
+<%= will_paginate @books, renderer: UiPaginationRenderer, previous_label: "‹", next_label: "›" %>

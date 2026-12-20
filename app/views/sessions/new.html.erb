@@ -1,11 +1,11 @@
 <% content_for :title, "Sign in" %>
-<h2 class="h5 mb-3">Sign in</h2>
+<h2 class="pb_title_kit pb_title_5 mb_sm">Sign in</h2>
 <%= form_with url: session_path, data: { turbo: false } do %>
-  <div class="mb-3"><%= label_tag :login, "Name or email", class: "form-label" %><%= text_field_tag :login, @login, class: "form-control", required: true, autofocus: true, autocomplete: "username", autocapitalize: "none" %></div>
-  <div class="mb-3"><%= label_tag :password, class: "form-label" %><%= password_field_tag :password, nil, class: "form-control", required: true, autocomplete: "current-password" %></div>
-  <%= submit_tag "Sign in", class: "btn btn-primary w-100" %>
+  <%= ui_text_tag :login, @login, label: "Name or email", required: true, autofocus: true, autocomplete: "username", autocapitalize: "none" %>
+  <%= ui_text_tag :password, nil, type: :password_field_tag, required: true, autocomplete: "current-password" %>
+  <%= submit_tag "Sign in", class: ui_btn(:primary, block: true) %>
 <% end %>
-<div class="d-flex justify-content-between mt-3 small">
+<div class="display_flex justify_content_space_between mt_sm ui-small">
   <%= link_to "Forgot password?", new_password_path %>
   <% if AppSetting.current.registration_open? %><%= link_to "Create an account", new_registration_path %><% end %>
 </div>

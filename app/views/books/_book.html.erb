@@ -1,5 +1,5 @@
 <%# One book as a card (grid) or a compact row (list); the container's class decides. %>
-<article class="book-item<%= " book-ghost" unless book.owned? %>">
+<article class="book-item<%=" book-ghost" unless book.owned? %>">
   <div class="image-overlay book-item-cover">
     <%= link_to book_path(book), class: "book-item-link", "aria-label": book.title, data: { turbo_frame: "_top" } do %>
       <%= render "shared/cover", book: book, css: "thumbnail" %>
@@ -15,7 +15,7 @@
     </p>
     <% if (read = book.read_statuses.find { |r| r.member_id == current_member.id }) && !read.unread? %>
       <% pct = read.progress_percent %>
-      <span class="badge <%= read.completed? ? 'text-bg-success' : read.reading? ? 'text-bg-primary' : 'text-bg-secondary' %>"><%= read.status.humanize %><%= " · #{pct}%" if read.reading? && pct %></span>
+      <%= ui_badge "#{read.status.humanize}#{" · #{pct}%" if read.reading? && pct}", variant: (read.completed? ? :success : read.reading? ? :primary : :neutral) %>
     <% end %>
   </div>
   <div class="book-item-actions"><%= render "books/borrow_and_reserve", book: book, compact: true %></div>

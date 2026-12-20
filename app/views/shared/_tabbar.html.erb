@@ -1,15 +1,15 @@
-<%# iPhone: bottom tab bar instead of the collapsed navbar. %>
-<nav class="tabbar d-lg-none" aria-label="Main">
+<%# iPhone: bottom tab bar (the top bar's links are hidden on a phone). %>
+<nav class="ui-tabbar" aria-label="Main">
   <% tabs = [
-       ["Home", root_path, "bi-house", controller_name == "home"],
-       ["Books", books_path, "bi-book", controller_name.in?(%w[books authors series genres dewey_codes]) && action_name != "scan"],
-       ["Scan", scan_books_path, "bi-upc-scan", action_name == "scan"],
-       ["Lending", borrowings_path, "bi-arrow-left-right", controller_name.in?(%w[borrowings members])],
-       ["Me", account_path, "bi-person-circle", controller_name.in?(%w[accounts settings imports])]
+       ["Home", root_path, "house", controller_name == "home"],
+       ["Books", books_path, "book", controller_name.in?(%w[books authors series genres dewey_codes]) && action_name != "scan"],
+       ["Scan", scan_books_path, "barcode", action_name == "scan"],
+       ["Lending", borrowings_path, "arrow-right-arrow-left", controller_name.in?(%w[borrowings members])],
+       ["Me", account_path, "circle-user", controller_name.in?(%w[accounts settings imports])]
      ] %>
   <% tabs.each do |label, path, icon, active| %>
-    <%= link_to path, class: "tabbar-item #{'active' if active}", "aria-current": (active ? "page" : nil) do %>
-      <i class="bi <%= icon %>" aria-hidden="true"></i><span><%= label %></span>
+    <%= link_to path, class: "ui-tabbar-item #{'active' if active}", "aria-current": (active ? "page" : nil) do %>
+      <%= ui_icon icon %><span><%= label %></span>
     <% end %>
   <% end %>
 </nav>

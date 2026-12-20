@@ -18,10 +18,10 @@
   </div>
   <div class="book-item-actions">
     <% if admin? %>
-      <%= button_to "Add to wishlist", wishlist_series_entry_path(entry), class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
-      <%= button_to "Hide", dismiss_series_entry_path(entry), class: "btn btn-sm btn-link text-body-secondary", form_class: "d-inline", form: { data: { turbo_confirm: "Hide “#{entry.title}”? It won't show as missing." } } %>
+      <%= button_to "Add to wishlist", wishlist_series_entry_path(entry), class: ui_btn(:secondary, size: :sm), form_class: "display_inline" %>
+      <%= button_to "Hide", dismiss_series_entry_path(entry), class: ui_btn(:link, size: :sm, extra: "ui-muted"), form_class: "display_inline", form: { data: { turbo_confirm: "Hide “#{entry.title}”? It won't show as missing." } } %>
     <% else %>
-      <span class="small">Not in your library</span>
+      <span class="ui-small">Not in your library</span>
     <% end %>
   </div>
 </article>

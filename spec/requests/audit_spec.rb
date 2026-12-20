@@ -56,10 +56,10 @@ RSpec.describe "Needs attention", type: :request do
     60.times { |i| create(:book, title: "Pageless #{format('%02d', i)}", page_count: nil) }
     sign_in_as(member)
     get audit_path, headers: ua
-    expect(Nokogiri::HTML(response.body).css("[data-section=no_pages] .list-group-item").size).to eq(50)
+    expect(Nokogiri::HTML(response.body).css("[data-section=no_pages] > *").size).to eq(50)
     expect(response.body).to include("Show all 60")
     get audit_path(all: [ "no_pages" ]), headers: ua
-    expect(Nokogiri::HTML(response.body).css("[data-section=no_pages] .list-group-item").size).to eq(60)
+    expect(Nokogiri::HTML(response.body).css("[data-section=no_pages] > *").size).to eq(60)
   end
 
   it "offers to find a missing cover when the book has an ISBN" do

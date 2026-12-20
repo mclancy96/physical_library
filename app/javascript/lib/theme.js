@@ -12,7 +12,8 @@ export function getTheme() {
 
 export function applyTheme(pref = getTheme()) {
   const dark = resolveDark(pref, window.matchMedia("(prefers-color-scheme: dark)").matches)
-  document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light")
+  document.documentElement.classList.toggle("dark", dark)
+  document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light") // dropped with Bootstrap
   document.documentElement.dataset.theme = pref
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#212529" : "#f8f9fa")
 }

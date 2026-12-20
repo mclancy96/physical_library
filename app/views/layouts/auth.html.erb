@@ -6,13 +6,13 @@
   </head>
   <body class="bg-body-tertiary">
     <%= render "shared/toasts" %>
-    <main class="container py-5" style="max-width: 440px">
-      <div class="text-center mb-4">
+    <main class="ui-container py_xl" style="max-width: 440px">
+      <div class="text_align_center mb_md">
         <%= image_tag "cat_logo.png", alt: "", width: 72, height: 72 %>
-        <h1 class="h3 mt-2">Millian Library</h1>
+        <h1 class="pb_title_kit pb_title_4 mt_xs">Millian Library</h1>
       </div>
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
+      <div class="pb_card_kit border_radius_md">
+        <div class="p_md">
           <%= yield %>
         </div>
       </div>

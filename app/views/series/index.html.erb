@@ -1,25 +1,25 @@
 <% content_for :title, "Series" %>
-<div class="d-flex justify-content-between align-items-center">
-  <h1>Series</h1>
-  <% if admin? %><%= link_to "New series", new_series_path, class: "btn btn-info" %><% end %>
+<div class="display_flex justify_content_space_between align_items_center">
+  <h1 class="pb_title_kit pb_title_3">Series</h1>
+  <% if admin? %><%= link_to "New series", new_series_path, class: ui_btn(:secondary) %><% end %>
 </div>
-<%= form_with url: series_index_path, method: :get, class: "d-flex gap-2 mb-3" do %>
-  <%= search_field_tag :query, @query, class: "form-control", placeholder: "Search series", "aria-label": "Search series" %>
-  <%= submit_tag "Search", class: "btn btn-secondary", name: nil %>
+<%= form_with url: series_index_path, method: :get, class: "display_flex gap_xs mb_sm" do %>
+  <%= ui_text_tag :query, @query, type: :search_field_tag, label: nil, placeholder: "Search series", "aria-label": "Search series", wrapper: { class: "flex_1 mb_none" } %>
+  <%= submit_tag "Search", class: ui_btn(:secondary), name: nil %>
 <% end %>
 <% if @series.any? %>
-  <div class="list-group mb-3">
+  <div class="ui-list mb_sm">
     <% @series.each do |s| %>
-      <%= link_to s, class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2" do %>
+      <%= link_to s, class: "ui-list-item-link display_flex justify_content_space_between align_items_center gap_xs" do %>
         <span><%= s.name %></span>
-        <span class="text-nowrap">
-          <% if s.read_count.to_i.positive? %><span class="badge text-bg-success rounded-pill"><%= s.read_count %> read</span><% end %>
-          <span class="badge text-bg-secondary rounded-pill"><%= pluralize(s.books_count, "book") %></span>
+        <span class="ui-nowrap">
+          <% if s.read_count.to_i.positive? %><span class="pb_badge_kit_success_sm_rounded"><%= s.read_count %> read</span><% end %>
+          <span class="pb_badge_kit_neutral_rounded"><%= pluralize(s.books_count, "book") %></span>
         </span>
       <% end %>
     <% end %>
   </div>
-  <%= will_paginate @series, renderer: BootstrapPaginationRenderer, previous_label: "‹", next_label: "›" %>
+  <%= will_paginate @series, renderer: UiPaginationRenderer, previous_label: "‹", next_label: "›" %>
 <% else %>
-  <p class="text-body-secondary">No series yet. Series are picked up from titles like “Final Offer (Dreamland Billionaires, 3)” when you import, or add one on a book's edit page.</p>
+  <p class="ui-muted">No series yet. Series are picked up from titles like “Final Offer (Dreamland Billionaires, 3)” when you import, or add one on a book's edit page.</p>
 <% end %>

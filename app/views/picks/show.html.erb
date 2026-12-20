@@ -1,36 +1,36 @@
 <% content_for :title, "Pick something for me" %>
-<h1 class="h3">Pick something for me</h1>
-<p class="text-body-secondary">A book you haven't started, that's on the shelf right now, chosen to be like the ones you've enjoyed.</p>
+<h1 class="pb_title_kit pb_title_4">Pick something for me</h1>
+<p class="ui-muted">A book you haven't started, that's on the shelf right now, chosen to be like the ones you've enjoyed.</p>
 
-<%= form_with url: pick_path, method: :get, class: "row g-2 mb-3", data: { turbo_frame: "_top" } do %>
-  <div class="col-6 col-md-3"><%= record_dropdown_tag :genre_id, @genres, selected: params[:genre_id], placeholder: "Any genre" %></div>
-  <div class="col-6 col-md-2"><%= record_dropdown_tag :shelf_id, @shelves, selected: params[:shelf_id], placeholder: "Any shelf" %></div>
-  <% if @tags.any? %><div class="col-6 col-md-2"><%= record_dropdown_tag :tag_id, @tags, selected: params[:tag_id], placeholder: "Any collection" %></div><% end %>
-  <div class="col-6 col-md-3"><%= select_tag :max_pages, options_for_select(PicksController::LENGTHS, params[:max_pages]), class: "form-select", "aria-label": "Length" %></div>
-  <div class="col-12 col-md-2 d-grid"><%= submit_tag "Pick", class: "btn btn-primary" %></div>
+<%= form_with url: pick_path, method: :get, class: "ui-row ui-g-2 mb_sm", data: { turbo_frame: "_top" } do %>
+  <div class="ui-col-6 ui-col-md-3"><%= record_dropdown_tag :genre_id, @genres, selected: params[:genre_id], placeholder: "Any genre" %></div>
+  <div class="ui-col-6 ui-col-md-2"><%= record_dropdown_tag :shelf_id, @shelves, selected: params[:shelf_id], placeholder: "Any shelf" %></div>
+  <% if @tags.any? %><div class="ui-col-6 ui-col-md-2"><%= record_dropdown_tag :tag_id, @tags, selected: params[:tag_id], placeholder: "Any collection" %></div><% end %>
+  <div class="ui-col-6 ui-col-md-3"><%= ui_select_tag :max_pages, options_for_select(PicksController::LENGTHS, params[:max_pages]), "aria-label": "Length", wrapper: { class: "mb_none" } %></div>
+  <div class="ui-col-12 ui-col-md-2 display_grid"><%= submit_tag "Pick", class: ui_btn(:primary) %></div>
 <% end %>
 
 <% if @book.nil? %>
-  <div class="alert alert-secondary">Nothing matches. Try a different genre, shelf or length — or you've started everything that fits.</div>
+  <div class="pb_card_kit pb_card_kit_highlight_side pb_card_kit_highlight_neutral p_sm border_radius_md mb_sm">Nothing matches. Try a different genre, shelf or length — or you've started everything that fits.</div>
 <% else %>
   <% shown = (@skipped + [ @book.id ]).uniq %>
-  <div class="card pick-card"><div class="card-body d-flex flex-column flex-sm-row gap-3">
+  <div class="pb_card_kit border_radius_md pick-card"><div class="p_sm display_flex flex_direction_column flex-sm-row gap_sm">
     <div class="pick-cover"><%= link_to book_path(@book) do %><%= render "shared/cover", book: @book, css: "thumbnail" %><% end %></div>
-    <div class="flex-grow-1">
-      <% if @reason %><div class="small text-success fw-semibold mb-1"><i class="bi bi-stars"></i> <%= @reason %></div>
-      <% elsif !@personal %><div class="small text-body-secondary mb-1">A random one. Finish and rate a few books and this learns what you like.</div><% end %>
-      <h2 class="h4 mb-1"><%= link_to @book.display_title, book_path(@book) %></h2>
-      <div class="text-body-secondary"><%= @book.author_names.presence || "Unknown author" %></div>
-      <% if @book.series %><div class="small"><%= link_to @book.series_label, series_path(@book.series) %></div><% end %>
-      <div class="small text-body-secondary mt-1"><%= [ @book.publication_year, (@book.page_count && "#{@book.page_count} pages"), @book.shelf&.name ].compact_blank.join(" · ") %></div>
-      <div class="mt-2"><% @book.genres.first(4).each do |g| %><span class="badge text-bg-light border me-1"><%= g.name %></span><% end %></div>
-      <% if @book.summary.present? %><p class="small mt-2 mb-0"><%= truncate(@book.summary, length: 280) %></p><% end %>
-      <div class="d-flex flex-wrap gap-2 mt-3">
-        <%= button_to "Start reading", book_read_status_path(@book), method: :patch, params: { read_status: { status: "reading" } }, class: "btn btn-success" %>
-        <%= link_to "Not this one", pick_path(genre_id: params[:genre_id], shelf_id: params[:shelf_id], tag_id: params[:tag_id], max_pages: params[:max_pages], skip: shown.join(",")), class: "btn btn-outline-secondary" %>
-        <%= link_to "View book", book_path(@book), class: "btn btn-outline-primary" %>
+    <div class="flex_grow_1">
+      <% if @reason %><div class="ui-small ui-success ui-semibold mb_xxs"><%= ui_icon "wand-magic-sparkles" %> <%= @reason %></div>
+      <% elsif !@personal %><div class="ui-small ui-muted mb_xxs">A random one. Finish and rate a few books and this learns what you like.</div><% end %>
+      <h2 class="pb_title_kit pb_title_4 mb_xxs"><%= link_to @book.display_title, book_path(@book) %></h2>
+      <div class="ui-muted"><%= @book.author_names.presence || "Unknown author" %></div>
+      <% if @book.series %><div class="ui-small"><%= link_to @book.series_label, series_path(@book.series) %></div><% end %>
+      <div class="ui-small ui-muted mt_xxs"><%= [ @book.publication_year, (@book.page_count && "#{@book.page_count} pages"), @book.shelf&.name ].compact_blank.join(" · ") %></div>
+      <div class="mt_xs"><% @book.genres.first(4).each do |g| %><span class="pb_badge_kit_neutral border_default mr_xxs"><%= g.name %></span><% end %></div>
+      <% if @book.summary.present? %><p class="ui-small mt_xs mb_none"><%= truncate(@book.summary, length: 280) %></p><% end %>
+      <div class="display_flex flex_wrap_wrap gap_xs mt_sm">
+        <%= button_to "Start reading", book_read_status_path(@book), method: :patch, params: { read_status: { status: "reading" } }, class: ui_btn(:primary) %>
+        <%= link_to "Not this one", pick_path(genre_id: params[:genre_id], shelf_id: params[:shelf_id], tag_id: params[:tag_id], max_pages: params[:max_pages], skip: shown.join(",")), class: ui_btn(:secondary) %>
+        <%= link_to "View book", book_path(@book), class: ui_btn(:secondary) %>
       </div>
-      <div class="small text-body-secondary mt-2"><%= pluralize(@count, "book") %> match<%= "es" if @count == 1 %>.</div>
+      <div class="ui-small ui-muted mt_xs"><%= pluralize(@count, "book") %> match<%= "es" if @count == 1 %>.</div>
     </div>
   </div></div>
 <% end %>

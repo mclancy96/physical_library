@@ -3,6 +3,6 @@
 <%= render partial: "books/book", collection: books, as: :book %>
 <% if books.next_page %>
   <%= turbo_frame_tag "books-page-#{books.next_page}", src: url_for(request.query_parameters.merge(page: books.next_page, only_path: true)), loading: :lazy, class: "books-more" do %>
-    <div class="books-more-hint text-body-secondary small text-center py-3">Loading more…</div>
+    <div class="books-more-hint ui-muted ui-small text_align_center py_sm">Loading more…</div>
   <% end %>
 <% end %>

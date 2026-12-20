@@ -1,9 +1,9 @@
 <% content_for :title, "Edit #{@member.name}" %>
-<h1>Edit <%= @member.name %></h1>
-<div class="card" style="max-width: 640px"><div class="card-body">
+<h1 class="pb_title_kit pb_title_3">Edit <%= @member.name %></h1>
+<div class="pb_card_kit border_radius_md" style="max-width: 640px"><div class="p_sm">
   <%= render "form", member: @member %>
   <% unless @member == current_member %>
     <hr>
-    <%= button_to "Delete member", member_path(@member), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Delete #{@member.name}? Their lending and reading history goes too." } } %>
+    <%= button_to "Delete member", member_path(@member), method: :delete, class: ui_btn(:secondary, extra: "ui-danger-outline"), form: { data: { turbo_confirm: "Delete #{@member.name}? Their lending and reading history goes too." } } %>
   <% end %>
 </div></div>

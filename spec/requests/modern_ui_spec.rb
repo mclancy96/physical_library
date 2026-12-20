@@ -42,7 +42,7 @@ RSpec.describe "Modern layout", type: :request do
     doc = Nokogiri::HTML(response.body)
     expect(doc.at_css("turbo-frame#books-page-2")).to be_present
     expect(doc.css(".book-item").size).to eq(3)
-    expect(doc.at_css("nav.navbar")).to be_nil
+    expect(doc.at_css("nav.ui-topbar")).to be_nil
     expect(doc.at_css("turbo-frame.books-more")).to be_nil
   end
 
@@ -77,7 +77,7 @@ RSpec.describe "Modern layout", type: :request do
     admin = create(:member, admin: true)
     sign_in admin
     get book_path(create(:book)), headers: ua
-    menu = Nokogiri::HTML(response.body).at_css("button[aria-label='Book actions']").parent.at_css(".dropdown-menu")
+    menu = Nokogiri::HTML(response.body).at_css("button[aria-label='Book actions']").parent.at_css(".ui-menu-panel")
     expect(menu.text).to include("Edit book", "Delete book")
     sign_in member
     get book_path(Book.last), headers: ua

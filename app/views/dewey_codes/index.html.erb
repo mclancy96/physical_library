@@ -1,12 +1,12 @@
 <% content_for :title, "Shelves" %>
-<div class="d-flex justify-content-between align-items-center"><h1>Shelves</h1><%= link_to "Genres", genres_path, class: "btn btn-outline-primary" %></div>
-<p class="text-body-secondary">Your books by Dewey Decimal class.</p>
-<div class="row g-3">
+<div class="display_flex justify_content_space_between align_items_center"><h1 class="pb_title_kit pb_title_3">Shelves</h1><%= link_to "Genres", genres_path, class: ui_btn(:secondary) %></div>
+<p class="ui-muted">Your books by Dewey Decimal class.</p>
+<div class="ui-row ui-g-3">
   <% @classes.each do |c| %>
-    <div class="col-6 col-md-4 col-lg-3">
-      <%= link_to c, class: "card h-100 text-decoration-none" do %>
-        <div class="card-body"><div class="fs-4 fw-semibold"><%= c.code %></div><div><%= c.description %></div>
-          <div class="small text-body-secondary mt-1"><%= pluralize(@counts[c.code] || 0, "book") %></div></div>
+    <div class="ui-col-6 ui-col-md-4 ui-col-lg-3">
+      <%= link_to c, class: "pb_card_kit border_radius_md height_100_percent ui-nodecoration" do %>
+        <div class="p_sm"><div class="pb_title_kit pb_title_4 ui-semibold"><%= c.code %></div><div><%= c.description %></div>
+          <div class="ui-small ui-muted mt_xxs"><%= pluralize(@counts[c.code] || 0, "book") %></div></div>
       <% end %>
     </div>
   <% end %>

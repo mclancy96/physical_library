@@ -1,19 +1,19 @@
 <% content_for :title, "Books" %>
-<div class="d-flex align-items-end justify-content-between gap-2 mb-2">
-  <h1 class="h2 mb-0">Books</h1>
-  <div class="d-flex gap-2">
-    <%= link_to scan_books_path, class: "btn btn-outline-primary btn-sm" do %><i class="bi bi-upc-scan"></i> Scan<% end %>
-    <% if admin? %><%= link_to "New book", new_book_path, class: "btn btn-info btn-sm" %><% end %>
+<div class="display_flex align_items_end justify_content_space_between gap_xs mb_xs">
+  <h1 class="pb_title_kit pb_title_3 mb_none">Books</h1>
+  <div class="display_flex gap_xs">
+    <%= link_to scan_books_path, class: ui_btn(:secondary, size: :sm) do %><%= ui_icon "barcode" %> Scan<% end %>
+    <% if admin? %><%= link_to "New book", new_book_path, class: ui_btn(:secondary, size: :sm) %><% end %>
   </div>
 </div>
 
 <%# The search box sits outside the results frame, so typing keeps focus while the list below swaps in place. %>
-<%= form_with url: books_path, method: :get, id: "books-search", class: "books-search mb-2", data: { controller: "autosubmit", turbo_frame: "books-results", turbo_action: "advance" } do %>
-  <div class="input-group">
-    <%= search_field_tag :query, @query, class: "form-control", placeholder: "Title, author, series, shelf or ISBN", "aria-label": "Search", autocomplete: "off", id: "books-query", data: { action: "input->autosubmit#debounced" } %>
-    <%= select_tag :sort, options_for_select([["Title", "title"], ["Author", "author"], ["Recently added", "newest"], ["Newest published", "year"], ["Most pages", "pages"], ["Dewey / shelf", "dewey"]], @sort),
-          class: "form-select books-sort", "aria-label": "Sort", data: { action: "autosubmit#submit" } %>
-    <button class="btn btn-secondary" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+<%= form_with url: books_path, method: :get, id: "books-search", class: "books-search mb_xs", data: { controller: "autosubmit", turbo_frame: "books-results", turbo_action: "advance" } do %>
+  <div class="ui-input-group">
+    <div class="flex_1"><%= ui_text_tag :query, @query, type: :search_field_tag, label: nil, placeholder: "Title, author, series, shelf or ISBN", "aria-label": "Search", autocomplete: "off", id: "books-query", data: { action: "input->autosubmit#debounced" }, wrapper: { class: "mb_none" } %></div>
+    <div class="books-sort"><%= ui_select_tag :sort, options_for_select([["Title", "title"], ["Author", "author"], ["Recently added", "newest"], ["Newest published", "year"], ["Most pages", "pages"], ["Dewey / shelf", "dewey"]], @sort),
+          "aria-label": "Sort", data: { action: "autosubmit#submit" }, wrapper: { class: "mb_none" } %></div>
+    <button class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" type="submit" aria-label="Search"><%= ui_icon "magnifying-glass" %></button>
   </div>
 <% end %>
 
@@ -23,8 +23,8 @@
   <%= hidden_field_tag :series_id, params[:series_id], form: "books-search", id: nil if params[:series_id].present? %>
   <%= hidden_field_tag :tag_id, params[:tag_id], form: "books-search", id: nil if params[:tag_id].present? %>
   <div data-controller="books-view">
-    <div class="d-flex align-items-center gap-2 mb-1">
-      <nav class="chips flex-grow-1" aria-label="Filter">
+    <div class="display_flex align_items_center gap_xs mb_xxs">
+      <nav class="chips flex_grow_1" aria-label="Filter">
         <% BooksController::FILTERS.each do |label, key| %>
           <% active = params[:filter].to_s == key %>
           <%= link_to label, books_path(request.query_parameters.merge("filter" => key.presence).compact.except("page")), class: "chip #{'active' if active}", "aria-current": (active ? "true" : nil) %>
@@ -33,26 +33,26 @@
           <%= link_to "Missing details", books_path(request.query_parameters.merge("filter" => "needs_details").except("page")), class: "chip #{'active' if params[:filter] == 'needs_details'}" %>
         <% end %>
       </nav>
-      <div class="btn-group btn-group-sm view-switch" role="group" aria-label="Layout">
-        <button type="button" class="btn btn-outline-secondary" data-books-view-target="button" data-books-view-mode-param="list" data-action="books-view#choose" aria-label="List"><i class="bi bi-list-ul"></i></button>
-        <button type="button" class="btn btn-outline-secondary" data-books-view-target="button" data-books-view-mode-param="grid" data-action="books-view#choose" aria-label="Covers"><i class="bi bi-grid-3x2-gap"></i></button>
+      <div class="ui-btn-group view-switch" role="group" aria-label="Layout">
+        <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" data-books-view-target="button" data-books-view-mode-param="list" data-action="books-view#choose" aria-label="List"><%= ui_icon "list" %></button>
+        <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" data-books-view-target="button" data-books-view-mode-param="grid" data-action="books-view#choose" aria-label="Covers"><%= ui_icon "table-cells-large" %></button>
       </div>
     </div>
-    <p class="small text-body-secondary mb-3" aria-live="polite"><%= pluralize(number_with_delimiter(@total), "book") %><%= " matching “#{@query}”" if @query.present? %></p>
+    <p class="ui-small ui-muted mb_sm" aria-live="polite"><%= pluralize(number_with_delimiter(@total), "book") %><%= " matching “#{@query}”" if @query.present? %></p>
 
     <% if @books.any? %>
       <div class="book-items view-grid" data-books-view-target="items">
         <%= render "books/page", books: @books %>
       </div>
-      <noscript><%= will_paginate @books, renderer: BootstrapPaginationRenderer, previous_label: "‹", next_label: "›" %></noscript>
+      <noscript><%= will_paginate @books, renderer: UiPaginationRenderer, previous_label: "‹", next_label: "›" %></noscript>
     <% elsif Book.none? %>
-      <div class="text-center py-5">
-        <p class="lead">Your library is empty.</p>
-        <%= link_to "Scan a book", scan_books_path, class: "btn btn-primary" %>
-        <% if admin? %><%= link_to "Import from LibraryThing", new_admin_import_path, class: "btn btn-outline-primary" %><% end %>
+      <div class="text_align_center py_xl">
+        <p class="ui-lead">Your library is empty.</p>
+        <%= link_to "Scan a book", scan_books_path, class: ui_btn(:primary) %>
+        <% if admin? %><%= link_to "Import from LibraryThing", new_admin_import_path, class: ui_btn(:secondary) %><% end %>
       </div>
     <% else %>
-      <p class="text-center py-5">No books match. <%= link_to "Clear filters", books_path, data: { turbo_frame: "_top" } %></p>
+      <p class="text_align_center py_xl">No books match. <%= link_to "Clear filters", books_path, data: { turbo_frame: "_top" } %></p>
     <% end %>
   </div>
 <% end %>

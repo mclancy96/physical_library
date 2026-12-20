@@ -1,0 +1,217 @@
+// The app's own small layer on top of Playbook: theme colours, page layout, and the handful of components Playbook has
+// no kit for (menus, modal, toasts, breadcrumbs, pagination, tables). Everything else is Playbook's own classes.
+
+// ---------- Theme ----------
+// Light by default; `html.dark` switches the variables. Playbook's own components are told about dark mode by
+// the `dark` class too (see lib/theme.js), so one switch drives both.
+:root {
+  --ui-bg: #fff;
+  --ui-text: #212529;
+  --ui-muted: #6c757d;
+  --ui-surface: #f8f9fa;
+  --ui-surface-2: #e9ecef;
+  --ui-border: #dee2e6;
+  --ui-primary: #0d6efd;
+  --ui-primary-contrast: #fff;
+  --ui-link: #0a58ca;
+  --ui-danger: #dc3545;
+  --ui-success: #198754;
+  --ui-warning: #b58105;
+  --ui-info: #0a7e92;
+  --ui-ghost: #adb5bd;
+  --ui-shadow: 0 .25rem .75rem rgba(0, 0, 0, .12);
+}
+html.dark {
+  --ui-bg: #1d2024;
+  --ui-text: #dee2e6;
+  --ui-muted: #9aa3ab;
+  --ui-surface: #2b3035;
+  --ui-surface-2: #343a40;
+  --ui-border: #495057;
+  --ui-primary: #6ea8fe;
+  --ui-primary-contrast: #0a1a33;
+  --ui-link: #8bb9fe;
+  --ui-danger: #ea868f;
+  --ui-success: #75b798;
+  --ui-warning: #ffda6a;
+  --ui-info: #6edff6;
+  --ui-ghost: #6c757d;
+  --ui-shadow: 0 .25rem .75rem rgba(0, 0, 0, .5);
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background: var(--ui-bg); color: var(--ui-text); margin: 0; font-family: "Proxima Nova", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+a { color: var(--ui-link); }
+img, svg { vertical-align: middle; }
+hr { border: 0; border-top: 1px solid var(--ui-border); margin: 1rem 0; }
+code { font-size: .875em; }
+h1, h2, h3, h4, h5, h6 { margin: 0 0 .5rem; line-height: 1.2; font-weight: 600; }
+h1 { font-size: 2rem; } h2 { font-size: 1.6rem; } h3 { font-size: 1.35rem; } h4 { font-size: 1.15rem; } h5 { font-size: 1rem; } h6 { font-size: .9rem; }
+p { margin: 0 0 1rem; }
+
+// Playbook's kits paint their own dark colours when they carry the `dark` class; page-level text needs the same treatment.
+html.dark .pb_card_kit { background-color: var(--ui-surface) !important; color: var(--ui-text); }
+html.dark .pb_title_kit, html.dark [class^="pb_title_kit"] { color: var(--ui-text); }
+html.dark .pb_body_kit, html.dark [class^="pb_body_kit"] { color: var(--ui-text); }
+html.dark .pb_text_input_kit .text_input, html.dark .pb_textarea_kit textarea, html.dark .pb_select select {
+  background-color: var(--ui-surface) !important; color: var(--ui-text) !important; border-color: var(--ui-border) !important;
+}
+html.dark .pb_text_input_kit .text_input::placeholder { color: var(--ui-muted); }
+
+// ---------- Layout ----------
+.ui-container { width: 100%; margin-inline: auto; padding-inline: .75rem; box-sizing: border-box; }
+@media (min-width: 576px) { .ui-container { max-width: 540px; } }
+@media (min-width: 768px) { .ui-container { max-width: 720px; } }
+@media (min-width: 992px) { .ui-container { max-width: 960px; } }
+@media (min-width: 1200px) { .ui-container { max-width: 1140px; } }
+@media (min-width: 1400px) { .ui-container { max-width: 1320px; } }
+.ui-container-fluid { width: 100%; padding-inline: .75rem; box-sizing: border-box; }
+
+// A 12-column grid: <div class="ui-row ui-g-3"><div class="ui-col-12 ui-col-md-6">…
+.ui-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ui-gutter, 0); }
+.ui-row > * { min-width: 0; }
+.ui-g-1 { --ui-gutter: .25rem; } .ui-g-2 { --ui-gutter: .5rem; } .ui-g-3 { --ui-gutter: 1rem; } .ui-g-4 { --ui-gutter: 1.5rem; }
+.ui-col { grid-column: span 12; }
+@for $i from 1 through 12 { .ui-col-#{$i} { grid-column: span $i; } }
+.ui-col-auto { grid-column: auto; }
+@media (min-width: 576px) { @for $i from 1 through 12 { .ui-col-sm-#{$i} { grid-column: span $i; } } }
+@media (min-width: 768px) { @for $i from 1 through 12 { .ui-col-md-#{$i} { grid-column: span $i; } } }
+@media (min-width: 992px) { @for $i from 1 through 12 { .ui-col-lg-#{$i} { grid-column: span $i; } } }
+
+// Show/hide by screen width (Playbook's own responsive display classes only cover one range each).
+// .ui-only-lg: shown from 992px up.  .ui-hide-lg: hidden from 992px up.  .ui-only-md: shown from 768px up.
+@media (max-width: 991.98px) { .ui-only-lg { display: none !important; } }
+@media (min-width: 992px) { .ui-hide-lg { display: none !important; } }
+@media (max-width: 767.98px) { .ui-only-md { display: none !important; } }
+
+// ---------- Text ----------
+.ui-muted { color: var(--ui-muted) !important; }
+.ui-small { font-size: .875em; }
+.ui-lead { font-size: 1.15rem; font-weight: 300; }
+.ui-semibold { font-weight: 600; }
+.ui-nowrap { white-space: nowrap; }
+.ui-nodecoration { text-decoration: none; }
+.ui-danger { color: var(--ui-danger) !important; }
+.ui-success { color: var(--ui-success) !important; }
+.ui-warning { color: var(--ui-warning) !important; }
+.ui-info { color: var(--ui-info) !important; }
+.ui-hint { margin-top: .25rem; color: var(--ui-muted); }
+.ui-switch-label, .ui_switch_label { cursor: pointer; }
+.ui-unstyled { list-style: none; padding: 0; margin: 0; }
+.ui-hidden-visually { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.ui-shrink-0 { flex-shrink: 0; }
+.ui-min-w-0 { min-width: 0; }
+.ui-w-100 { width: 100%; }
+.ui-h-100 { height: 100%; }
+.ui-rounded-pill { border-radius: 999px; }
+
+// ---------- Links styled as buttons ----------
+// Playbook buttons are inline-flex; make them behave inside rows of actions.
+a.pb_button_kit, button.pb_button_kit { text-decoration: none; cursor: pointer; }
+a.pb_button_kit[aria-disabled="true"], .pb_button_kit.disabled { pointer-events: none; opacity: .55; }
+.ui-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+form.button_to, form.ui-inline-form { display: inline; }
+.pb_button_kit.ui-danger-outline { color: var(--ui-danger); border-color: var(--ui-danger); }
+
+// ---------- Cards, lists ----------
+.ui-card { border: 1px solid var(--ui-border); border-radius: .5rem; background: var(--ui-bg); overflow: hidden; }
+.ui-card-link { display: block; color: inherit; text-decoration: none; }
+.ui-card-link:hover { border-color: var(--ui-primary); }
+.ui-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: .5rem; overflow: hidden; background: var(--ui-bg); }
+.ui-list > * { padding: .65rem .85rem; border-top: 1px solid var(--ui-border); color: var(--ui-text); }
+.ui-list > *:first-child { border-top: 0; }
+.ui-list-item-link { display: block; text-decoration: none; }
+.ui-list-item-link:hover { background: var(--ui-surface); }
+
+// ---------- Tables ----------
+.ui-table-wrap { overflow-x: auto; }
+.ui-table { width: 100%; border-collapse: collapse; }
+.ui-table th, .ui-table td { padding: .5rem .6rem; border-bottom: 1px solid var(--ui-border); text-align: left; vertical-align: middle; }
+.ui-table th { font-weight: 600; color: var(--ui-muted); font-size: .85rem; white-space: nowrap; }
+.ui-table-sm th, .ui-table-sm td { padding: .3rem .4rem; }
+.ui-table-striped tbody tr:nth-child(odd) { background: var(--ui-surface); }
+@media (max-width: 767.98px) { .ui-md-cell { display: none; } }
+
+// ---------- Breadcrumbs ----------
+.ui-crumbs { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: .9rem; color: var(--ui-muted); }
+.ui-crumbs li + li::before { content: "/"; margin-right: .35rem; color: var(--ui-muted); }
+.ui-crumbs a { color: var(--ui-link); text-decoration: none; }
+.ui-crumbs [aria-current] { color: var(--ui-muted); }
+
+// ---------- Pagination ----------
+.ui-pagination { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; list-style: none; padding: 0; margin: 1rem 0; }
+.ui-pagination a, .ui-pagination span { display: block; min-width: 2.25rem; padding: .35rem .7rem; text-align: center; border: 1px solid var(--ui-border); border-radius: .4rem; color: var(--ui-link); text-decoration: none; background: var(--ui-bg); }
+.ui-pagination .active span { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-contrast); }
+.ui-pagination .disabled span { color: var(--ui-muted); }
+
+// ---------- Progress ----------
+.ui-progress { height: .5rem; background: var(--ui-surface-2); border-radius: 999px; overflow: hidden; }
+.ui-progress-bar { height: 100%; background: var(--ui-primary); border-radius: inherit; transition: width .4s ease; }
+.ui-progress-bar.is-success { background: var(--ui-success); }
+.ui-progress-bar.is-striped { background-image: linear-gradient(45deg, rgba(255,255,255,.2) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.2) 50%, rgba(255,255,255,.2) 75%, transparent 75%); background-size: 1rem 1rem; animation: ui-stripes 1s linear infinite; }
+@keyframes ui-stripes { to { background-position: 1rem 0; } }
+.ui-spinner { display: inline-block; width: 1rem; height: 1rem; border: .15em solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ui-spin .75s linear infinite; vertical-align: -.125em; }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+// ---------- Top bar (desktop) and bottom tab bar (phone) ----------
+.ui-topbar { position: sticky; top: 0; z-index: 1030; display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; background: var(--ui-surface); border-bottom: 1px solid var(--ui-border); }
+.ui-topbar-brand { display: flex; align-items: center; gap: .5rem; color: var(--ui-text); text-decoration: none; font-size: 1.15rem; font-weight: 600; }
+.ui-topbar-links { display: flex; gap: .25rem; margin-right: auto; list-style: none; padding: 0; margin-block: 0; }
+.ui-topbar-links a { display: block; padding: .4rem .75rem; border-radius: .4rem; color: var(--ui-muted); text-decoration: none; }
+.ui-topbar-links a:hover { color: var(--ui-text); background: var(--ui-surface-2); }
+.ui-topbar-links a.active { color: var(--ui-text); font-weight: 600; background: var(--ui-surface-2); }
+.ui-topbar-search { display: flex; gap: .5rem; align-items: center; }
+.ui-topbar-search .pb_text_input_kit { margin: 0 !important; }
+@media (max-width: 991.98px) { .ui-topbar-links, .ui-topbar-search, .ui-topbar .ui-menu { display: none; } .ui-topbar { justify-content: flex-start; } }
+
+// A click-to-open menu (used for the account menu and a book's action menu); toggled by the `menu` Stimulus controller.
+.ui-menu { position: relative; display: inline-block; }
+.ui-menu-panel { position: absolute; right: 0; top: calc(100% + .35rem); min-width: 13rem; z-index: 1040; padding: .35rem; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: .5rem; box-shadow: var(--ui-shadow); display: none; }
+.ui-menu.open .ui-menu-panel { display: block; }
+.ui-menu-panel.align-left { right: auto; left: 0; }
+.ui-menu-item { display: block; width: 100%; padding: .45rem .75rem; border: 0; background: none; color: var(--ui-text); text-align: left; text-decoration: none; border-radius: .35rem; font: inherit; cursor: pointer; box-sizing: border-box; }
+.ui-menu-item:hover, .ui-menu-item:focus-visible { background: var(--ui-surface-2); }
+.ui-menu-sep { height: 1px; margin: .35rem 0; background: var(--ui-border); border: 0; }
+.ui-menu-panel form { margin: 0; }
+
+.ui-tabbar { position: fixed; inset: auto 0 0 0; z-index: 1030; display: flex; justify-content: space-around; background: var(--ui-surface); border-top: 1px solid var(--ui-border); padding-bottom: env(safe-area-inset-bottom); }
+.ui-tabbar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .45rem 0 .35rem; font-size: .7rem; color: var(--ui-muted); text-decoration: none; }
+.ui-tabbar-item svg { width: 1.35rem; height: 1.35rem; }
+.ui-tabbar-item.active { color: var(--ui-primary); }
+@media (min-width: 992px) { .ui-tabbar { display: none; } }
+@media (max-width: 991.98px) { body.has-tabbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
+
+// ---------- Toasts ----------
+.ui-toasts { position: fixed; top: 0; right: 0; z-index: 1100; padding: .75rem; display: flex; flex-direction: column; gap: .5rem; max-width: min(24rem, 100vw); pointer-events: none; }
+.ui-toast { display: flex; align-items: flex-start; gap: .5rem; padding: .7rem .85rem; border-radius: .5rem; box-shadow: var(--ui-shadow); color: #fff; pointer-events: auto; background: #495057; }
+.ui-toast.is-notice, .ui-toast.is-success { background: #198754; }
+.ui-toast.is-alert, .ui-toast.is-danger { background: #b02a37; }
+.ui-toast.is-warning { background: #ffc107; color: #212529; }
+.ui-toast-body { flex: 1; }
+.ui-toast-close { background: none; border: 0; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; padding: 0 .25rem; opacity: .8; }
+.ui-toast.hide { display: none; }
+
+// ---------- Dialog ----------
+.ui-modal { position: fixed; inset: 0; z-index: 1060; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(0, 0, 0, .5); }
+.ui-modal.open { display: flex; }
+.ui-modal-box { width: 100%; max-width: 30rem; background: var(--ui-bg); color: var(--ui-text); border-radius: .75rem; box-shadow: var(--ui-shadow); overflow: hidden; }
+.ui-modal-head, .ui-modal-foot { padding: .9rem 1.1rem; }
+.ui-modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ui-border); }
+.ui-modal-body { padding: 1.1rem; }
+.ui-modal-foot { display: flex; justify-content: flex-end; gap: .5rem; border-top: 1px solid var(--ui-border); }
+
+// ---------- Footer ----------
+.ui-footer { margin-top: 3rem; padding: 2rem 1rem; background: #212529; color: #dee2e6; text-align: center; }
+.ui-footer p { margin: 0 0 .25rem; }
+.ui-footer a { color: #fff; }
+.text-center { text-align: center; }
+
+// ---------- Small pieces ----------
+.ui-input-group { display: flex; gap: .5rem; align-items: center; }
+.ui-input-group > .flex_1 { min-width: 0; }
+.ui-input-text { display: inline-flex; align-items: center; padding: 0 .75rem; color: var(--ui-muted); white-space: nowrap; }
+.ui-btn-group { display: inline-flex; gap: .25rem; }
+.ui-thumb { max-width: 100%; height: auto; padding: .25rem; border: 1px solid var(--ui-border); border-radius: .35rem; background: var(--ui-bg); }
+.pb_text_input_kit .text_input_wrapper input[type="file"] { padding: .4rem; }
+.ui-label-hidden > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }

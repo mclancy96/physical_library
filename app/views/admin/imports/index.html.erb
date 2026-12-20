@@ -1,58 +1,58 @@
 <% content_for :title, "Imports" %>
-<div class="d-flex justify-content-between align-items-center">
-  <h1>LibraryThing imports</h1>
-  <%= link_to "New import", new_admin_import_path, class: "btn btn-info" %>
+<div class="display_flex justify_content_space_between align_items_center">
+  <h1 class="pb_title_kit pb_title_3">LibraryThing imports</h1>
+  <%= link_to "New import", new_admin_import_path, class: ui_btn(:secondary) %>
 </div>
-<div class="card mb-3"><div class="card-body">
+<div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm">
   <strong>Series lookup (Hardcover)</strong>
-  <div class="small text-body-secondary mb-2">
+  <div class="ui-small ui-muted mb_xs">
     <% if Hardcover.configured? %>
       New books are asked about once, in batches of <%= Hardcover::BATCH %>, well inside Hardcover's free limits. Re-checking asks again about books still missing a series or number, to pick up Hardcover's newer data. Series you set yourself are never replaced.
     <% else %>
       Not set up. Add a free Hardcover API token as <code>HARDCOVER_TOKEN</code> (see the README).
     <% end %>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <%= button_to "Look up new books (#{@pending_series})", admin_series_lookup_path, class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @pending_series.zero? %>
-    <%= button_to "Re-check books without a series or number (#{@recheck_series})", admin_series_lookup_path(recheck: 1), class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @recheck_series.zero?, form: { data: { turbo_confirm: "Ask Hardcover again about #{@recheck_series} books? That is about #{(@recheck_series / Hardcover::BATCH.to_f).ceil} requests." } } %>
+  <div class="display_flex flex_wrap_wrap gap_xs">
+    <%= button_to "Look up new books (#{@pending_series})", admin_series_lookup_path, class: ui_btn(:secondary), disabled: !Hardcover.configured? || @pending_series.zero? %>
+    <%= button_to "Re-check books without a series or number (#{@recheck_series})", admin_series_lookup_path(recheck: 1), class: ui_btn(:secondary), disabled: !Hardcover.configured? || @recheck_series.zero?, form: { data: { turbo_confirm: "Ask Hardcover again about #{@recheck_series} books? That is about #{(@recheck_series / Hardcover::BATCH.to_f).ceil} requests." } } %>
   </div>
 </div></div>
-<div class="card mb-3"><div class="card-body">
+<div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm">
   <strong>Missing books in series (Hardcover)</strong>
-  <div class="small text-body-secondary mb-2">
+  <div class="ui-small ui-muted mb_xs">
     <% if Hardcover.configured? %>
       Asks Hardcover which books each series should have, one request a series, three seconds apart, so a series page can show the ones you don't own as dotted cards. <%= @series_unlinked %> of your series aren't matched to Hardcover yet; they're matched first.
     <% else %>
       Not set up. Add a free Hardcover API token as <code>HARDCOVER_TOKEN</code> (see the README).
     <% end %>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <%= button_to "Find missing books (#{@series_to_check})", admin_series_gaps_path, class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @series_to_check.zero? %>
-    <%= button_to "Re-check lists older than a month (#{@series_stale})", admin_series_gaps_path(recheck: 1), class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @series_stale.zero? %>
+  <div class="display_flex flex_wrap_wrap gap_xs">
+    <%= button_to "Find missing books (#{@series_to_check})", admin_series_gaps_path, class: ui_btn(:secondary), disabled: !Hardcover.configured? || @series_to_check.zero? %>
+    <%= button_to "Re-check lists older than a month (#{@series_stale})", admin_series_gaps_path(recheck: 1), class: ui_btn(:secondary), disabled: !Hardcover.configured? || @series_stale.zero? %>
   </div>
 </div></div>
-<div class="card mb-3"><div class="card-body">
+<div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm">
   <strong>Cover art (Open Library, then Hardcover)</strong>
-  <div class="small text-body-secondary mb-2">Covers come from Open Library, about one book a second in the background. Books it has nothing for are then asked about on Hardcover in batches (needs the Hardcover token). A cover that can't be downloaded never removes the one you have.</div>
-  <div class="d-flex flex-wrap gap-2">
-    <%= button_to "Fetch missing covers (#{@missing_covers})", admin_cover_refresh_path, class: "btn btn-outline-primary", disabled: @missing_covers.zero? %>
-    <%= button_to "Replace all covers", admin_cover_refresh_path(replace: 1), class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Download a fresh cover for every book with an ISBN, replacing the current ones? This takes about #{(Book.count / 60.0).ceil} minutes." } } %>
+  <div class="ui-small ui-muted mb_xs">Covers come from Open Library, about one book a second in the background. Books it has nothing for are then asked about on Hardcover in batches (needs the Hardcover token). A cover that can't be downloaded never removes the one you have.</div>
+  <div class="display_flex flex_wrap_wrap gap_xs">
+    <%= button_to "Fetch missing covers (#{@missing_covers})", admin_cover_refresh_path, class: ui_btn(:secondary), disabled: @missing_covers.zero? %>
+    <%= button_to "Replace all covers", admin_cover_refresh_path(replace: 1), class: ui_btn(:secondary, extra: "ui-danger-outline"), form: { data: { turbo_confirm: "Download a fresh cover for every book with an ISBN, replacing the current ones? This takes about #{(Book.count / 60.0).ceil} minutes." } } %>
   </div>
 </div></div>
-<div class="card mb-3"><div class="card-body">
+<div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm">
   <strong>Back up everything</strong>
-  <div class="small text-body-secondary mb-2">One zip with the whole database and every cover image. It includes everyone's sign-in details, so keep it private. The README has the restore steps.</div>
-  <%= button_to "Download backup", admin_backup_path, class: "btn btn-outline-primary", form: { data: { turbo: false } } %>
+  <div class="ui-small ui-muted mb_xs">One zip with the whole database and every cover image. It includes everyone's sign-in details, so keep it private. The README has the restore steps.</div>
+  <%= button_to "Download backup", admin_backup_path, class: ui_btn(:secondary), form: { data: { turbo: false } } %>
 </div></div>
 <% if @imports.any? %>
-  <div class="list-group">
+  <div class="ui-list">
     <% @imports.each do |i| %>
-      <%= link_to admin_import_path(i), class: "list-group-item list-group-item-action" do %>
-        <div class="d-flex justify-content-between"><strong><%= i.filename %></strong><span class="badge text-bg-<%= { "finished" => "success", "failed" => "danger" }.fetch(i.status, "secondary") %>"><%= i.status %></span></div>
-        <div class="small text-body-secondary"><%= i.created_at.to_fs(:long) %> · <%= i.summary %></div>
+      <%= link_to admin_import_path(i), class: "ui-list-item-link" do %>
+        <div class="display_flex justify_content_space_between"><strong><%= i.filename %></strong><span class="pb_badge_kit_neutral {"finished" => "success", "failed" => "danger" }.fetch(i.status, "secondary") %>"><%= i.status %></span></div>
+        <div class="ui-small ui-muted"><%= i.created_at.to_fs(:long) %> · <%= i.summary %></div>
       <% end %>
     <% end %>
   </div>
 <% else %>
-  <p class="text-body-secondary">No imports yet.</p>
+  <p class="ui-muted">No imports yet.</p>
 <% end %>

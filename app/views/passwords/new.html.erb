@@ -1,8 +1,8 @@
 <% content_for :title, "Reset password" %>
-<h2 class="h5 mb-3">Forgot your password?</h2>
+<h2 class="pb_title_kit pb_title_5 mb_sm">Forgot your password?</h2>
 <%= form_with url: passwords_path do %>
-  <div class="mb-3"><%= label_tag :email, class: "form-label" %><%= email_field_tag :email, params[:email], class: "form-control", required: true, autofocus: true, autocomplete: "email" %></div>
-  <%= submit_tag "Email me a reset link", class: "btn btn-primary w-100" %>
+  <%= ui_text_tag :email, params[:email], type: :email_field_tag, required: true, autofocus: true, autocomplete: "email" %>
+  <%= submit_tag "Email me a reset link", class: ui_btn(:primary, block: true) %>
 <% end %>
-<p class="small text-body-secondary mt-3 mb-0">No email set up on the NAS? Ask an admin to set a new password for you in Members.</p>
-<div class="mt-2 small"><%= link_to "Back to sign in", new_session_path %></div>
+<p class="ui-small ui-muted mt_sm mb_none">No email set up on the NAS? Ask an admin to set a new password for you in Members.</p>
+<div class="mt_xs ui-small"><%= link_to "Back to sign in", new_session_path %></div>

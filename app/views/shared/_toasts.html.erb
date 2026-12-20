@@ -1,11 +1,8 @@
-<div class="toast-container position-fixed top-0 end-0 p-3" id="toasts">
+<div class="ui-toasts" id="toasts">
   <% flash.each do |type, message| %>
-    <% color = { "notice" => "text-bg-success", "alert" => "text-bg-danger", "warning" => "text-bg-warning" }.fetch(type.to_s, "text-bg-secondary") %>
-    <div class="toast align-items-center border-0 <%= color %>" role="alert" aria-live="assertive" aria-atomic="true" data-controller="toast">
-      <div class="d-flex">
-        <div class="toast-body"><%= message %></div>
-        <button type="button" class="btn-close <%= 'btn-close-white' unless type.to_s == 'warning' %> me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
+    <div class="ui-toast is-<%= type %>" role="alert" aria-live="assertive" aria-atomic="true" data-controller="toast">
+      <div class="ui-toast-body"><%= message %></div>
+      <button type="button" class="ui-toast-close" data-action="toast#dismiss" aria-label="Close">&times;</button>
     </div>
   <% end %>
 </div>

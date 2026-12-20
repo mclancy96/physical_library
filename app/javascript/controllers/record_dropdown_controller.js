@@ -34,7 +34,7 @@ export default class extends Controller {
   get dropdown() { return this.element.querySelector("[data-pb-dropdown]") }
 
   syncTheme() {
-    const dark = document.documentElement.getAttribute("data-bs-theme") === "dark"
+    const dark = document.documentElement.classList.contains("dark")
     this.dropdown?.classList.toggle("dark", dark)
   }
 

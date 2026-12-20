@@ -1,43 +1,43 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top">
-  <div class="container-fluid">
-    <%= link_to root_path, class: "navbar-brand d-flex align-items-center gap-2" do %>
-      <%= image_tag "cat_logo.png", alt: "", width: 44, height: 44 %>
-      <span>Millian Library</span>
+<nav class="ui-topbar" aria-label="Main">
+  <%= link_to root_path, class: "ui-topbar-brand" do %>
+    <%= image_tag "cat_logo.png", alt: "", width: 40, height: 40 %>
+    <span>Millian Library</span>
+  <% end %>
+  <%= ui_badge "Offline", variant: :warning, rounded: true, class: "display_none", data: { pwa_target: "offlineBadge" } %>
+  <ul class="ui-topbar-links">
+    <% [["Books", books_path, controller_name == "books" && action_name != "scan"],
+        ["Series", series_index_path, controller_name == "series"],
+        ["Authors", authors_path, controller_name == "authors"],
+        ["Shelves", dewey_codes_path, controller_name.in?(%w[dewey_codes genres])],
+        ["Lending", borrowings_path, controller_name == "borrowings"],
+        ["Members", members_path, controller_name == "members"],
+        ["Scan", scan_books_path, action_name == "scan"]].each do |label, path, active| %>
+      <li><%= link_to label, path, class: ("active" if active), "aria-current": (active ? "page" : nil) %></li>
     <% end %>
-    <span class="offline-pill badge text-bg-warning d-none" data-pwa-target="offlineBadge">Offline</span>
-    <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item"><%= link_to "Books", books_path, class: "nav-link #{'active' if controller_name == 'books' && action_name != 'scan'}" %></li>
-        <li class="nav-item"><%= link_to "Series", series_index_path, class: "nav-link #{'active' if controller_name == 'series'}" %></li>
-        <li class="nav-item"><%= link_to "Authors", authors_path, class: "nav-link #{'active' if controller_name == 'authors'}" %></li>
-        <li class="nav-item"><%= link_to "Shelves", dewey_codes_path, class: "nav-link #{'active' if controller_name.in?(%w[dewey_codes genres])}" %></li>
-        <li class="nav-item"><%= link_to "Lending", borrowings_path, class: "nav-link #{'active' if controller_name == 'borrowings'}" %></li>
-        <li class="nav-item"><%= link_to "Members", members_path, class: "nav-link #{'active' if controller_name == 'members'}" %></li>
-        <li class="nav-item"><%= link_to "Scan", scan_books_path, class: "nav-link #{'active' if action_name == 'scan'}" %></li>
-      </ul>
-      <%= form_with url: books_path, method: :get, class: "d-flex me-2", role: "search" do %>
-        <%= search_field_tag :query, params[:query], class: "form-control me-2", placeholder: "Search books…", "aria-label": "Search books" %>
-        <%= submit_tag "Search", class: "btn btn-outline-primary", name: nil %>
+  </ul>
+  <%= form_with url: books_path, method: :get, class: "ui-topbar-search", role: "search" do %>
+    <div class="pb_text_input_kit"><div class="text_input_wrapper">
+      <%= search_field_tag :query, params[:query], class: "text_input", placeholder: "Search books…", "aria-label": "Search books" %>
+    </div></div>
+    <%= submit_tag "Search", class: ui_btn(:secondary, size: :sm), name: nil %>
+  <% end %>
+  <div class="ui-menu" data-controller="menu">
+    <button type="button" class="<%= ui_btn(:primary, size: :sm) %>" data-action="menu#toggle" aria-expanded="false" aria-haspopup="true"><%= current_member.name %></button>
+    <div class="ui-menu-panel" role="menu">
+      <%= link_to "My shelf", member_path(current_member), class: "ui-menu-item" %>
+      <%= link_to "My collections", tags_path, class: "ui-menu-item" %>
+      <%= link_to "Pick something for me", pick_path, class: "ui-menu-item" %>
+      <%= link_to "Reading stats", stats_path, class: "ui-menu-item" %>
+      <%= link_to "Account", account_path, class: "ui-menu-item" %>
+      <% if admin? %>
+        <hr class="ui-menu-sep">
+        <%= link_to "Needs attention", audit_path, class: "ui-menu-item" %>
+        <%= link_to "Possible duplicates", admin_duplicates_path, class: "ui-menu-item" %>
+        <%= link_to "Import from LibraryThing", admin_imports_path, class: "ui-menu-item" %>
+        <%= link_to "Settings", admin_settings_path, class: "ui-menu-item" %>
       <% end %>
-      <div class="dropdown">
-        <button class="btn rounded-pill text-bg-primary px-3 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><%= current_member.name %></button>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><%= link_to "My shelf", member_path(current_member), class: "dropdown-item" %></li>
-          <li><%= link_to "My collections", tags_path, class: "dropdown-item" %></li>
-          <li><%= link_to "Pick something for me", pick_path, class: "dropdown-item" %></li>
-          <li><%= link_to "Reading stats", stats_path, class: "dropdown-item" %></li>
-          <li><%= link_to "Account", account_path, class: "dropdown-item" %></li>
-          <% if admin? %>
-            <li><hr class="dropdown-divider"></li>
-            <li><%= link_to "Needs attention", audit_path, class: "dropdown-item" %></li>
-            <li><%= link_to "Possible duplicates", admin_duplicates_path, class: "dropdown-item" %></li>
-            <li><%= link_to "Import from LibraryThing", admin_imports_path, class: "dropdown-item" %></li>
-            <li><%= link_to "Settings", admin_settings_path, class: "dropdown-item" %></li>
-          <% end %>
-          <li><hr class="dropdown-divider"></li>
-          <li><%= button_to "Log out", session_path, method: :delete, class: "dropdown-item", form: { data: { turbo: false } } %></li>
-        </ul>
-      </div>
+      <hr class="ui-menu-sep">
+      <%= button_to "Log out", session_path, method: :delete, class: "ui-menu-item", form: { data: { turbo: false } } %>
     </div>
   </div>
 </nav>

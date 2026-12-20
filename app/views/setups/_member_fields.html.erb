@@ -1,5 +1,5 @@
 <%= render "shared/errors", record: member %>
-<div class="mb-3"><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control", required: true, autofocus: true, autocomplete: "username" %></div>
-<div class="mb-3"><%= f.label :email, class: "form-label" %><%= f.email_field :email, class: "form-control", required: true, autocomplete: "email" %></div>
-<div class="mb-3"><%= f.label :password, class: "form-label" %><%= f.password_field :password, class: "form-control", required: true, autocomplete: "new-password", minlength: 6 %></div>
-<div class="mb-3"><%= f.label :password_confirmation, "Confirm password", class: "form-label" %><%= f.password_field :password_confirmation, class: "form-control", required: true, autocomplete: "new-password" %></div>
+<%= ui_text f, :name, required: true, autofocus: true, autocomplete: "username" %>
+<%= ui_text f, :email, type: :email_field, required: true, autocomplete: "email" %>
+<%= ui_text f, :password, type: :password_field, required: true, autocomplete: "new-password", minlength: 6 %>
+<%= ui_text f, :password_confirmation, type: :password_field, label: "Confirm password", required: true, autocomplete: "new-password" %>

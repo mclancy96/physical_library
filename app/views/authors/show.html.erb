@@ -1,11 +1,11 @@
 <% content_for :title, @author.name %>
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+<div class="display_flex justify_content_space_between align_items_start flex_wrap_wrap gap_xs">
   <div>
-    <h1><%= @author.name %></h1>
-    <% if @author.born_on %><p class="text-body-secondary">Born <%= @author.born_on.to_fs(:long) %></p><% end %>
+    <h1 class="pb_title_kit pb_title_3"><%= @author.name %></h1>
+    <% if @author.born_on %><p class="ui-muted">Born <%= @author.born_on.to_fs(:long) %></p><% end %>
   </div>
-  <% if admin? %><%= link_to "Edit", edit_author_path(@author), class: "btn btn-outline-primary" %><% end %>
+  <% if admin? %><%= link_to "Edit", edit_author_path(@author), class: ui_btn(:secondary) %><% end %>
 </div>
 <% if @author.biography.present? %><p><%= simple_format(@author.biography) %></p><% end %>
-<h2 class="h4 mt-3"><%= pluralize(@books.size, "book") %></h2>
-<div class="row"><%= render partial: "books/book", collection: @books, as: :book %></div>
+<h2 class="pb_title_kit pb_title_4 mt_sm"><%= pluralize(@books.size, "book") %></h2>
+<div class="ui-row"><%= render partial: "books/book", collection: @books, as: :book %></div>

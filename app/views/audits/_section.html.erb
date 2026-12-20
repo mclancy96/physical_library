@@ -1,32 +1,32 @@
 <%# locals: (key:, meta:, books:, expanded:) %>
 <% shown = expanded ? books : books.first(AuditsController::LIMIT) %>
-<h2 class="h5 mt-4" id="<%= key %>"><span id="section-<%= key %>"><%= meta[:title] %></span> <span class="badge text-bg-secondary rounded-pill"><%= books.size %></span></h2>
+<h2 class="pb_title_kit pb_title_5 mt_md" id="<%= key %>"><span id="section-<%= key %>"><%= meta[:title] %></span> <span class="pb_badge_kit_neutral_rounded"><%= books.size %></span></h2>
 <% if books.empty? %>
-  <p class="text-body-secondary"><%= meta[:empty] %></p>
+  <p class="ui-muted"><%= meta[:empty] %></p>
 <% else %>
-  <div class="list-group mb-2" data-section="<%= key %>">
+  <div class="ui-list mb_xs" data-section="<%= key %>">
     <% shown.each do |book| %>
-      <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="me-auto">
-          <%= link_to book.title, book_path(book), class: "fw-semibold" %>
-          <div class="small text-body-secondary">
+      <div class="display_flex flex_wrap_wrap justify_content_space_between align_items_center gap_xs">
+        <div class="mr_auto">
+          <%= link_to book.title, book_path(book), class: "ui-semibold" %>
+          <div class="ui-small ui-muted">
             <%= book.author_names.presence || "Unknown author" %>
             <% if book.isbn13.present? || book.isbn10.present? %> · <code><%= book.isbn13.presence || book.isbn10 %></code><% end %>
           </div>
         </div>
-        <div class="d-flex gap-2">
-          <%= link_to "Edit", edit_book_path(book), class: "btn btn-sm btn-primary" %>
+        <div class="display_flex gap_xs">
+          <%= link_to "Edit", edit_book_path(book), class: ui_btn(:primary, size: :sm) %>
           <% if meta[:cover] && (book.isbn13.present? || book.isbn10.present?) %>
-            <%= button_to "Find cover", fetch_cover_book_path(book), class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
+            <%= button_to "Find cover", fetch_cover_book_path(book), class: ui_btn(:secondary, size: :sm), form_class: "display_inline" %>
           <% end %>
           <% if meta[:search] %>
-            <%= link_to "Search Open Library", "https://openlibrary.org/search?q=#{ERB::Util.url_encode([ book.title, book.author_names ].compact_blank.join(' '))}", class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+            <%= link_to "Search Open Library", "https://openlibrary.org/search?q=#{ERB::Util.url_encode([ book.title, book.author_names ].compact_blank.join(' '))}", class: ui_btn(:secondary, size: :sm), target: "_blank", rel: "noopener" %>
           <% end %>
         </div>
       </div>
     <% end %>
   </div>
   <% if books.size > shown.size %>
-    <p class="small"><%= link_to "Show all #{books.size}", audit_path(all: [ key ], anchor: key) %></p>
+    <p class="ui-small"><%= link_to "Show all #{books.size}", audit_path(all: [ key ], anchor: key) %></p>
   <% end %>
 <% end %>

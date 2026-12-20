@@ -1,7 +1,7 @@
 <%# locals: (books:, caption: nil) %>
 <div class="shelf-row">
   <% books.each do |book| %>
-    <%= link_to book_path(book), class: "shelf-item text-decoration-none" do %>
+    <%= link_to book_path(book), class: "shelf-item ui-nodecoration" do %>
       <%= render "shared/cover", book: book, css: "img-thumbnail" %>
       <span class="shelf-title"><%= book.title.truncate(40) %></span>
       <% if caption %><span class="shelf-caption"><%= caption.call(book) %></span><% end %>

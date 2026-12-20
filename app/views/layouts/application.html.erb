@@ -8,7 +8,7 @@
   <body class="has-tabbar" data-controller="pwa" data-pwa-member-value="<%= current_member&.id %>">
     <%= render "shared/navbar" if current_member %>
     <%= render "shared/toasts" %>
-    <main class="container py-3 py-lg-4">
+    <main class="ui-container py_sm">
       <%= yield %>
     </main>
     <%= render "shared/footer" %>

@@ -1,70 +1,62 @@
-<%= form_with model: book, class: "text-start" do |f| %>
+<%= form_with model: book, class: "text_align_left" do |f| %>
   <%= render "shared/errors", record: book %>
   <%= hidden_field_tag :cover_url, @cover_url if @cover_url.present? %>
-  <div class="row g-3">
+  <div class="ui-row ui-g-3">
     <% if @cover_url.present? %>
-      <div class="col-12 text-center"><img src="<%= @cover_url %>" alt="Cover from Open Library" class="img-thumbnail" style="max-height: 220px"></div>
+      <div class="ui-col-12 text_align_center"><img src="<%= @cover_url %>" alt="Cover from Open Library" class="ui-thumb" style="max-height: 220px"></div>
     <% end %>
-    <div class="col-12">
-      <div class="form-check form-switch">
-        <%= f.check_box :owned, class: "form-check-input", role: "switch" %>
-        <%= f.label :owned, "I own this book", class: "form-check-label" %>
-      </div>
-      <div class="form-text">Turn it off to keep it on your wishlist instead.</div>
+    <div class="ui-col-12">
+      <%= ui_toggle f, :owned, label: "I own this book", hint: "Turn it off to keep it on your wishlist instead.", checked_value: "1", unchecked_value: "0", role: "switch" %>
     </div>
-    <div class="col-md-8"><%= f.label :title, class: "form-label" %><%= f.text_field :title, class: "form-control", required: true %></div>
-    <div class="col-md-4"><%= f.label :subtitle, class: "form-label" %><%= f.text_field :subtitle, class: "form-control" %></div>
-    <div class="col-md-8">
-      <%= f.label :author_ids, "Authors", class: "form-label" %>
-      <%= record_dropdown f, :author_ids, Author.alphabetical, kind: "author", multiple: true, placeholder: "Choose authors, or type to add one" %>
-      <div class="form-text">The first author you pick is the main one.</div>
+    <div class="ui-col-md-8"><%= ui_text f, :title, required: true, wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-md-4"><%= ui_text f, :subtitle, wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-md-8">
+      <%= record_dropdown f, :author_ids, Author.alphabetical, kind: "author", multiple: true, label: "Authors", placeholder: "Choose authors, or type to add one" %>
+      <%= ui_hint "The first author you pick is the main one." %>
     </div>
-    <div class="col-md-4">
-      <%= f.label :genre_ids, "Genres", class: "form-label" %>
-      <%= record_dropdown f, :genre_ids, Genre.order(:name), kind: "genre", multiple: true, placeholder: "Choose genres" %>
+    <div class="ui-col-md-4">
+      <%= record_dropdown f, :genre_ids, Genre.order(:name), kind: "genre", multiple: true, label: "Genres", placeholder: "Choose genres" %>
     </div>
-    <div class="col-8 col-md-9">
-      <%= f.label :series_id, "Series", class: "form-label" %>
-      <%= record_dropdown f, :series_id, Series.alphabetical, kind: "series", placeholder: "No series" %>
+    <div class="ui-col-8 ui-col-md-9">
+      <%= record_dropdown f, :series_id, Series.alphabetical, kind: "series", label: "Series", placeholder: "No series" %>
     </div>
-    <div class="col-4 col-md-3"><%= f.label :series_position, "Book number", class: "form-label" %><%= f.number_field :series_position, class: "form-control", min: 0, step: "any", inputmode: "decimal" %></div>
-    <div class="col-6 col-md-3"><%= f.label :isbn13, "ISBN-13", class: "form-label" %><%= f.text_field :isbn13, class: "form-control", inputmode: "numeric" %></div>
-    <div class="col-6 col-md-3"><%= f.label :isbn10, "ISBN-10", class: "form-label" %><%= f.text_field :isbn10, class: "form-control" %></div>
-    <div class="col-6 col-md-3"><%= f.label :publication_year, "Year published", class: "form-label" %><%= f.number_field :publication_year, class: "form-control", inputmode: "numeric" %></div>
-    <div class="col-6 col-md-3"><%= f.label :page_count, "Pages", class: "form-label" %><%= f.number_field :page_count, class: "form-control", min: 0, inputmode: "numeric" %></div>
-    <div class="col-md-6">
-      <%= f.label :publisher_id, "Publisher", class: "form-label" %>
-      <%= record_dropdown f, :publisher_id, Publisher.alphabetical, kind: "publisher", placeholder: "No publisher" %>
+    <div class="ui-col-4 ui-col-md-3"><%= ui_text f, :series_position, type: :number_field, label: "Book number", min: 0, step: "any", inputmode: "decimal", wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-6 ui-col-md-3"><%= ui_text f, :isbn13, label: "ISBN-13", inputmode: "numeric", wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-6 ui-col-md-3"><%= ui_text f, :isbn10, label: "ISBN-10", wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-6 ui-col-md-3"><%= ui_text f, :publication_year, type: :number_field, label: "Year published", inputmode: "numeric", wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-6 ui-col-md-3"><%= ui_text f, :page_count, type: :number_field, label: "Pages", min: 0, inputmode: "numeric", wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-md-6">
+      <%= record_dropdown f, :publisher_id, Publisher.alphabetical, kind: "publisher", label: "Publisher", placeholder: "No publisher" %>
     </div>
-    <div class="col-6 col-md-3"><%= f.label :language, class: "form-label" %><%= f.text_field :language, class: "form-control" %></div>
-    <div class="col-6 col-md-3"><%= f.label :copies, class: "form-label" %><%= f.number_field :copies, class: "form-control", min: 1 %></div>
+    <div class="ui-col-6 ui-col-md-3"><%= ui_text f, :language, wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-6 ui-col-md-3"><%= ui_text f, :copies, type: :number_field, min: 1, wrapper: { class: "mb_none" } %></div>
 
-    <div class="col-12" data-controller="dewey" data-dewey-url-value="<%= children_dewey_codes_path %>">
-      <%= f.label :dewey_number, "Dewey Decimal number", class: "form-label" %>
-      <div class="input-group">
-        <%= f.text_field :dewey_number, class: "form-control", placeholder: "e.g. 813.54", data: { dewey_target: "number" } %>
-        <button type="button" class="btn btn-outline-secondary" data-action="dewey#browse">Browse</button>
+    <div class="ui-col-12" data-controller="dewey" data-dewey-url-value="<%= children_dewey_codes_path %>">
+      <%= ui_label "Dewey Decimal number", "book_dewey_number", "pb_caption_kit_md_lighter" %>
+      <div class="ui-input-group">
+        <div class="pb_text_input_kit mb_none flex_1"><div class="text_input_wrapper">
+          <%= f.text_field :dewey_number, class: "text_input", placeholder: "e.g. 813.54", data: { dewey_target: "number" } %>
+        </div></div>
+        <button type="button" class="<%= ui_btn(:secondary) %>" data-action="dewey#browse">Browse</button>
       </div>
-      <div class="form-text" data-dewey-target="label"><%= book.dewey_code&.label %></div>
-      <div class="d-grid gap-2 mt-2" data-dewey-target="selects"></div>
+      <div class="pb_caption_kit_xs ui_hint" data-dewey-target="label"><%= book.dewey_code&.label %></div>
+      <div class="display_grid gap_xs mt_xs" data-dewey-target="selects"></div>
     </div>
 
-    <div class="col-md-6">
-      <%= f.label :shelf_id, "Shelf location", class: "form-label" %>
-      <%= record_dropdown f, :shelf_id, Shelf.alphabetical, kind: "shelf", placeholder: "Living room, top shelf…" %>
+    <div class="ui-col-md-6">
+      <%= record_dropdown f, :shelf_id, Shelf.alphabetical, kind: "shelf", label: "Shelf location", placeholder: "Living room, top shelf…" %>
     </div>
-    <div class="col-md-6"><%= f.label :acquired_on, "Acquired", class: "form-label" %><%= f.date_field :acquired_on, class: "form-control" %></div>
-    <div class="col-12"><%= f.label :summary, class: "form-label" %><%= f.text_area :summary, rows: 3, class: "form-control" %></div>
-    <div class="col-12">
-      <%= f.label :cover_image, "Cover photo", class: "form-label" %>
-      <%= f.file_field :cover_image, class: "form-control", accept: "image/*" %>
+    <div class="ui-col-md-6"><%= ui_text f, :acquired_on, type: :date_field, label: "Acquired", wrapper: { class: "mb_none" } %></div>
+    <div class="ui-col-12"><%= ui_area f, :summary, rows: 3 %></div>
+    <div class="ui-col-12">
+      <%= ui_text f, :cover_image, type: :file_field, label: "Cover photo", accept: "image/*", wrapper: { class: "mb_xs" } %>
       <% if book.persisted? && book.cover_image.attached? %>
-        <div class="form-check mt-2"><%= check_box_tag :remove_cover, "1", false, class: "form-check-input" %><%= label_tag :remove_cover, "Remove current cover", class: "form-check-label" %></div>
+        <%= ui_check_tag :remove_cover, "1", false, "Remove current cover" %>
       <% end %>
     </div>
   </div>
-  <div class="mt-4 d-flex gap-2">
-    <%= f.submit book.persisted? ? "Save" : "Add book", class: "btn btn-primary" %>
-    <%= link_to "Cancel", book.persisted? ? book : books_path, class: "btn btn-outline-secondary" %>
+  <div class="mt_md display_flex gap_xs">
+    <%= f.submit book.persisted? ? "Save" : "Add book", class: ui_btn(:primary) %>
+    <%= link_to "Cancel", book.persisted? ? book : books_path, class: ui_btn(:secondary) %>
   </div>
 <% end %>

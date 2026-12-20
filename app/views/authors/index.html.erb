@@ -1,14 +1,14 @@
 <% content_for :title, "Authors" %>
-<h1>Authors</h1>
-<%= form_with url: authors_path, method: :get, class: "d-flex gap-2 mb-3" do %>
-  <%= search_field_tag :query, @query, class: "form-control", placeholder: "Search authors", "aria-label": "Search authors" %>
-  <%= submit_tag "Search", class: "btn btn-secondary", name: nil %>
+<h1 class="pb_title_kit pb_title_3">Authors</h1>
+<%= form_with url: authors_path, method: :get, class: "display_flex gap_xs mb_sm" do %>
+  <%= ui_text_tag :query, @query, type: :search_field_tag, label: nil, placeholder: "Search authors", "aria-label": "Search authors", wrapper: { class: "flex_1 mb_none" } %>
+  <%= submit_tag "Search", class: ui_btn(:secondary), name: nil %>
 <% end %>
-<div class="list-group mb-3">
+<div class="ui-list mb_sm">
   <% @authors.each do |a| %>
-    <%= link_to a, class: "list-group-item list-group-item-action d-flex justify-content-between" do %>
-      <span><%= a.name %></span><span class="badge text-bg-secondary rounded-pill align-self-center"><%= a.books_count %></span>
+    <%= link_to a, class: "ui-list-item-link display_flex justify_content_space_between" do %>
+      <span><%= a.name %></span><span class="pb_badge_kit_neutral_rounded align_self_center"><%= a.books_count %></span>
     <% end %>
   <% end %>
 </div>
-<%= will_paginate @authors, renderer: BootstrapPaginationRenderer, previous_label: "‹", next_label: "›" %>
+<%= will_paginate @authors, renderer: UiPaginationRenderer, previous_label: "‹", next_label: "›" %>

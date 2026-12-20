@@ -1,18 +1,18 @@
 <% content_for :title, "Members" %>
-<div class="d-flex justify-content-between align-items-center">
-  <h1>Members</h1>
-  <% if admin? %><%= link_to "Add member", new_member_path, class: "btn btn-info" %><% end %>
+<div class="display_flex justify_content_space_between align_items_center">
+  <h1 class="pb_title_kit pb_title_3">Members</h1>
+  <% if admin? %><%= link_to "Add member", new_member_path, class: ui_btn(:secondary) %><% end %>
 </div>
-<div class="table-responsive">
-  <table class="table align-middle">
-    <thead><tr><th>Name</th><th class="d-none d-md-table-cell">Joined</th><th>Borrowed</th><th>Reserved</th><th>Read</th><th>Likes</th><% if admin? %><th></th><% end %></tr></thead>
+<div class="ui-table-wrap">
+  <table class="ui-table">
+    <thead><tr><th>Name</th><th class="ui-md-cell">Joined</th><th>Borrowed</th><th>Reserved</th><th>Read</th><th>Likes</th><% if admin? %><th></th><% end %></tr></thead>
     <tbody>
       <% @members.each do |m| %>
         <tr>
-          <td><%= link_to m.name, m %> <% if m.admin? %><span class="badge text-bg-primary">Admin</span><% end %></td>
-          <td class="d-none d-md-table-cell"><%= m.joined_on&.to_fs(:long) %></td>
+          <td><%= link_to m.name, m %> <% if m.admin? %><span class="pb_badge_kit_primary">Admin</span><% end %></td>
+          <td class="ui-md-cell"><%= m.joined_on&.to_fs(:long) %></td>
           <td><%= m.borrowed_count %></td><td><%= m.reserved_count %></td><td><%= m.read_count %></td><td><%= m.likes_count %></td>
-          <% if admin? %><td class="text-end"><%= link_to "Edit", edit_member_path(m), class: "btn btn-sm btn-outline-primary" %></td><% end %>
+          <% if admin? %><td class="text_align_right"><%= link_to "Edit", edit_member_path(m), class: ui_btn(:secondary, size: :sm) %></td><% end %>
         </tr>
       <% end %>
     </tbody>

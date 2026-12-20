@@ -3,6 +3,7 @@ $bootstrap-icons-font-src: url("bootstrap-icons.woff2") format("woff2"), url("bo
 @import 'bootstrap-icons/font/bootstrap-icons';
 @import 'like';
 @import 'playbook';
+@import 'ui';
 
 // Bootstrap Icons' font ships with the bundle (no CDN), so it also works offline.
 .bi::before { vertical-align: -0.125em; }
@@ -78,7 +79,7 @@ turbo-frame.books-more[complete] { display: contents; }
   color: var(--bs-body-color); background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color);
   &.active { background: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
 }
-.books-sort { max-width: 9.5rem; }
+.books-sort { flex: 0 0 9.5rem; }
 
 // Books: cover grid or compact list; same markup, the container's class decides.
 .book-items { display: grid; gap: 1rem; }

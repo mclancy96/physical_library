@@ -1,21 +1,21 @@
 <%# locals: (book:, compact: false) %>
 <% borrowing = book.borrowings.find(&:active?) || (book.borrowings.loaded? ? nil : book.active_borrowing) %>
 <% if !book.owned? %>
-  <span class="badge text-bg-warning">Wishlist</span>
+  <span class="pb_badge_kit_warning">Wishlist</span>
 <% elsif borrowing.nil? %>
-  <%= button_to "Borrow", book_borrowings_path(book), class: "btn btn-sm btn-primary", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
+  <%= button_to "Borrow", book_borrowings_path(book), class: ui_btn(:primary, size: :sm), form_class: "display_inline", form: { data: { turbo_frame: "_top" } } %>
 <% elsif borrowing.member_id && borrowing.member_id == current_member.id %>
-  <div class="small mb-1">Due <%= borrowing.due_on.to_fs(:short) %><%= " · overdue" if borrowing.overdue? %></div>
-  <%= button_to "Return", return_borrowing_path(borrowing), method: :patch, class: "btn btn-sm btn-success", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
+  <div class="ui-small mb_xxs">Due <%= borrowing.due_on.to_fs(:short) %><%= " · overdue" if borrowing.overdue? %></div>
+  <%= button_to "Return", return_borrowing_path(borrowing), method: :patch, class: ui_btn(:primary, size: :sm), form_class: "display_inline", form: { data: { turbo_frame: "_top" } } %>
 <% else %>
-  <div class="small mb-1">With <%= borrowing.borrower_label %><%= compact ? "" : " until #{borrowing.due_on.to_fs(:short)}" %></div>
+  <div class="ui-small mb_xxs">With <%= borrowing.borrower_label %><%= compact ? "" : " until #{borrowing.due_on.to_fs(:short)}" %></div>
   <% mine = book.reservations.find { |r| r.active? && r.member_id == current_member.id } %>
   <% if mine %>
-    <%= button_to "Cancel reservation", reservation_path(mine), method: :delete, class: "btn btn-sm btn-outline-secondary", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
+    <%= button_to "Cancel reservation", reservation_path(mine), method: :delete, class: ui_btn(:secondary, size: :sm), form_class: "display_inline", form: { data: { turbo_frame: "_top" } } %>
   <% else %>
-    <%= button_to "Reserve", book_reservations_path(book), class: "btn btn-sm btn-warning", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
+    <%= button_to "Reserve", book_reservations_path(book), class: ui_btn(:secondary, size: :sm), form_class: "display_inline", form: { data: { turbo_frame: "_top" } } %>
   <% end %>
   <% if admin? %>
-    <%= button_to "Mark returned", return_borrowing_path(borrowing), method: :patch, class: "btn btn-sm btn-outline-success", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
+    <%= button_to "Mark returned", return_borrowing_path(borrowing), method: :patch, class: ui_btn(:secondary, size: :sm), form_class: "display_inline", form: { data: { turbo_frame: "_top" } } %>
   <% end %>
 <% end %>

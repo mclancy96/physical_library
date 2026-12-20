@@ -1,14 +1,14 @@
 <% content_for :title, "Lending" %>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-  <h1>Lending</h1>
+<div class="display_flex justify_content_space_between align_items_center flex_wrap_wrap gap_xs">
+  <h1 class="pb_title_kit pb_title_3">Lending</h1>
   <% unless admin? %>
-    <%= link_to params[:all] ? "Just mine" : "Everyone's", borrowings_path(all: (params[:all] ? nil : 1)), class: "btn btn-outline-primary" %>
+    <%= link_to params[:all] ? "Just mine" : "Everyone's", borrowings_path(all: (params[:all] ? nil : 1)), class: ui_btn(:secondary) %>
   <% end %>
 </div>
-<h2 class="h4 mt-2">Borrowed now</h2>
+<h2 class="pb_title_kit pb_title_4 mt_xs">Borrowed now</h2>
 <% if @active.any? %>
-  <div class="table-responsive">
-    <table class="table align-middle">
+  <div class="ui-table-wrap">
+    <table class="ui-table">
       <thead><tr><th>Book</th><th>Borrower</th><th>Borrowed</th><th>Due</th><th></th></tr></thead>
       <tbody>
         <% @active.each do |b| %>
@@ -17,19 +17,19 @@
             <td><%= b.member ? link_to(b.member.name, b.member) : b.borrower_name %></td>
             <td><%= b.borrowed_on.to_fs(:short) %></td>
             <td><%= b.due_on.to_fs(:short) %><%= " (overdue)" if b.overdue? %></td>
-            <td class="text-end"><% if admin? || b.member == current_member %><%= button_to "Return", return_borrowing_path(b), method: :patch, class: "btn btn-sm btn-success" %><% end %></td>
+            <td class="text_align_right"><% if admin? || b.member == current_member %><%= button_to "Return", return_borrowing_path(b), method: :patch, class: ui_btn(:primary, size: :sm) %><% end %></td>
           </tr>
         <% end %>
       </tbody>
     </table>
   </div>
 <% else %>
-  <p class="text-body-secondary">Nothing is lent out.</p>
+  <p class="ui-muted">Nothing is lent out.</p>
 <% end %>
-<h2 class="h4 mt-4">Returned</h2>
+<h2 class="pb_title_kit pb_title_4 mt_md">Returned</h2>
 <% if @returned.any? %>
-  <div class="table-responsive">
-    <table class="table table-sm">
+  <div class="ui-table-wrap">
+    <table class="ui-table ui-table-sm">
       <thead><tr><th>Book</th><th>Borrower</th><th>Borrowed</th><th>Returned</th></tr></thead>
       <tbody>
         <% @returned.each do |b| %>
@@ -39,5 +39,5 @@
     </table>
   </div>
 <% else %>
-  <p class="text-body-secondary">No history yet.</p>
+  <p class="ui-muted">No history yet.</p>
 <% end %>

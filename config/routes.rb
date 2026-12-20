@@ -47,6 +47,7 @@ Rails.application.routes.draw do
     resources :imports, only: %i[index new create show]
     resource :series_lookup, only: :create
     resource :cover_refresh, only: :create
+    resource :backup, only: :create
   end
 
   resource :audit, only: :show

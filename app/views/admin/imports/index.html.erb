@@ -25,6 +25,11 @@
     <%= button_to "Replace all covers", admin_cover_refresh_path(replace: 1), class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Download a fresh cover for every book with an ISBN, replacing the current ones? This takes about #{(Book.count / 60.0).ceil} minutes." } } %>
   </div>
 </div></div>
+<div class="card mb-3"><div class="card-body">
+  <strong>Back up everything</strong>
+  <div class="small text-body-secondary mb-2">One zip with the whole database and every cover image. It includes everyone's sign-in details, so keep it private. The README has the restore steps.</div>
+  <%= button_to "Download backup", admin_backup_path, class: "btn btn-outline-primary", form: { data: { turbo: false } } %>
+</div></div>
 <% if @imports.any? %>
   <div class="list-group">
     <% @imports.each do |i| %>

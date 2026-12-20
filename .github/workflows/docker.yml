@@ -37,8 +37,21 @@ jobs:
       - name: Lint
         run: bin/rubocop
 
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Security scan (Brakeman)
+        # Fails on any warning, and when Brakeman is more than 14 days behind its latest release (so new checks,
+        # like Ruby vulnerabilities, don't go unnoticed, without breaking the build the day a release ships).
+        run: bundle exec brakeman --no-pager --ensure-latest 14
+
   docker:
-    needs: test
+    needs: [test, scan]
     # Pull requests only run the tests; publishing happens on master/main, tags and manual runs.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

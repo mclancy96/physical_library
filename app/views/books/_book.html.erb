@@ -1,5 +1,5 @@
 <%# One book as a card (grid) or a compact row (list); the container's class decides. %>
-<article class="book-item">
+<article class="book-item<%= " book-ghost" unless book.owned? %>">
   <div class="image-overlay book-item-cover">
     <%= link_to book_path(book), class: "book-item-link", "aria-label": book.title, data: { turbo_frame: "_top" } do %>
       <%= render "shared/cover", book: book, css: "thumbnail" %>

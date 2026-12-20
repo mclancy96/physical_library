@@ -176,3 +176,17 @@ turbo-frame.books-more[complete] { display: contents; }
 .pick-cover { flex: 0 0 auto; text-align: center; }
 .pick-cover .book-cover { width: 160px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .35rem; }
 .pick-cover .book-cover-generated { width: 160px; height: 240px; font-size: .9rem; }
+
+// A book you don't have: dotted light-grey outline, grey text and a see-through cover, so it reads as "not on the shelf".
+// Used for a series' missing books and for wishlist books.
+.book-ghost {
+  --ghost-color: #adb5bd;
+  border: 2px dotted var(--ghost-color) !important;
+  border-radius: .5rem;
+  background: transparent !important;
+  &, a, .book-item-title, .book-item-author, .book-item-series, .book-item-meta, .small { color: var(--ghost-color) !important; }
+  .book-cover { opacity: .6; }
+  .book-item-actions { background: transparent !important; border-top: 1px dotted var(--ghost-color) !important; }
+}
+[data-bs-theme="dark"] .book-ghost { --ghost-color: #6c757d; }
+.book-items.view-list .book-ghost { padding: .6rem .5rem; margin-bottom: .4rem; }

@@ -48,6 +48,7 @@ class SeriesLookup
   def assign(book, choice)
     if book.series.nil? || @overwrite
       book.series = Series.named(choice.name)
+      book.series.update_columns(hardcover_id: choice.id) if choice.id && book.series.hardcover_id.nil?
       book.series_position = choice.position
       true
     elsif book.series_position.nil? && choice.position && book.series.name.casecmp?(choice.name)

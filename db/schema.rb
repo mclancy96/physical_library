@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_220000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -270,8 +270,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_210000) do
     t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "hardcover_id"
+    t.datetime "entries_checked_at"
     t.index "LOWER(name)", name: "index_series_on_lower_name", unique: true
     t.index ["created_by_id"], name: "index_series_on_created_by_id"
+    t.index ["hardcover_id"], name: "index_series_on_hardcover_id"
     t.index ["updated_by_id"], name: "index_series_on_updated_by_id"
   end
 
@@ -284,6 +287,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_210000) do
     t.index ["author_id"], name: "index_series_authors_on_author_id"
     t.index ["series_id", "author_id"], name: "index_series_authors_on_series_id_and_author_id", unique: true
     t.index ["series_id"], name: "index_series_authors_on_series_id"
+  end
+
+  create_table "series_entries", force: :cascade do |t|
+    t.integer "series_id", null: false
+    t.integer "hardcover_book_id", null: false
+    t.decimal "position", precision: 6, scale: 2, null: false
+    t.string "title", null: false
+    t.string "author_name"
+    t.integer "release_year"
+    t.string "cover_url"
+    t.boolean "dismissed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["series_id", "hardcover_book_id"], name: "index_series_entries_on_series_id_and_hardcover_book_id", unique: true
+    t.index ["series_id"], name: "index_series_entries_on_series_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -363,6 +381,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_210000) do
   add_foreign_key "series", "members", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "series_authors", "authors"
   add_foreign_key "series_authors", "series"
+  add_foreign_key "series_entries", "series", on_delete: :cascade
   add_foreign_key "sessions", "members", on_delete: :cascade
   add_foreign_key "shelves", "members", column: "created_by_id"
   add_foreign_key "shelves", "members", column: "updated_by_id"

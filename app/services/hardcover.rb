@@ -12,10 +12,28 @@ class Hardcover
     query($isbns: [String!]) {
       editions(where: { isbn_13: { _in: $isbns } }) {
         isbn_13
-        book { book_series { position series { name primary_books_count } } }
+        book { book_series { position series { id name primary_books_count } } }
       }
     }
   GRAPHQL
+
+  # The books of one series. Hardcover lists every edition and translation (Harry Potter comes back with 150 entries),
+  # so this asks only for original (canonical) books that aren't box sets, and main_books picks one per number.
+  SERIES_BOOKS_QUERY = <<~GRAPHQL.freeze
+    query($id: Int!) {
+      series_by_pk(id: $id) {
+        name
+        primary_books_count
+        book_series(where: { position: { _is_null: false }, book: { canonical_id: { _is_null: true }, compilation: { _eq: false } } }, order_by: { position: asc }) {
+          position
+          book { id title release_year users_count image { url } contributions(limit: 1) { author { name } } }
+        }
+      }
+    }
+  GRAPHQL
+  COLLECTION_TITLE = /box\s?set|collection|omnibus|bundle|complete|boxed|books? set|\d+[- ]book/i
+  # Whole numbers can run a little past the stated count (an extra novel); half-numbers are novellas and are left out.
+  EXTRA_POSITIONS = 2
 
   COVER_QUERY = <<~GRAPHQL.freeze
     query($isbns: [String!]) {
@@ -31,7 +49,8 @@ class Hardcover
   class Error < StandardError; end
   class RateLimited < Error; end
 
-  Entry = Struct.new(:name, :position, :count)
+  Entry = Struct.new(:name, :position, :count, :id)
+  Listing = Struct.new(:hardcover_id, :position, :title, :author, :year, :cover_url, keyword_init: true)
 
   def self.token = ENV["HARDCOVER_TOKEN"].to_s.sub(/\Abearer\s+/i, "").strip.presence
   def self.configured? = token.present?
@@ -61,6 +80,35 @@ class Hardcover
     end
   end
 
+  # The books of one Hardcover series: one request, paced like the others. See main_books.
+  def series_books(hardcover_id)
+    @sleeper.call(@pause) if @requests.positive?
+    @requests += 1
+    series = post(SERIES_BOOKS_QUERY, id: hardcover_id.to_i)["series_by_pk"] or return []
+    self.class.main_books(series)
+  end
+
+  # One book per whole number from 1 up to the series' stated length: the best known (most readers) of the original,
+  # non-collection books at that number. Anything else (novellas at 0.5, translations, box sets) is dropped, so the
+  # list is the series proper, not every edition Hardcover holds.
+  def self.main_books(series)
+    limit = [ series["primary_books_count"].to_i, 1 ].max + EXTRA_POSITIONS
+    best = {}
+    Array(series["book_series"]).each do |entry|
+      position = entry["position"].to_d
+      next unless position.frac.zero? && position.between?(1, limit)
+      book = entry["book"] or next
+      next if book["title"].to_s.match?(COLLECTION_TITLE)
+      current = best[position.to_i]
+      best[position.to_i] = book if current.nil? || book["users_count"].to_i > current["users_count"].to_i
+    end
+    best.sort.map do |number, book|
+      url = book.dig("image", "url")
+      Listing.new(hardcover_id: book["id"], position: number, title: book["title"].to_s.squish, author: book.dig("contributions", 0, "author", "name"),
+               year: book["release_year"], cover_url: (url if cover_url?(url)))
+    end
+  end
+
   def self.cover_url?(url)
     uri = URI(url.to_s)
     uri.is_a?(URI::HTTPS) && uri.host.to_s.match?(COVER_HOST)
@@ -74,7 +122,7 @@ class Hardcover
     data.fetch("editions").each_with_object(Hash.new { |h, k| h[k] = [] }) do |edition, found|
       Array(edition.dig("book", "book_series")).each do |bs|
         series = bs["series"] or next
-        found[edition["isbn_13"]] << Entry.new(series["name"], bs["position"]&.to_d, series["primary_books_count"])
+        found[edition["isbn_13"]] << Entry.new(series["name"], bs["position"]&.to_d, series["primary_books_count"], series["id"])
       end
     end
   end

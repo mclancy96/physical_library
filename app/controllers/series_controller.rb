@@ -1,7 +1,7 @@
 # Browsing is open to everyone; renaming, merging, reordering and deleting is admin-only.
 class SeriesController < ApplicationController
   before_action :require_admin, except: %i[index show]
-  before_action :set_series, only: %i[show edit update destroy merge]
+  before_action :set_series, only: %i[show edit update destroy merge check_missing]
 
   def index
     @query = params[:query].to_s.strip
@@ -53,12 +53,20 @@ class SeriesController < ApplicationController
     render :edit, status: :unprocessable_content
   end
 
+  # Asks Hardcover which books this series should have (in the background, a few seconds).
+  def check_missing
+    return redirect_to @series, alert: "Set HARDCOVER_TOKEN first (see the README)." unless Hardcover.configured?
+    SeriesGapsJob.perform_later(@series.id)
+    redirect_to @series, notice: "Checking Hardcover. Reload in a few seconds."
+  end
+
   # Moves every book into another series (keeping their numbers) and removes this one.
   def merge
     target = Series.find_by(id: params[:target_id])
     return redirect_to edit_series_path(@series), alert: "Choose a series to merge into." if target.nil? || target == @series
 
     Series.transaction do
+      target.update_columns(hardcover_id: @series.hardcover_id) if target.hardcover_id.nil? && @series.hardcover_id
       @series.books.find_each { |book| book.update!(series: target) }
       Series.where(id: @series.id).destroy_all # already gone if moving its last book removed it
     end

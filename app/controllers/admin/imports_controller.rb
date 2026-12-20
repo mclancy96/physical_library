@@ -6,6 +6,9 @@ class Admin::ImportsController < ApplicationController
     @imports = LibraryImport.order(created_at: :desc).limit(20)
     @pending_series = SeriesLookup.pending.count
     @recheck_series = SeriesLookup.pending(recheck: true).count
+    @series_unlinked = SeriesGaps.unlinked.count
+    @series_to_check = Series.where(entries_checked_at: nil).count
+    @series_stale = SeriesGaps.due(recheck: true).count - SeriesGaps.due.count
     @missing_covers = Book.where("isbn13 IS NOT NULL OR isbn10 IS NOT NULL").where.missing(:cover_image_attachment).count
   end
 

@@ -37,6 +37,13 @@ Rails.application.routes.draw do
   resources :lookups, only: :create
   resources :series, only: %i[index show new create edit update destroy] do
     post :merge, on: :member
+    post :check_missing, on: :member
+  end
+  resources :series_entries, only: [] do
+    member do
+      post :wishlist
+      post :dismiss
+    end
   end
   resources :dewey_codes, only: %i[index show] do
     collection { get :children }
@@ -47,6 +54,7 @@ Rails.application.routes.draw do
     resource :settings, only: %i[show update]
     resources :imports, only: %i[index new create show]
     resource :series_lookup, only: :create
+    resource :series_gaps, only: :create
     resource :cover_refresh, only: :create
     resource :backup, only: :create
     resource :duplicates, only: %i[show create]

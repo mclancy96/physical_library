@@ -18,6 +18,20 @@
   </div>
 </div></div>
 <div class="card mb-3"><div class="card-body">
+  <strong>Missing books in series (Hardcover)</strong>
+  <div class="small text-body-secondary mb-2">
+    <% if Hardcover.configured? %>
+      Asks Hardcover which books each series should have, one request a series, three seconds apart, so a series page can show the ones you don't own as dotted cards. <%= @series_unlinked %> of your series aren't matched to Hardcover yet; they're matched first.
+    <% else %>
+      Not set up. Add a free Hardcover API token as <code>HARDCOVER_TOKEN</code> (see the README).
+    <% end %>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <%= button_to "Find missing books (#{@series_to_check})", admin_series_gaps_path, class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @series_to_check.zero? %>
+    <%= button_to "Re-check lists older than a month (#{@series_stale})", admin_series_gaps_path(recheck: 1), class: "btn btn-outline-primary", disabled: !Hardcover.configured? || @series_stale.zero? %>
+  </div>
+</div></div>
+<div class="card mb-3"><div class="card-body">
   <strong>Cover art (Open Library, then Hardcover)</strong>
   <div class="small text-body-secondary mb-2">Covers come from Open Library, about one book a second in the background. Books it has nothing for are then asked about on Hardcover in batches (needs the Hardcover token). A cover that can't be downloaded never removes the one you have.</div>
   <div class="d-flex flex-wrap gap-2">

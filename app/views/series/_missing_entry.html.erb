@@ -1,0 +1,27 @@
+<%# locals: (entry:) %>
+<%# A book the series should have but the library doesn't: drawn like a book, but dotted and grey. %>
+<article class="book-item book-ghost">
+  <div class="book-item-cover">
+    <% if entry.cover_url.present? %>
+      <img class="book-cover" src="<%= entry.cover_url %>" alt="Cover of <%= entry.title %>" loading="lazy" referrerpolicy="no-referrer" data-placeholder="<%= asset_path("placeholder-image.png") %>">
+    <% else %>
+      <div class="book-cover book-cover-generated thumbnail" style="--cover-hue: <%= Zlib.crc32(entry.title.downcase) % 360 %>" role="img" aria-label="No cover for <%= entry.title %>">
+        <span class="cover-title"><%= entry.title.truncate(60) %></span>
+      </div>
+    <% end %>
+  </div>
+  <div class="book-item-body">
+    <h2 class="book-item-title"><%= entry.title %></h2>
+    <p class="book-item-author"><%= entry.author_name.presence || "Unknown author" %></p>
+    <p class="book-item-series">Book <%= entry.number %></p>
+    <p class="book-item-meta"><%= entry.upcoming? ? "Coming #{entry.release_year}" : entry.release_year %></p>
+  </div>
+  <div class="book-item-actions">
+    <% if admin? %>
+      <%= button_to "Add to wishlist", wishlist_series_entry_path(entry), class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
+      <%= button_to "Hide", dismiss_series_entry_path(entry), class: "btn btn-sm btn-link text-body-secondary", form_class: "d-inline", form: { data: { turbo_confirm: "Hide “#{entry.title}”? It won't show as missing." } } %>
+    <% else %>
+      <span class="small">Not in your library</span>
+    <% end %>
+  </div>
+</article>

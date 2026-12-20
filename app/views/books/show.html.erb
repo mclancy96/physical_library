@@ -89,15 +89,22 @@
       <div class="card-body">
         <h2 class="h4">Borrow and return</h2>
         <% if @borrowing %>
-          <p class="mb-2">Borrowed by <strong><%= @borrowing.member == current_member ? "you" : @borrowing.member.name %></strong> on <%= @borrowing.borrowed_on.to_fs(:long) %>, due <%= @borrowing.due_on.to_fs(:long) %>.
+          <p class="mb-2">Borrowed by <strong><%= @borrowing.member && @borrowing.member == current_member ? "you" : @borrowing.borrower_label %></strong> on <%= @borrowing.borrowed_on.to_fs(:long) %>, due <%= @borrowing.due_on.to_fs(:long) %>.
             <% if @borrowing.overdue? %><span class="badge text-bg-danger">Overdue</span><% end %></p>
         <% else %>
           <p class="mb-2">On the shelf<%= " (#{@book.shelf.name})" if @book.shelf %>.</p>
         <% end %>
         <%= render "books/borrow_and_reserve", book: @book %>
-        <% if admin? && @borrowing.nil? && Member.count > 1 %>
-          <%= form_with url: book_borrowings_path(@book), class: "d-flex gap-2 mt-3" do %>
-            <%= select_tag :member_id, options_from_collection_for_select(Member.alphabetical.where.not(id: current_member.id), :id, :name), class: "form-select form-select-sm", "aria-label": "Member" %>
+        <% if admin? && @borrowing.nil? && @book.owned? %>
+          <% if Member.count > 1 %>
+            <%= form_with url: book_borrowings_path(@book), class: "d-flex gap-2 mt-3" do %>
+              <%= select_tag :member_id, options_from_collection_for_select(Member.alphabetical.where.not(id: current_member.id), :id, :name), class: "form-select form-select-sm", "aria-label": "Member" %>
+              <%= submit_tag "Lend", class: "btn btn-sm btn-outline-primary" %>
+            <% end %>
+          <% end %>
+          <%= form_with url: book_borrowings_path(@book), class: "d-flex gap-2 mt-2" do %>
+            <%= text_field_tag :borrower_name, nil, placeholder: "Lend to someone else (a name)", list: "borrower-names", class: "form-control form-control-sm", "aria-label": "Someone who isn't a member", maxlength: 60 %>
+            <datalist id="borrower-names"><%= safe_join(Borrowing.where.not(borrower_name: nil).distinct.order(:borrower_name).pluck(:borrower_name).map { |n| tag.option(value: n) }) %></datalist>
             <%= submit_tag "Lend", class: "btn btn-sm btn-outline-primary" %>
           <% end %>
         <% end %>
@@ -112,7 +119,7 @@
         <% if @lending_history.any? %>
           <details class="mt-3"><summary>Lending history</summary>
             <ul class="small mb-0 mt-2">
-              <% @lending_history.each do |b| %><li><%= b.member.name %>: <%= b.borrowed_on.to_fs(:short) %> – <%= b.returned_on.to_fs(:short) %></li><% end %>
+              <% @lending_history.each do |b| %><li><%= b.borrower_label %>: <%= b.borrowed_on.to_fs(:short) %> – <%= b.returned_on.to_fs(:short) %></li><% end %>
             </ul>
           </details>
         <% end %>

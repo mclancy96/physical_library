@@ -57,6 +57,7 @@
     </div></div>
     <div class="list-group">
       <%= link_to "My shelf", member_path(current_member), class: "list-group-item list-group-item-action" %>
+      <%= link_to "Pick something for me", pick_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Reading stats", stats_path, class: "list-group-item list-group-item-action" %>
       <%= link_to "Export my library (CSV)", export_path(format: :csv), class: "list-group-item list-group-item-action", data: { turbo: false } %>
       <%= link_to "Members", members_path, class: "list-group-item list-group-item-action" %>

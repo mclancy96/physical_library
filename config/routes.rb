@@ -52,6 +52,7 @@ Rails.application.routes.draw do
   end
 
   resource :audit, only: :show
+  resource :pick, only: :show
   resource :stats, only: :show
   resources :push_subscriptions, only: :create do
     collection do

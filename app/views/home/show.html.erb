@@ -3,6 +3,7 @@
   <h1 class="h3 mb-0">Hi, <%= current_member.name %></h1>
   <%= link_to scan_books_path, class: "btn btn-primary" do %><i class="bi bi-upc-scan"></i> Scan a book<% end %>
 </div>
+<%= link_to pick_path, class: "btn btn-outline-primary w-100 mb-3" do %><i class="bi bi-shuffle"></i> Pick something for me<% end %>
 
 <div class="stat-strip mb-4">
   <% [["Books", @stats[:books], books_path], ["Authors", @stats[:authors], authors_path], ["Read", @stats[:read], books_path(filter: "read")], ["Lent out", @stats[:lent], borrowings_path]].each do |label, value, path| %>

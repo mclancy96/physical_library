@@ -88,6 +88,10 @@ Tailscale is already set up for the Pimsleur app, so this is the same container 
 
 **Backups:** the database (`production.sqlite3`), cover images and the app's secret key are all in `/volume2/docker/library`. Include that folder in your NAS backups.
 
+**Lending to people who aren't members:** on a book's page, an admin can type a name under "Lend to someone else" (names used before are suggested). The loan shows up in Lending like any other, with the due date from Settings, and is kept in the book's lending history. No per-person limit applies to them.
+
+**Pick something for me:** on Home and in the account menu. It offers a book you haven't started that's on the shelf right now, chosen to be like the ones you've enjoyed: more by an author, the next book in a series you're reading, the same genres, the same Dewey area. Books you finished and rated highly, or liked, count most; ones you rated low or gave up on count against. It says why it chose each book. With nothing read yet it picks at random. You can narrow it by genre, shelf or length, and "Not this one" gives the next best.
+
 **Possible duplicates:** an admin can open **Possible duplicates** (account menu) to see authors, genres, publishers and shelves whose names look alike, such as "J. R. R. Tolkien" and "JRR Tolkien". Pick the spelling to keep and press Merge: every book and series that used the others moves to it, and the others are removed. Any two can be merged by hand at the bottom of the page, and an author's edit page has a Merge box too. Books with the same title and author are listed for you to clean up by hand, never merged automatically.
 
 **Download a backup:** an admin can go to Admin → Imports → **Back up everything** for one zip with a consistent copy of the database and every cover image. It's safe to take while the app is running, and it is checked before it downloads. It holds everyone's sign-in details, so keep it private. To restore, stop the container, copy `production.sqlite3` and the contents of `storage/` from the zip into `/volume2/docker/library` (keep the `secret_key_base` file that's already there), then start it again.

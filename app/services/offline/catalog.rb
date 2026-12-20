@@ -20,7 +20,7 @@ module Offline
           pages: book.page_count, shelf: book.shelf&.name, dewey: book.dewey_code&.label,
           series: book.series&.name, series_number: book.series_number,
           owned: (book.owned? ? nil : false), cover: cover_url(book),
-          borrowed_by: loan && (loan.member_id == @member.id ? "you" : loan.member.name), due_on: loan&.due_on&.iso8601,
+          borrowed_by: loan && (loan.member_id == @member.id ? "you" : loan.borrower_label), due_on: loan&.due_on&.iso8601,
           mine: read && { status: read.status, last_page_read: read.last_page_read, rating: read.rating, updated_at: read.updated_at.iso8601 }
         }.compact
       end

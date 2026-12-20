@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -123,7 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_190000) do
 
   create_table "borrowings", force: :cascade do |t|
     t.integer "book_id", null: false
-    t.integer "member_id", null: false
+    t.integer "member_id"
     t.date "borrowed_on", null: false
     t.date "due_on", null: false
     t.date "returned_on"
@@ -131,6 +131,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_190000) do
     t.integer "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "borrower_name"
     t.index ["book_id", "returned_on"], name: "index_borrowings_on_book_id_and_returned_on"
     t.index ["book_id"], name: "index_borrowings_on_book_id"
     t.index ["created_by_id"], name: "index_borrowings_on_created_by_id"

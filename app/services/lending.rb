@@ -4,7 +4,7 @@ class Lending
     def success? = error.nil?
   end
 
-  def initialize(member:, settings: AppSetting.current, today: Date.current)
+  def initialize(member: nil, settings: AppSetting.current, today: Date.current)
     @member = member
     @settings = settings
     @today = today
@@ -32,6 +32,21 @@ class Lending
         status.update!(status: :reading)
       end
     end
+    Result.new(borrowing, nil)
+  rescue ActiveRecord::RecordInvalid => e
+    fail(e.record.errors.full_messages.to_sentence)
+  end
+
+  # An admin lends a book to someone who isn't a member. No per-member limit or reservation queue applies to them.
+  def lend_to_name(book, name)
+    self.class.expire_reservations!(@today)
+    name = name.to_s.squish
+    return fail("Type who you're lending it to.") if name.blank?
+    return fail("#{book.title} is already borrowed.") if book.borrowed?
+    first_in_line = book.active_reservation
+    return fail("#{first_in_line.member.name} reserved this book first.") if first_in_line
+
+    borrowing = Borrowing.create!(book:, borrower_name: name, borrowed_on: @today, due_on: @today + @settings.loan_days.days)
     Result.new(borrowing, nil)
   rescue ActiveRecord::RecordInvalid => e
     fail(e.record.errors.full_messages.to_sentence)

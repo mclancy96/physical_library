@@ -14,7 +14,7 @@
         <% @active.each do |b| %>
           <tr class="<%= 'table-danger' if b.overdue? %>">
             <td><%= link_to b.book.title, b.book %></td>
-            <td><%= link_to b.member.name, b.member %></td>
+            <td><%= b.member ? link_to(b.member.name, b.member) : b.borrower_name %></td>
             <td><%= b.borrowed_on.to_fs(:short) %></td>
             <td><%= b.due_on.to_fs(:short) %><%= " (overdue)" if b.overdue? %></td>
             <td class="text-end"><% if admin? || b.member == current_member %><%= button_to "Return", return_borrowing_path(b), method: :patch, class: "btn btn-sm btn-success" %><% end %></td>
@@ -33,7 +33,7 @@
       <thead><tr><th>Book</th><th>Borrower</th><th>Borrowed</th><th>Returned</th></tr></thead>
       <tbody>
         <% @returned.each do |b| %>
-          <tr><td><%= link_to b.book.title, b.book %></td><td><%= b.member.name %></td><td><%= b.borrowed_on.to_fs(:short) %></td><td><%= b.returned_on.to_fs(:short) %></td></tr>
+          <tr><td><%= link_to b.book.title, b.book %></td><td><%= b.borrower_label %></td><td><%= b.borrowed_on.to_fs(:short) %></td><td><%= b.returned_on.to_fs(:short) %></td></tr>
         <% end %>
       </tbody>
     </table>

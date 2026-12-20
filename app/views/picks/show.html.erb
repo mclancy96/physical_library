@@ -1,0 +1,35 @@
+<% content_for :title, "Pick something for me" %>
+<h1 class="h3">Pick something for me</h1>
+<p class="text-body-secondary">A book you haven't started, that's on the shelf right now, chosen to be like the ones you've enjoyed.</p>
+
+<%= form_with url: pick_path, method: :get, class: "row g-2 mb-3", data: { turbo_frame: "_top" } do %>
+  <div class="col-12 col-md-4"><%= select_tag :genre_id, options_from_collection_for_select(@genres, :id, :name, params[:genre_id]), include_blank: "Any genre", class: "form-select", "aria-label": "Genre" %></div>
+  <div class="col-6 col-md-3"><%= select_tag :shelf_id, options_from_collection_for_select(@shelves, :id, :name, params[:shelf_id]), include_blank: "Any shelf", class: "form-select", "aria-label": "Shelf" %></div>
+  <div class="col-6 col-md-3"><%= select_tag :max_pages, options_for_select(PicksController::LENGTHS, params[:max_pages]), class: "form-select", "aria-label": "Length" %></div>
+  <div class="col-12 col-md-2 d-grid"><%= submit_tag "Pick", class: "btn btn-primary" %></div>
+<% end %>
+
+<% if @book.nil? %>
+  <div class="alert alert-secondary">Nothing matches. Try a different genre, shelf or length — or you've started everything that fits.</div>
+<% else %>
+  <% shown = (@skipped + [ @book.id ]).uniq %>
+  <div class="card pick-card"><div class="card-body d-flex flex-column flex-sm-row gap-3">
+    <div class="pick-cover"><%= link_to book_path(@book) do %><%= render "shared/cover", book: @book, css: "thumbnail" %><% end %></div>
+    <div class="flex-grow-1">
+      <% if @reason %><div class="small text-success fw-semibold mb-1"><i class="bi bi-stars"></i> <%= @reason %></div>
+      <% elsif !@personal %><div class="small text-body-secondary mb-1">A random one. Finish and rate a few books and this learns what you like.</div><% end %>
+      <h2 class="h4 mb-1"><%= link_to @book.display_title, book_path(@book) %></h2>
+      <div class="text-body-secondary"><%= @book.author_names.presence || "Unknown author" %></div>
+      <% if @book.series %><div class="small"><%= link_to @book.series_label, series_path(@book.series) %></div><% end %>
+      <div class="small text-body-secondary mt-1"><%= [ @book.publication_year, (@book.page_count && "#{@book.page_count} pages"), @book.shelf&.name ].compact_blank.join(" · ") %></div>
+      <div class="mt-2"><% @book.genres.first(4).each do |g| %><span class="badge text-bg-light border me-1"><%= g.name %></span><% end %></div>
+      <% if @book.summary.present? %><p class="small mt-2 mb-0"><%= truncate(@book.summary, length: 280) %></p><% end %>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <%= button_to "Start reading", book_read_status_path(@book), method: :patch, params: { read_status: { status: "reading" } }, class: "btn btn-success" %>
+        <%= link_to "Not this one", pick_path(genre_id: params[:genre_id], shelf_id: params[:shelf_id], max_pages: params[:max_pages], skip: shown.join(",")), class: "btn btn-outline-secondary" %>
+        <%= link_to "View book", book_path(@book), class: "btn btn-outline-primary" %>
+      </div>
+      <div class="small text-body-secondary mt-2"><%= pluralize(@count, "book") %> match<%= "es" if @count == 1 %>.</div>
+    </div>
+  </div></div>
+<% end %>

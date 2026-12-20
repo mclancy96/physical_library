@@ -4,11 +4,11 @@
   <span class="badge text-bg-warning">Wishlist</span>
 <% elsif borrowing.nil? %>
   <%= button_to "Borrow", book_borrowings_path(book), class: "btn btn-sm btn-primary", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
-<% elsif borrowing.member_id == current_member.id %>
+<% elsif borrowing.member_id && borrowing.member_id == current_member.id %>
   <div class="small mb-1">Due <%= borrowing.due_on.to_fs(:short) %><%= " · overdue" if borrowing.overdue? %></div>
   <%= button_to "Return", return_borrowing_path(borrowing), method: :patch, class: "btn btn-sm btn-success", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>
 <% else %>
-  <div class="small mb-1">With <%= borrowing.member.name %><%= compact ? "" : " until #{borrowing.due_on.to_fs(:short)}" %></div>
+  <div class="small mb-1">With <%= borrowing.borrower_label %><%= compact ? "" : " until #{borrowing.due_on.to_fs(:short)}" %></div>
   <% mine = book.reservations.find { |r| r.active? && r.member_id == current_member.id } %>
   <% if mine %>
     <%= button_to "Cancel reservation", reservation_path(mine), method: :delete, class: "btn btn-sm btn-outline-secondary", form_class: "d-inline", form: { data: { turbo_frame: "_top" } } %>

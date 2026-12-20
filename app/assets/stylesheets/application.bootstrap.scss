@@ -171,3 +171,8 @@ turbo-frame.books-more[complete] { display: contents; }
 .hbar-fill { background: var(--bs-primary); height: 100%; opacity: .85; }
 .hbar-n { flex: 0 0 2rem; text-align: right; color: var(--bs-secondary-color); }
 .goal-card:hover { border-color: var(--bs-primary); }
+
+// "Pick something for me": a big cover beside the details (stacked and centred on a phone).
+.pick-cover { flex: 0 0 auto; text-align: center; }
+.pick-cover .book-cover { width: 160px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .35rem; }
+.pick-cover .book-cover-generated { width: 160px; height: 240px; font-size: .9rem; }

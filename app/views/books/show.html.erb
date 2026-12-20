@@ -115,7 +115,7 @@
         <% if admin? && @borrowing.nil? && @book.owned? %>
           <% if Member.count > 1 %>
             <%= form_with url: book_borrowings_path(@book), class: "d-flex gap-2 mt-3" do %>
-              <%= select_tag :member_id, options_from_collection_for_select(Member.alphabetical.where.not(id: current_member.id), :id, :name), class: "form-select form-select-sm", "aria-label": "Member" %>
+              <%= record_dropdown_tag :member_id, Member.alphabetical.where.not(id: current_member.id), placeholder: "Lend to a member…", class: "flex-grow-1" %>
               <%= submit_tag "Lend", class: "btn btn-sm btn-outline-primary" %>
             <% end %>
           <% end %>

@@ -16,7 +16,7 @@
     <%= hidden_field_tag :kind, "author" %>
     <%= hidden_field_tag "from_ids[]", @author.id, id: nil %>
     <div class="col-12 col-md-6"><%= label_tag :into_id, "Merge into", class: "form-label small mb-0" %>
-      <%= select_tag :into_id, options_for_select(Author.where.not(id: @author.id).alphabetical.pluck(:name, :id)), include_blank: true, class: "form-select" %></div>
+      <%= record_dropdown_tag :into_id, Author.where.not(id: @author.id).alphabetical.pluck(:name, :id), placeholder: "Choose the author to keep" %></div>
     <div class="col-auto"><%= submit_tag "Merge", class: "btn btn-outline-primary" %></div>
   <% end %>
 </div></div>

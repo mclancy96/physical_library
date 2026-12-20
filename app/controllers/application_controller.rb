@@ -1,6 +1,8 @@
 class ApplicationController < ActionController::Base
   include Authentication
 
+  helper Playbook::PbKitHelper
+
   allow_browser versions: :modern
   prepend_before_action :require_setup
   helper_method :current_member, :admin?

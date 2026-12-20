@@ -53,9 +53,9 @@
   <%= form_with url: admin_duplicates_path, method: :post, class: "row g-2 align-items-end mb-2", data: { turbo_confirm: "Merge the first into the second? The first is removed." } do %>
     <%= hidden_field_tag :kind, kind, id: nil %>
     <div class="col-12 col-md-4"><%= label_tag "any_from_#{kind}", "#{labels.fetch(kind).singularize} to remove", class: "form-label small mb-0" %>
-      <%= select_tag "from_ids[]", options_for_select(@all.fetch(kind)), id: "any_from_#{kind}", include_blank: true, class: "form-select form-select-sm" %></div>
+      <%= record_dropdown_tag "from_ids[]", @all.fetch(kind), id: "any_from_#{kind}", placeholder: "Choose…" %></div>
     <div class="col-12 col-md-4"><%= label_tag "any_into_#{kind}", "Merge into", class: "form-label small mb-0" %>
-      <%= select_tag :into_id, options_for_select(@all.fetch(kind)), id: "any_into_#{kind}", include_blank: true, class: "form-select form-select-sm" %></div>
+      <%= record_dropdown_tag :into_id, @all.fetch(kind), id: "any_into_#{kind}", placeholder: "Choose…" %></div>
     <div class="col-auto"><%= submit_tag "Merge", class: "btn btn-sm btn-outline-primary" %></div>
   <% end %>
 <% end %>

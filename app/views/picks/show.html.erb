@@ -3,9 +3,9 @@
 <p class="text-body-secondary">A book you haven't started, that's on the shelf right now, chosen to be like the ones you've enjoyed.</p>
 
 <%= form_with url: pick_path, method: :get, class: "row g-2 mb-3", data: { turbo_frame: "_top" } do %>
-  <div class="col-6 col-md-3"><%= select_tag :genre_id, options_from_collection_for_select(@genres, :id, :name, params[:genre_id]), include_blank: "Any genre", class: "form-select", "aria-label": "Genre" %></div>
-  <div class="col-6 col-md-2"><%= select_tag :shelf_id, options_from_collection_for_select(@shelves, :id, :name, params[:shelf_id]), include_blank: "Any shelf", class: "form-select", "aria-label": "Shelf" %></div>
-  <% if @tags.any? %><div class="col-6 col-md-2"><%= select_tag :tag_id, options_from_collection_for_select(@tags, :id, :name, params[:tag_id]), include_blank: "Any collection", class: "form-select", "aria-label": "Collection" %></div><% end %>
+  <div class="col-6 col-md-3"><%= record_dropdown_tag :genre_id, @genres, selected: params[:genre_id], placeholder: "Any genre" %></div>
+  <div class="col-6 col-md-2"><%= record_dropdown_tag :shelf_id, @shelves, selected: params[:shelf_id], placeholder: "Any shelf" %></div>
+  <% if @tags.any? %><div class="col-6 col-md-2"><%= record_dropdown_tag :tag_id, @tags, selected: params[:tag_id], placeholder: "Any collection" %></div><% end %>
   <div class="col-6 col-md-3"><%= select_tag :max_pages, options_for_select(PicksController::LENGTHS, params[:max_pages]), class: "form-select", "aria-label": "Length" %></div>
   <div class="col-12 col-md-2 d-grid"><%= submit_tag "Pick", class: "btn btn-primary" %></div>
 <% end %>

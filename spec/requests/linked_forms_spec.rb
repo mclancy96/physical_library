@@ -16,10 +16,25 @@ RSpec.describe "Choosing records in forms", type: :request do
     it "offers dropdowns of real records, not text boxes" do
       get new_book_path, headers: ua
       body = response.body
-      expect(body).to include('name="book[author_ids][]"', 'name="book[genre_ids][]"', 'name="book[series_id]"', 'name="book[publisher_id]"', 'name="book[shelf_id]"')
       expect(body).not_to include("book[author_names]", "book[genre_names]", "book[series_name]", "book[publisher]\"", "book[shelf_location]")
-      expect(body).to include(%(<option value="#{tolkien.id}">J.R.R. Tolkien</option>), %(<option value="#{arda.id}">Middle-earth</option>))
-      expect(body.scan('multiple="multiple"').size).to eq(2) # authors and genres
+      expect(body).not_to include("<select")
+      authors = dropdown("book_author_ids")
+      expect(authors).to have_attributes(name: "book[author_ids][]", multiple: true, creatable: true)
+      expect(authors.options).to include(a_hash_including("id" => tolkien.id, "label" => "J.R.R. Tolkien"))
+      expect(dropdown("book_genre_ids")).to have_attributes(name: "book[genre_ids][]", multiple: true, labels: [ "Fantasy" ])
+      expect(dropdown("book_series_id")).to have_attributes(name: "book[series_id]", multiple: false, labels: [ "Middle-earth" ])
+      expect(dropdown("book_publisher_id")).to have_attributes(name: "book[publisher_id]", labels: [ "Allen & Unwin" ])
+      expect(dropdown("book_shelf_id")).to have_attributes(name: "book[shelf_id]", labels: [ "Hall" ])
+    end
+
+    it "builds each dropdown with search, a clear button and a height limit" do
+      get new_book_path, headers: ua
+      %w[book_author_ids book_genre_ids book_series_id book_publisher_id book_shelf_id].each do |id|
+        el = Nokogiri::HTML(response.body).at_css("##{id}[data-pb-dropdown]")
+        expect(el["data-pb-dropdown-clearable"]).to eq("true")
+        expect(el.at_css("input[data-dropdown-autocomplete]")).to be_present
+        expect(el.at_css(".pb_dropdown_container.constrain_height")).to be_present
+      end
     end
 
     it "saves the chosen records, keeping author order" do
@@ -35,7 +50,10 @@ RSpec.describe "Choosing records in forms", type: :request do
     it "edits them, and clearing the dropdowns clears the links" do
       book = create(:book, author_ids: [ tolkien.id ], series: arda, publisher: allen, shelf: hall)
       get edit_book_path(book), headers: ua
-      expect(response.body).to include(%(<option selected="selected" value="#{tolkien.id}">), %(<option selected="selected" value="#{allen.id}">))
+      expect(dropdown("book_author_ids").selected).to eq([ tolkien.id.to_s ])
+      expect(dropdown("book_series_id").selected).to eq([ arda.id.to_s ])
+      expect(dropdown("book_publisher_id").selected).to eq([ allen.id.to_s ])
+      expect(dropdown("book_shelf_id").selected).to eq([ hall.id.to_s ])
       patch book_path(book), params: { book: { title: book.title, author_ids: [ "" ], series_id: "", publisher_id: "", shelf_id: "" } }, headers: ua
       expect(book.reload).to have_attributes(series_id: nil, publisher_id: nil, shelf_id: nil)
       expect(book.authors).to be_empty
@@ -87,7 +105,7 @@ RSpec.describe "Choosing records in forms", type: :request do
     it "lets an admin add a series with several authors, in order" do
       sign_in admin
       get new_series_path, headers: ua
-      expect(response.body).to include('name="series[author_ids][]"')
+      expect(dropdown("series_author_ids")).to have_attributes(name: "series[author_ids][]", multiple: true, creatable: true)
       post series_index_path, params: { series: { name: "Inklings", author_ids: [ "", lewis.id, tolkien.id ] } }, headers: ua
       series = Series.find_by!(name: "Inklings")
       expect(response).to redirect_to(series_path(series))
@@ -98,7 +116,7 @@ RSpec.describe "Choosing records in forms", type: :request do
       sign_in admin
       arda.update!(author_ids: [ tolkien.id ])
       get edit_series_path(arda), headers: ua
-      expect(response.body).to include(%(<option selected="selected" value="#{tolkien.id}">))
+      expect(dropdown("series_author_ids").selected).to eq([ tolkien.id.to_s ])
       patch series_path(arda), params: { series: { name: "Middle-earth" } }, headers: ua
       expect(arda.reload.authors).to eq([ tolkien ])
       patch series_path(arda), params: { series: { name: "Middle-earth", author_ids: [ "", lewis.id ] } }, headers: ua

@@ -34,7 +34,7 @@
       <h2 class="h5">Merge into another series</h2>
       <p class="small text-body-secondary">For duplicates like “Hades x Persephone” and “Hades x Persephone Saga”. All the books move across, keeping their numbers, and this series is removed.</p>
       <%= form_with url: merge_series_path(@series), method: :post, data: { turbo_confirm: "Merge “#{@series.name}” into the chosen series?" } do %>
-        <%= select_tag :target_id, options_from_collection_for_select(Series.where.not(id: @series.id).alphabetical, :id, :name), prompt: "Choose a series…", class: "form-select mb-2", required: true %>
+        <%= record_dropdown_tag :target_id, Series.where.not(id: @series.id).alphabetical, placeholder: "Choose a series…", class: "mb-2" %>
         <%= submit_tag "Merge", class: "btn btn-outline-primary" %>
       <% end %>
     </div></div>

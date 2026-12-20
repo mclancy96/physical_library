@@ -4,6 +4,6 @@
 </div>
 <div class="mb-3">
   <%= f.label :author_ids, "Authors", class: "form-label" %>
-  <%= record_select f, :author_ids, Author.alphabetical, kind: "author", multiple: true, placeholder: "Choose authors, or type to add one" %>
+  <%= record_dropdown f, :author_ids, Author.alphabetical, kind: "author", multiple: true, placeholder: "Choose authors, or type to add one" %>
   <div class="form-text">Everyone who writes in this series. A new series starts with the authors of its first book.</div>
 </div>

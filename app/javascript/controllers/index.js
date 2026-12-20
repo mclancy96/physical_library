@@ -8,7 +8,7 @@ import OfflineStatusController from "./offline_status_controller"
 import PushController from "./push_controller"
 import PwaController from "./pwa_controller"
 import ScannerController from "./scanner_controller"
-import TomSelectController from "./tom_select_controller"
+import RecordDropdownController from "./record_dropdown_controller"
 import ToastController from "./toast_controller"
 import ThemeController from "./theme_controller"
 
@@ -22,4 +22,4 @@ application.register("pwa", PwaController)
 application.register("scanner", ScannerController)
 application.register("theme", ThemeController)
 application.register("toast", ToastController)
-application.register("tom-select", TomSelectController)
+application.register("record-dropdown", RecordDropdownController)

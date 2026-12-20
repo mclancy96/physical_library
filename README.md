@@ -186,6 +186,37 @@ bundle exec rspec
 bin/rubocop
 ```
 
+## Developing: Playbook (the design system, moving in gradually)
+
+The app is Bootstrap, and is being moved to [Playbook](https://github.com/powerhome/playbook) a piece at a time. So far
+every dropdown of real records (authors, genres, series, publishers, shelves, members, collections) is a Playbook
+dropdown: searchable, with a clear button and a height limit. Use `record_dropdown` (a form field) or
+`record_dropdown_tag` (a plain field) from `LookupHelper`; they submit record ids, never names.
+
+Playbook needs more than the gem. These are the pieces, and why:
+
+- **`gem "playbook_ui"`** gives the `pb_rails(...)` helpers (`helper Playbook::PbKitHelper` in `ApplicationController`)
+  and, through its engine, puts `playbook.css` on the asset path.
+- **The kit JavaScript is bundled by esbuild**, not loaded from the gem. The gem's `playbook-rails.js` is an ES module
+  that imports `./chunks/*.js` by relative path, and Propshaft renames files with a digest, so those imports 404.
+  Instead `app/javascript/playbook.js` imports `playbook-ui/dist/playbook-rails.js` from the npm package (same version as
+  the gem) and esbuild writes one file. The kits also import React, so `react`, `react-dom` and `react-is` (17) are
+  dependencies. `bin/rails assets:precompile` builds it through the normal `yarn build`.
+- **Icons are local SVG files.** `config.icon_path = "app/assets/icons"`. A kit asks for an icon by name (`times`,
+  `chevron-down`, …) and, when no matching `.svg` is there, silently falls back to a Font Awesome webfont this app doesn't
+  load, so the icon is just missing. When a new kit shows a blank icon, copy that name's SVG from
+  `@fortawesome/fontawesome-free` (`svgs/solid/`) into `app/assets/icons`.
+- **Layout:** `shared/_head` loads `playbook` before the app stylesheet (so ours wins) and the `playbook` script.
+- **Dark mode:** Playbook turns on dark styles with a `dark` class on the kit. `record_dropdown_controller.js` keeps that
+  class in step with the app's theme, and `_playbook.scss` points the dark colours at Bootstrap's greys (Playbook's
+  rules use `!important`, so ours do too).
+- **Adding on the spot:** the "Create …" row of a dropdown with a `kind` makes the record through `POST /lookups` and
+  swaps the typed text for the real record, so only ids are ever submitted.
+- Options are `{ id:, label:, value: }`. The **id** is what the form submits.
+
+Still Bootstrap: the page chrome, buttons, cards, text inputs and the short fixed lists (read status, rating, sort,
+length), which stay native selects.
+
 ## Developing: SQLite migrations
 
 On SQLite, Rails' `remove_column` and `add_reference(..., foreign_key: true)` / `add_foreign_key` rebuild the whole table, and dropping the old table fires `ON DELETE CASCADE` / `SET NULL` on everything that points at it. On `books` that silently empties author links, genres, reading history, likes and loans. Add columns with `add_column` (or `ALTER TABLE … ADD COLUMN … REFERENCES …`) and drop them with `ALTER TABLE … DROP COLUMN`, which change the table in place, and always migrate a copy of real data and compare row counts before shipping a migration.

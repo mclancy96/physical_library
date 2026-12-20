@@ -64,3 +64,5 @@ gem "openssl", "3.2.0"
 gem "web-push", "~> 3.1"
 
 gem "rubyzip", "~> 3.7"
+
+gem "playbook_ui", "~> 18.6"

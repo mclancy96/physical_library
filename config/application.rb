@@ -20,6 +20,8 @@ Bundler.require(*Rails.groups)
 
 module HomeLibrary
   class Application < Rails::Application
+    # Playbook inlines these Font Awesome SVGs for pb icons (no webfont/CDN needed).
+    config.icon_path = "app/assets/icons"
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 

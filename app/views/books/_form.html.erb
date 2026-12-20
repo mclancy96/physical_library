@@ -16,16 +16,16 @@
     <div class="col-md-4"><%= f.label :subtitle, class: "form-label" %><%= f.text_field :subtitle, class: "form-control" %></div>
     <div class="col-md-8">
       <%= f.label :author_ids, "Authors", class: "form-label" %>
-      <%= record_select f, :author_ids, Author.alphabetical, kind: "author", multiple: true, placeholder: "Choose authors, or type to add one" %>
+      <%= record_dropdown f, :author_ids, Author.alphabetical, kind: "author", multiple: true, placeholder: "Choose authors, or type to add one" %>
       <div class="form-text">The first author you pick is the main one.</div>
     </div>
     <div class="col-md-4">
       <%= f.label :genre_ids, "Genres", class: "form-label" %>
-      <%= record_select f, :genre_ids, Genre.order(:name), kind: "genre", multiple: true, placeholder: "Choose genres" %>
+      <%= record_dropdown f, :genre_ids, Genre.order(:name), kind: "genre", multiple: true, placeholder: "Choose genres" %>
     </div>
     <div class="col-8 col-md-9">
       <%= f.label :series_id, "Series", class: "form-label" %>
-      <%= record_select f, :series_id, Series.alphabetical, kind: "series", placeholder: "No series" %>
+      <%= record_dropdown f, :series_id, Series.alphabetical, kind: "series", placeholder: "No series" %>
     </div>
     <div class="col-4 col-md-3"><%= f.label :series_position, "Book number", class: "form-label" %><%= f.number_field :series_position, class: "form-control", min: 0, step: "any", inputmode: "decimal" %></div>
     <div class="col-6 col-md-3"><%= f.label :isbn13, "ISBN-13", class: "form-label" %><%= f.text_field :isbn13, class: "form-control", inputmode: "numeric" %></div>
@@ -34,7 +34,7 @@
     <div class="col-6 col-md-3"><%= f.label :page_count, "Pages", class: "form-label" %><%= f.number_field :page_count, class: "form-control", min: 0, inputmode: "numeric" %></div>
     <div class="col-md-6">
       <%= f.label :publisher_id, "Publisher", class: "form-label" %>
-      <%= record_select f, :publisher_id, Publisher.alphabetical, kind: "publisher", placeholder: "No publisher" %>
+      <%= record_dropdown f, :publisher_id, Publisher.alphabetical, kind: "publisher", placeholder: "No publisher" %>
     </div>
     <div class="col-6 col-md-3"><%= f.label :language, class: "form-label" %><%= f.text_field :language, class: "form-control" %></div>
     <div class="col-6 col-md-3"><%= f.label :copies, class: "form-label" %><%= f.number_field :copies, class: "form-control", min: 1 %></div>
@@ -51,7 +51,7 @@
 
     <div class="col-md-6">
       <%= f.label :shelf_id, "Shelf location", class: "form-label" %>
-      <%= record_select f, :shelf_id, Shelf.alphabetical, kind: "shelf", placeholder: "Living room, top shelf…" %>
+      <%= record_dropdown f, :shelf_id, Shelf.alphabetical, kind: "shelf", placeholder: "Living room, top shelf…" %>
     </div>
     <div class="col-md-6"><%= f.label :acquired_on, "Acquired", class: "form-label" %><%= f.date_field :acquired_on, class: "form-control" %></div>
     <div class="col-12"><%= f.label :summary, class: "form-label" %><%= f.text_area :summary, rows: 3, class: "form-control" %></div>

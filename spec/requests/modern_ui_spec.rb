@@ -70,7 +70,7 @@ RSpec.describe "Modern layout", type: :request do
   it "has the theme switch on the account page and applies the saved theme before paint" do
     get account_path, headers: ua
     expect(response.body).to include('data-controller="theme"')
-    expect(response.body).to include("library.theme", "data-bs-theme")
+    expect(response.body).to include("library.theme")
   end
 
   it "puts the admin actions in a menu on the book page" do

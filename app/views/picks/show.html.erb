@@ -1,5 +1,5 @@
 <% content_for :title, "Pick something for me" %>
-<h1 class="pb_title_kit pb_title_4">Pick something for me</h1>
+<h1 class="pb_title_kit pb_title_4 ui-title-lg">Pick something for me</h1>
 <p class="ui-muted">A book you haven't started, that's on the shelf right now, chosen to be like the ones you've enjoyed.</p>
 
 <%= form_with url: pick_path, method: :get, class: "ui-row ui-g-2 mb_sm", data: { turbo_frame: "_top" } do %>
@@ -19,7 +19,7 @@
     <div class="flex_grow_1">
       <% if @reason %><div class="ui-small ui-success ui-semibold mb_xxs"><%= ui_icon "wand-magic-sparkles" %> <%= @reason %></div>
       <% elsif !@personal %><div class="ui-small ui-muted mb_xxs">A random one. Finish and rate a few books and this learns what you like.</div><% end %>
-      <h2 class="pb_title_kit pb_title_4 mb_xxs"><%= link_to @book.display_title, book_path(@book) %></h2>
+      <h2 class="pb_title_kit pb_title_4 ui-title-lg mb_xxs"><%= link_to @book.display_title, book_path(@book) %></h2>
       <div class="ui-muted"><%= @book.author_names.presence || "Unknown author" %></div>
       <% if @book.series %><div class="ui-small"><%= link_to @book.series_label, series_path(@book.series) %></div><% end %>
       <div class="ui-small ui-muted mt_xxs"><%= [ @book.publication_year, (@book.page_count && "#{@book.page_count} pages"), @book.shelf&.name ].compact_blank.join(" · ") %></div>

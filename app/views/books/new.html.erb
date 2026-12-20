@@ -4,14 +4,14 @@
   <div class="ui-row ui-g-3 mb_md">
     <div class="ui-col-md-4">
       <div class="pb_card_kit border_radius_md height_100_percent text_align_center"><div class="p_sm">
-        <h2 class="pb_title_kit pb_title_5"><%= ui_icon "barcode" %> Scan the barcode</h2>
+        <h2 class="pb_title_kit pb_title_4"><%= ui_icon "barcode" %> Scan the barcode</h2>
         <p class="ui-small ui-muted">Use your phone's camera on the ISBN barcode.</p>
         <%= link_to "Open scanner", scan_books_path, class: ui_btn(:primary) %>
       </div></div>
     </div>
     <div class="ui-col-md-4">
       <div class="pb_card_kit border_radius_md height_100_percent"><div class="p_sm">
-        <h2 class="pb_title_kit pb_title_5">Look up an ISBN</h2>
+        <h2 class="pb_title_kit pb_title_4">Look up an ISBN</h2>
         <%= form_with url: lookup_books_path do %>
           <%= ui_text_tag :isbn, params[:isbn], label: nil, placeholder: "ISBN-10 or ISBN-13", inputmode: "numeric", "aria-label": "ISBN" %>
           <%= submit_tag "Look up", class: ui_btn(:secondary) %>
@@ -20,7 +20,7 @@
     </div>
     <div class="ui-col-md-4">
       <div class="pb_card_kit border_radius_md height_100_percent"><div class="p_sm">
-        <h2 class="pb_title_kit pb_title_5">Open Library ID</h2>
+        <h2 class="pb_title_kit pb_title_4">Open Library ID</h2>
         <p class="ui-small ui-muted mb_xs">For books without an ISBN, e.g. OL7353617M.</p>
         <%= form_with url: lookup_books_path do %>
           <%= ui_text_tag :olid, nil, label: nil, placeholder: "OL…M", "aria-label": "Open Library ID" %>
@@ -29,6 +29,6 @@
       </div></div>
     </div>
   </div>
-  <h2 class="pb_title_kit pb_title_4">Or enter it yourself</h2>
+  <h2 class="pb_title_kit pb_title_4 ui-title-lg">Or enter it yourself</h2>
 <% end %>
 <div class="pb_card_kit border_radius_md"><div class="p_sm"><%= render "form", book: @book %></div></div>

@@ -1,6 +1,6 @@
 <%# locals: (title:, rows:, empty:, date_label: nil) %>
 <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm">
-  <h2 class="pb_title_kit pb_title_5"><%= title %></h2>
+  <h2 class="pb_title_kit pb_title_4"><%= title %></h2>
   <% if rows.any? %>
     <ul class="ui-unstyled mb_none">
       <% rows.each do |book, detail| %><li class="py_xxs border_bottom_default"><%= link_to book.title, book %> <% if detail.present? %><span class="ui-small ui-muted">· <%= detail %></span><% end %></li><% end %>

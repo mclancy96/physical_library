@@ -14,7 +14,7 @@
   <%= link_to "See your books", books_path(sort: "newest"), class: ui_btn(:primary) %>
 <% end %>
 <% if @import.log.present? %>
-  <h2 class="pb_title_kit pb_title_5 mt_sm">Notes</h2>
+  <h2 class="pb_title_kit pb_title_4 mt_sm">Notes</h2>
   <pre class="bg-body-tertiary p_sm ui-small" style="white-space: pre-wrap"><%= @import.log %></pre>
 <% end %>
 <%= link_to "All imports", admin_imports_path, class: ui_btn(:link, extra: "mt_xs") %>

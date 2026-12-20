@@ -1,5 +1,5 @@
 <% content_for :title, "Reset password" %>
-<h2 class="pb_title_kit pb_title_5 mb_sm">Forgot your password?</h2>
+<h2 class="pb_title_kit pb_title_4 mb_sm">Forgot your password?</h2>
 <%= form_with url: passwords_path do %>
   <%= ui_text_tag :email, params[:email], type: :email_field_tag, required: true, autofocus: true, autocomplete: "email" %>
   <%= submit_tag "Email me a reset link", class: ui_btn(:primary, block: true) %>

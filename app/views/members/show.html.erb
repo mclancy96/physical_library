@@ -16,7 +16,7 @@
     <%= render "members/book_table", title: "Finished", rows: @finished.map { |r| [r.book, [r.finished_on&.to_fs(:short), (r.rating && "★" * r.rating)].compact.join(" ")] }, empty: "Nothing finished yet." %>
   </div>
 </div>
-<h2 class="pb_title_kit pb_title_4 mt_xs">Liked</h2>
+<h2 class="pb_title_kit pb_title_4 ui-title-lg mt_xs">Liked</h2>
 <% if @liked.any? %>
   <%= render "home/shelf", books: @liked %>
 <% else %>

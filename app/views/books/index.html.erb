@@ -13,7 +13,7 @@
     <div class="flex_1"><%= ui_text_tag :query, @query, type: :search_field_tag, label: nil, placeholder: "Title, author, series, shelf or ISBN", "aria-label": "Search", autocomplete: "off", id: "books-query", data: { action: "input->autosubmit#debounced" }, wrapper: { class: "mb_none" } %></div>
     <div class="books-sort"><%= ui_select_tag :sort, options_for_select([["Title", "title"], ["Author", "author"], ["Recently added", "newest"], ["Newest published", "year"], ["Most pages", "pages"], ["Dewey / shelf", "dewey"]], @sort),
           "aria-label": "Sort", data: { action: "autosubmit#submit" }, wrapper: { class: "mb_none" } %></div>
-    <button class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" type="submit" aria-label="Search"><%= ui_icon "magnifying-glass" %></button>
+    <button class="<%= ui_btn(:secondary, size: :sm) %>" type="submit" aria-label="Search"><%= ui_icon "magnifying-glass" %></button>
   </div>
 <% end %>
 
@@ -34,8 +34,8 @@
         <% end %>
       </nav>
       <div class="ui-btn-group view-switch" role="group" aria-label="Layout">
-        <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" data-books-view-target="button" data-books-view-mode-param="list" data-action="books-view#choose" aria-label="List"><%= ui_icon "list" %></button>
-        <button type="button" class="pb_button_kit pb_button_secondary pb_button_inline pb_button_enabled" data-books-view-target="button" data-books-view-mode-param="grid" data-action="books-view#choose" aria-label="Covers"><%= ui_icon "table-cells-large" %></button>
+        <button type="button" class="<%= ui_btn(:secondary, size: :sm) %>" data-books-view-target="button" data-books-view-mode-param="list" data-action="books-view#choose" aria-label="List"><%= ui_icon "list" %></button>
+        <button type="button" class="<%= ui_btn(:secondary, size: :sm) %>" data-books-view-target="button" data-books-view-mode-param="grid" data-action="books-view#choose" aria-label="Covers"><%= ui_icon "table-cells-large" %></button>
       </div>
     </div>
     <p class="ui-small ui-muted mb_sm" aria-live="polite"><%= pluralize(number_with_delimiter(@total), "book") %><%= " matching “#{@query}”" if @query.present? %></p>

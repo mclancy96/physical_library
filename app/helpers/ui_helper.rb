@@ -25,8 +25,8 @@ module UiHelper
   def ui_badge(text, variant: :neutral, rounded: false, **html)
     variant = variant.to_s
     variant = "neutral" unless BADGE_VARIANTS.include?(variant)
-    klass = ["pb_badge_kit", (variant == "success" ? "success_sm" : variant), (rounded ? "rounded" : nil)].compact.join("_")
-    tag.div(tag.span(text), **html, class: [klass, html[:class]])
+    klass = [ "pb_badge_kit", (variant == "success" ? "success_sm" : variant), (rounded ? "rounded" : nil) ].compact.join("_")
+    tag.div(tag.span(text), **html, class: [ klass, html[:class] ])
   end
 
   # An inline SVG from app/assets/icons (Font Awesome). `name` is the file name without ".svg".
@@ -39,7 +39,7 @@ module UiHelper
   # Playbook has no alert kit; a card with a coloured side bar is its equivalent.
   def ui_alert(variant = :info, **html, &block)
     color = ALERT_COLORS.fetch(variant.to_sym, "neutral")
-    classes = ["pb_card_kit", "pb_card_kit_highlight_side", "pb_card_kit_highlight_#{color}", "p_sm", "border_radius_md", "mb_sm", html.delete(:class)]
+    classes = [ "pb_card_kit", "pb_card_kit_highlight_side", "pb_card_kit_highlight_#{color}", "p_sm", "border_radius_md", "mb_sm", html.delete(:class) ]
     tag.div(**html, role: "alert", class: classes.compact, &block)
   end
 
@@ -67,24 +67,24 @@ module UiHelper
 
   # Text-like inputs (text, email, password, number, date, time, search, file).
   def ui_field(input, label: nil, for_id: nil, hint: nil, error: nil, css: nil, **html, &block)
-    body = safe_join([block ? capture(&block) : nil, input, ui_error_text(error)].compact)
-    tag.div(**html, class: ["pb_text_input_kit", "mb_sm", (error.present? ? "error" : nil), css].compact) do
-      safe_join([ui_label(label, for_id), tag.div(body, class: "text_input_wrapper"), ui_hint(hint)].compact)
+    body = safe_join([ block ? capture(&block) : nil, input, ui_error_text(error) ].compact)
+    tag.div(**html, class: [ "pb_text_input_kit", "mb_sm", (error.present? ? "error" : nil), css ].compact) do
+      safe_join([ ui_label(label, for_id), tag.div(body, class: "text_input_wrapper"), ui_hint(hint) ].compact)
     end
   end
 
   def ui_textarea_field(input, label: nil, for_id: nil, hint: nil, error: nil, css: nil, **html)
-    tag.div(**html, class: ["pb_textarea_kit", "mb_sm", css].compact) do
-      safe_join([ui_label(label, for_id, "pb_caption_kit_md_lighter"), input, ui_error_text(error), ui_hint(hint)].compact)
+    tag.div(**html, class: [ "pb_textarea_kit", "mb_sm", css ].compact) do
+      safe_join([ ui_label(label, for_id, "pb_caption_kit_md_lighter"), input, ui_error_text(error), ui_hint(hint) ].compact)
     end
   end
 
   def ui_select_field(input, label: nil, for_id: nil, hint: nil, error: nil, css: nil, **html)
     caret = ui_icon("chevron-down", size: "sm", classname: "pb_select_kit_caret")
-    tag.div(**html, "data-pb-select": "true", class: ["pb_select", "mb_sm", css].compact) do
+    tag.div(**html, "data-pb-select": "true", class: [ "pb_select", "mb_sm", css ].compact) do
       safe_join([
                   (label.present? ? tag.label(tag.div(label, class: "pb_caption_kit_md_lighter"), class: "pb_select_kit_label", for: for_id) : nil),
-                  tag.label(safe_join([input, ui_error_text(error), caret]), class: "pb_select_kit_wrapper", for: for_id),
+                  tag.label(safe_join([ input, ui_error_text(error), caret ]), class: "pb_select_kit_wrapper", for: for_id),
                   ui_hint(hint)
                 ].compact)
     end
@@ -97,24 +97,24 @@ module UiHelper
     tick = ui_icon("check", classname: "check_icon")
     box = tag.span(tick, class: "pb_checkbox_checkmark", "data-pb-checkbox-icon-span": "true")
     text = tag.span(tag.div(label, class: "pb_body_kit"), class: "pb_checkbox_label")
-    tag.div(**html, class: ["mb_xs", html[:class]].compact) do
-      safe_join([tag.label(safe_join([input, box, text]), class: "pb_checkbox_kit", for: for_id), ui_hint(hint)].compact)
+    tag.div(**html, class: [ "mb_xs", html[:class] ].compact) do
+      safe_join([ tag.label(safe_join([ input, box, text ]), class: "pb_checkbox_kit", for: for_id), ui_hint(hint) ].compact)
     end
   end
 
   def ui_radio(input, label, for_id: nil, hint: nil, **html)
     text = tag.div(label, class: "pb_body_kit")
-    tag.div(**html, class: ["mb_xs", html[:class]].compact) do
-      safe_join([tag.label(safe_join([input, tag.span(class: "pb_radio_button"), text]), class: "pb_radio_kit", for: for_id), ui_hint(hint)].compact)
+    tag.div(**html, class: [ "mb_xs", html[:class] ].compact) do
+      safe_join([ tag.label(safe_join([ input, tag.span(class: "pb_radio_button"), text ]), class: "pb_radio_kit", for: for_id), ui_hint(hint) ].compact)
     end
   end
 
   # An on/off switch. `input` must be a checkbox.
   def ui_switch(input, label, for_id: nil, hint: nil, **html)
-    control = tag.label(safe_join([input, tag.div(class: "pb_toggle_control")]), class: "pb_toggle_wrapper", for: for_id)
-    tag.div(**html, class: ["display_flex", "align_items_center", "gap_xs", "mb_xs", html[:class]].compact) do
-      safe_join([tag.div(control, class: "pb_toggle_kit_sm_on"), tag.label(label, for: for_id, class: "ui_switch_label"), ui_hint(hint)].compact)
-    end
+    control = tag.label(safe_join([ input, tag.div(class: "pb_toggle_control") ]), class: "pb_toggle_wrapper", for: for_id)
+    row = tag.div(safe_join([ tag.div(control, class: "pb_toggle_kit_sm_on"), tag.label(label, for: for_id, class: "ui-switch-label") ]),
+                  class: "display_flex align_items_center gap_xs")
+    tag.div(**html, class: [ "mb_xs", html[:class] ].compact) { safe_join([ row, ui_hint(hint) ].compact) }
   end
 
   # --- Form-builder shortcuts --------------------------------------------------------------------------------------

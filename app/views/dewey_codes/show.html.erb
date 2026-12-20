@@ -13,6 +13,6 @@
     </div>
   </details>
 <% end %>
-<h2 class="pb_title_kit pb_title_4"><%= pluralize(@books.total_entries, "book") %></h2>
+<h2 class="pb_title_kit pb_title_4 ui-title-lg"><%= pluralize(@books.total_entries, "book") %></h2>
 <div class="ui-row"><%= render partial: "books/book", collection: @books, as: :book %></div>
 <%= will_paginate @books, renderer: UiPaginationRenderer, previous_label: "‹", next_label: "›" %>

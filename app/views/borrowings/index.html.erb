@@ -5,7 +5,7 @@
     <%= link_to params[:all] ? "Just mine" : "Everyone's", borrowings_path(all: (params[:all] ? nil : 1)), class: ui_btn(:secondary) %>
   <% end %>
 </div>
-<h2 class="pb_title_kit pb_title_4 mt_xs">Borrowed now</h2>
+<h2 class="pb_title_kit pb_title_4 ui-title-lg mt_xs">Borrowed now</h2>
 <% if @active.any? %>
   <div class="ui-table-wrap">
     <table class="ui-table">
@@ -26,7 +26,7 @@
 <% else %>
   <p class="ui-muted">Nothing is lent out.</p>
 <% end %>
-<h2 class="pb_title_kit pb_title_4 mt_md">Returned</h2>
+<h2 class="pb_title_kit pb_title_4 ui-title-lg mt_md">Returned</h2>
 <% if @returned.any? %>
   <div class="ui-table-wrap">
     <table class="ui-table ui-table-sm">

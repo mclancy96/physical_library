@@ -1,6 +1,6 @@
 <%# locals: (key:, meta:, books:, expanded:) %>
 <% shown = expanded ? books : books.first(AuditsController::LIMIT) %>
-<h2 class="pb_title_kit pb_title_5 mt_md" id="<%= key %>"><span id="section-<%= key %>"><%= meta[:title] %></span> <span class="pb_badge_kit_neutral_rounded"><%= books.size %></span></h2>
+<h2 class="pb_title_kit pb_title_4 mt_md" id="<%= key %>"><span id="section-<%= key %>"><%= meta[:title] %></span> <span class="pb_badge_kit_neutral_rounded"><%= books.size %></span></h2>
 <% if books.empty? %>
   <p class="ui-muted"><%= meta[:empty] %></p>
 <% else %>

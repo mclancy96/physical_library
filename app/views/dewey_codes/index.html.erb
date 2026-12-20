@@ -5,7 +5,7 @@
   <% @classes.each do |c| %>
     <div class="ui-col-6 ui-col-md-4 ui-col-lg-3">
       <%= link_to c, class: "pb_card_kit border_radius_md height_100_percent ui-nodecoration" do %>
-        <div class="p_sm"><div class="pb_title_kit pb_title_4 ui-semibold"><%= c.code %></div><div><%= c.description %></div>
+        <div class="p_sm"><div class="pb_title_kit pb_title_4 ui-title-lg ui-semibold"><%= c.code %></div><div><%= c.description %></div>
           <div class="ui-small ui-muted mt_xxs"><%= pluralize(@counts[c.code] || 0, "book") %></div></div>
       <% end %>
     </div>

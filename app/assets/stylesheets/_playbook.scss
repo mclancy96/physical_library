@@ -1,15 +1,15 @@
-// Playbook dropdowns inside the Bootstrap-themed pages. In dark mode, borrow Bootstrap's greys so a dropdown
+// Playbook dropdowns on the app's own theme. In dark mode, use the app's greys so a dropdown
 // doesn't stand out as Playbook's own purple-navy next to the rest of the form.
-[data-bs-theme="dark"] .pb_dropdown_default.dark {
+html.dark .pb_dropdown_default.dark {
   .dropdown_wrapper .dropdown_trigger_wrapper {
-    background-color: var(--bs-tertiary-bg) !important;
-    border-color: var(--bs-border-color) !important;
+    background-color: var(--ui-surface) !important;
+    border-color: var(--ui-border) !important;
   }
-  .dropdown_wrapper .dropdown_trigger_wrapper:hover { border-color: var(--bs-secondary-color) !important; }
+  .dropdown_wrapper .dropdown_trigger_wrapper:hover { border-color: var(--ui-muted) !important; }
   .pb_dropdown_container {
-    background-color: var(--bs-body-bg) !important;
-    border-color: var(--bs-border-color) !important;
+    background-color: var(--ui-bg) !important;
+    border-color: var(--ui-border) !important;
   }
-  .pb_dropdown_container .pb_dropdown_option_list { border-color: var(--bs-border-color) !important; }
-  .pb_dropdown_container .pb_dropdown_option_list:hover { background-color: var(--bs-tertiary-bg) !important; }
+  .pb_dropdown_container .pb_dropdown_option_list { border-color: var(--ui-border) !important; }
+  .pb_dropdown_container .pb_dropdown_option_list:hover { background-color: var(--ui-surface) !important; }
 }

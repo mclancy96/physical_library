@@ -1,6 +1,6 @@
 <% content_for :title, "Home" %>
 <div class="display_flex align_items_center justify_content_space_between mb_sm">
-  <h1 class="pb_title_kit pb_title_4 mb_none">Hi, <%= current_member.name %></h1>
+  <h1 class="pb_title_kit pb_title_4 ui-title-lg mb_none">Hi, <%= current_member.name %></h1>
   <%= link_to scan_books_path, class: ui_btn(:primary) do %><%= ui_icon "barcode" %> Scan a book<% end %>
 </div>
 <%= link_to pick_path, class: ui_btn(:secondary, block: true, extra: "mb_sm") do %><%= ui_icon "shuffle" %> Pick something for me<% end %>
@@ -23,7 +23,7 @@
 
 <% if @borrowings.any? || @reservations.any? %>
   <section class="mb_md">
-    <h2 class="pb_title_kit pb_title_5">Your loans</h2>
+    <h2 class="pb_title_kit pb_title_4">Your loans</h2>
     <div class="ui-list">
       <% @borrowings.each do |b| %>
         <div class="display_flex justify_content_space_between align_items_center gap_xs">
@@ -42,7 +42,7 @@
 <% end %>
 
 <section class="mb_md">
-  <h2 class="pb_title_kit pb_title_5">Currently reading</h2>
+  <h2 class="pb_title_kit pb_title_4">Currently reading</h2>
   <% if @reading.any? %>
     <div class="shelf-row">
       <% @reading.each do |status| %>
@@ -65,21 +65,21 @@
 
 <% if @recently_added.any? %>
   <section class="mb_md">
-    <h2 class="pb_title_kit pb_title_5">Recently added</h2>
+    <h2 class="pb_title_kit pb_title_4">Recently added</h2>
     <%= render "home/shelf", books: @recently_added %>
   </section>
 <% end %>
 
 <% if @recently_finished.any? %>
   <section class="mb_md">
-    <h2 class="pb_title_kit pb_title_5">You finished</h2>
+    <h2 class="pb_title_kit pb_title_4">You finished</h2>
     <%= render "home/shelf", books: @recently_finished.map(&:book), caption: ->(book) { @recently_finished.find { |r| r.book_id == book.id }.finished_on&.to_fs(:short) } %>
   </section>
 <% end %>
 
 <% if @recent_likes.any? %>
   <section class="mb_md">
-    <h2 class="pb_title_kit pb_title_5">Recent likes</h2>
+    <h2 class="pb_title_kit pb_title_4">Recent likes</h2>
     <%= render "home/shelf", books: @recent_likes.map(&:book).uniq, caption: ->(book) { @recent_likes.select { |l| l.book_id == book.id }.map { |l| l.member.name }.uniq.join(", ") } %>
   </section>
 <% end %>

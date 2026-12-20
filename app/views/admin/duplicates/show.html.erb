@@ -8,7 +8,7 @@
 
 <% @kinds.each do |kind| %>
   <% groups = @groups.fetch(kind) %>
-  <h2 class="pb_title_kit pb_title_5 mt_md"><%= labels.fetch(kind) %> <span class="pb_badge_kit_neutral_rounded"><%= groups.size %></span></h2>
+  <h2 class="pb_title_kit pb_title_4 mt_md"><%= labels.fetch(kind) %> <span class="pb_badge_kit_neutral_rounded"><%= groups.size %></span></h2>
   <% if groups.empty? %>
     <p class="ui-muted">None that look alike.</p>
   <% else %>
@@ -29,7 +29,7 @@
   <% end %>
 <% end %>
 
-<h2 class="pb_title_kit pb_title_5 mt_md">Books listed twice <span class="pb_badge_kit_neutral_rounded"><%= @books.size %></span></h2>
+<h2 class="pb_title_kit pb_title_4 mt_md">Books listed twice <span class="pb_badge_kit_neutral_rounded"><%= @books.size %></span></h2>
 <% if @books.empty? %>
   <p class="ui-muted">No two books share both a title and an author.</p>
 <% else %>
@@ -44,7 +44,7 @@
   <% end %>
 <% end %>
 
-<h2 class="pb_title_kit pb_title_5 mt_md">Merge any two</h2>
+<h2 class="pb_title_kit pb_title_4 mt_md">Merge any two</h2>
 <p class="ui-muted ui-small">For spellings the list above didn't catch.</p>
 <% @kinds.each do |kind| %>
   <%= form_with url: admin_duplicates_path, method: :post, class: "ui-row ui-g-2 align_items_end mb_xs", data: { turbo_confirm: "Merge the first into the second? The first is removed." } do %>

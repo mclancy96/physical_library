@@ -5,7 +5,7 @@
   <div class="ui-col-lg-8">
     <%= form_with model: @series, url: series_path(@series), method: :patch, data: { turbo: false } do |f| %>
       <%= render "series/fields", f: f %>
-      <h2 class="pb_title_kit pb_title_5">Books</h2>
+      <h2 class="pb_title_kit pb_title_4">Books</h2>
       <div class="ui-list mb_sm">
         <% @series.ordered_books.each do |book| %>
           <div class="display_flex align_items_center gap_sm">
@@ -27,7 +27,7 @@
   </div>
   <div class="ui-col-lg-4">
     <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_5">Merge into another series</h2>
+      <h2 class="pb_title_kit pb_title_4">Merge into another series</h2>
       <p class="ui-small ui-muted">For duplicates like “Hades x Persephone” and “Hades x Persephone Saga”. All the books move across, keeping their numbers, and this series is removed.</p>
       <%= form_with url: merge_series_path(@series), method: :post, data: { turbo_confirm: "Merge “#{@series.name}” into the chosen series?" } do %>
         <%= record_dropdown_tag :target_id, Series.where.not(id: @series.id).alphabetical, placeholder: "Choose a series…", class: "mb_xs" %>
@@ -35,7 +35,7 @@
       <% end %>
     </div></div>
     <div class="pb_card_kit border_radius_md border-danger"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_5">Delete series</h2>
+      <h2 class="pb_title_kit pb_title_4">Delete series</h2>
       <p class="ui-small ui-muted">The <%= pluralize(@series.books.count, "book") %> stay in your library without a series.</p>
       <%= button_to "Delete series", series_path(@series), method: :delete, class: ui_btn(:secondary, extra: "ui-danger-outline"), form: { data: { turbo_confirm: "Delete “#{@series.name}”? Its books are kept." } } %>
     </div></div>

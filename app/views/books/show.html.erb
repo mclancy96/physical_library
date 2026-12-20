@@ -29,8 +29,8 @@
     <% end %>
   </div>
   <div class="book-head-info text_align_left">
-    <h1 class="book-title"><%= @book.title %><% unless @book.owned? %> <span class="pb_badge_kit_warning pb_title_kit pb_title_6">Wishlist</span><% end %></h1>
-    <% if @book.subtitle.present? %><p class="ui-lead pb_title_kit pb_title_6 mb_xxs"><%= @book.subtitle %></p><% end %>
+    <h1 class="book-title"><%= @book.title %><% unless @book.owned? %> <span class="pb_badge_kit_warning pb_title_kit pb_title_4">Wishlist</span><% end %></h1>
+    <% if @book.subtitle.present? %><p class="ui-lead pb_title_kit pb_title_4 mb_xxs"><%= @book.subtitle %></p><% end %>
     <p class="mb_xs">
       <% if @book.authors.any? %>
         by <%= safe_join(@book.authors.map { |a| link_to(a.name, a) }, ", ") %>
@@ -104,7 +104,7 @@
   <div class="ui-col-lg-6">
     <div class="pb_card_kit border_radius_md height_100_percent">
       <div class="p_sm">
-        <h2 class="pb_title_kit pb_title_4">Borrow and return</h2>
+        <h2 class="pb_title_kit pb_title_4 ui-title-lg">Borrow and return</h2>
         <% if @borrowing %>
           <p class="mb_xs">Borrowed by <strong><%= @borrowing.member && @borrowing.member == current_member ? "you" : @borrowing.borrower_label %></strong> on <%= @borrowing.borrowed_on.to_fs(:long) %>, due <%= @borrowing.due_on.to_fs(:long) %>.
             <% if @borrowing.overdue? %><span class="pb_badge_kit_error">Overdue</span><% end %></p>
@@ -126,7 +126,7 @@
           <% end %>
         <% end %>
         <% if @reservations.any? %>
-          <h3 class="pb_title_kit pb_title_6 mt_sm">Waiting list</h3>
+          <h3 class="pb_title_kit pb_title_4 mt_sm">Waiting list</h3>
           <ol class="mb_none">
             <% @reservations.each do |r| %>
               <li><%= r.member == current_member ? "You" : r.member.name %> <span class="ui-muted ui-small">until <%= r.expires_on.to_fs(:short) %></span></li>
@@ -146,7 +146,7 @@
   <div class="ui-col-lg-6" id="reading">
     <div class="pb_card_kit border_radius_md height_100_percent">
       <div class="p_sm">
-        <h2 class="pb_title_kit pb_title_4">Your reading</h2>
+        <h2 class="pb_title_kit pb_title_4 ui-title-lg">Your reading</h2>
         <%= render "read_statuses/form", read_status: @read_status, book: @book %>
       </div>
     </div>
@@ -156,7 +156,7 @@
 <% if @history.any? %>
   <div class="pb_card_kit border_radius_md mt_md">
     <div class="p_sm">
-      <h2 class="pb_title_kit pb_title_4">Read history</h2>
+      <h2 class="pb_title_kit pb_title_4 ui-title-lg">Read history</h2>
       <div class="ui-table-wrap">
         <table class="ui-table mb_none">
           <thead><tr><th>Who</th><th>Status</th><th>Started</th><th>Finished</th><th>Rating</th></tr></thead>
@@ -181,7 +181,7 @@
 <div class="ui-modal" id="delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" data-controller="dialog" data-action="click->dialog#backdrop">
   <div class="ui-modal-box">
     <div class="ui-modal-head">
-      <h2 class="pb_title_kit pb_title_5" id="delete-dialog-title">Delete confirmation</h2>
+      <h2 class="pb_title_kit pb_title_4" id="delete-dialog-title">Delete confirmation</h2>
       <button type="button" class="ui-toast-close" data-action="dialog#close" aria-label="Close">&times;</button>
     </div>
     <div class="ui-modal-body">Are you sure you'd like to delete <%= @book.title %>? Its lending and reading history goes too.</div>

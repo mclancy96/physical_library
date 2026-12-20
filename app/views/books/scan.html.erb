@@ -1,6 +1,6 @@
 <% content_for :title, "Scan" %>
 <div class="mx_auto" style="max-width: 560px" data-controller="scanner" data-scanner-lookup-url-value="<%= lookup_books_path %>" data-scanner-batch-url-value="<%= batch_books_path %>" data-scanner-admin-value="<%= admin? %>">
-  <h1 class="pb_title_kit pb_title_4">Scan a barcode</h1>
+  <h1 class="pb_title_kit pb_title_4 ui-title-lg">Scan a barcode</h1>
   <p class="ui-muted">Point the camera at the barcode on the back cover. If it's already in the library, you'll go straight to it.<% if admin? %> If not, it's looked up so you can add it.<% end %></p>
   <div id="scanner-view" class="scanner-view mb_sm" data-scanner-target="view"></div>
   <div class="display_flex gap_xs mb_sm">

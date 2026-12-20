@@ -7,13 +7,13 @@
         <%= render "shared/errors", record: @member %>
         <%= ui_text f, :name, autocomplete: "username" %>
         <%= ui_text f, :email, type: :email_field, autocomplete: "email", hint: "Used to sign in and for password-reset emails." %>
-        <h2 class="pb_title_kit pb_title_5 mt_md">Reading</h2>
+        <h2 class="pb_title_kit pb_title_4 mt_md">Reading</h2>
         <div class="ui-row ui-g-2 mb_sm">
           <div class="ui-col-6"><%= ui_text f, :reading_goal, type: :number_field, label: "Books to read each year", min: 1, max: 1000, inputmode: "numeric", placeholder: "No goal" %></div>
           <div class="ui-col-6"><%= ui_text f, :reminder_time, type: :time_field, label: "Remind me at", required: true %></div>
           <div class="ui-col-12"><%= ui_hint "Times are in #{Time.zone.name}. Reminders only arrive on devices where you turn them on." %></div>
         </div>
-        <h2 class="pb_title_kit pb_title_5 mt_md">Change password</h2>
+        <h2 class="pb_title_kit pb_title_4 mt_md">Change password</h2>
         <%= ui_text_tag :current_password, nil, type: :password_field_tag, label: "Current password", autocomplete: "current-password" %>
         <div class="ui-row ui-g-2 mb_sm">
           <div class="ui-col-md-6"><%= ui_text f, :password, type: :password_field, label: "New password", autocomplete: "new-password" %></div>
@@ -25,7 +25,7 @@
   </div>
   <div class="ui-col-lg-5">
     <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm" data-controller="push" data-push-key-value="<%= Push::Keys.pair.public_key %>">
-      <h2 class="pb_title_kit pb_title_5">Due-date reminders</h2>
+      <h2 class="pb_title_kit pb_title_4">Due-date reminders</h2>
       <p class="ui-small ui-muted mb_xs">A notification once a day, only when a book you borrowed is overdue or due soon, or one you reserved is back. Nothing to do means no message.</p>
       <p class="ui-small mb_xs" data-push-target="status" aria-live="polite">Checking…</p>
       <div class="display_flex flex_wrap_wrap gap_xs">
@@ -36,7 +36,7 @@
       <p class="ui-small ui-muted mt_xs mb_none">You have <%= pluralize(current_member.push_subscriptions.count, "device") %> registered.</p>
     </div></div>
     <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm" data-controller="theme">
-      <h2 class="pb_title_kit pb_title_5">Appearance</h2>
+      <h2 class="pb_title_kit pb_title_4">Appearance</h2>
       <p class="ui-small ui-muted mb_xs">System follows your phone's light or dark setting. The choice is saved on this device.</p>
       <div class="ui-btn-group width_100_percent" role="group" aria-label="Theme">
         <% %w[system light dark].each do |mode| %>
@@ -45,7 +45,7 @@
       </div>
     </div></div>
     <div class="pb_card_kit border_radius_md mb_sm"><div class="p_sm" data-controller="offline-status">
-      <h2 class="pb_title_kit pb_title_5">Offline</h2>
+      <h2 class="pb_title_kit pb_title_4">Offline</h2>
       <p class="ui-small ui-muted">The catalog is saved on this device whenever you're online, so you can search it, check if you own a book, queue new ones and update your reading away from home.</p>
       <ul class="ui-unstyled ui-small mb_xs">
         <li>Catalog saved: <strong data-offline-status-target="saved">checking…</strong></li>

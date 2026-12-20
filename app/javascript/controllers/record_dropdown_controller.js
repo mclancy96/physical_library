@@ -22,7 +22,7 @@ export default class extends Controller {
     this.element.addEventListener("focusin", this.onFocus)
     this.syncTheme()
     this.observer = new MutationObserver(() => this.syncTheme())
-    this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-bs-theme"] })
+    this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
   }
 
   disconnect() {

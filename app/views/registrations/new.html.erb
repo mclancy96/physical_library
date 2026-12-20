@@ -1,5 +1,5 @@
 <% content_for :title, "Create an account" %>
-<h2 class="pb_title_kit pb_title_5 mb_sm">Create an account</h2>
+<h2 class="pb_title_kit pb_title_4 mb_sm">Create an account</h2>
 <%= form_with model: @member, url: registration_path, data: { turbo: false } do |f| %>
   <%= render "setups/member_fields", f: f, member: @member %>
   <%= f.submit "Create account", class: ui_btn(:primary, block: true) %>

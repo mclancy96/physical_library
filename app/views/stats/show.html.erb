@@ -1,6 +1,6 @@
 <% content_for :title, "Reading stats" %>
 <div class="display_flex align_items_center justify_content_space_between mb_sm gap_xs">
-  <h1 class="pb_title_kit pb_title_4 mb_none">Reading stats</h1>
+  <h1 class="pb_title_kit pb_title_4 ui-title-lg mb_none">Reading stats</h1>
   <% if @years.size > 1 || (@years.any? && !@years.key?(@year)) %>
     <div class="chips"><% (@years.keys | [ @year ]).sort.reverse.each do |y| %><%= link_to y, stats_path(year: y), class: "chip #{'active' if y == @year}" %><% end %></div>
   <% end %>
@@ -26,7 +26,7 @@
 <div class="ui-row ui-g-3">
   <div class="ui-col-lg-6">
     <div class="pb_card_kit border_radius_md height_100_percent"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_6">Books finished by month</h2>
+      <h2 class="pb_title_kit pb_title_4">Books finished by month</h2>
       <% max = [ @by_month.values.max.to_i, 1 ].max %>
       <div class="bars" role="img" aria-label="Books finished each month of <%= @year %>">
         <% (1..12).each do |m| %>
@@ -37,7 +37,7 @@
   </div>
   <div class="ui-col-lg-6">
     <div class="pb_card_kit border_radius_md height_100_percent"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_6">Books per year</h2>
+      <h2 class="pb_title_kit pb_title_4">Books per year</h2>
       <% if @years.any? %>
         <% ymax = @years.values.max %>
         <% @years.sort.reverse.each do |y, n| %>
@@ -50,7 +50,7 @@
   </div>
   <div class="ui-col-md-6">
     <div class="pb_card_kit border_radius_md height_100_percent"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_6">Most-read authors in <%= @year %></h2>
+      <h2 class="pb_title_kit pb_title_4">Most-read authors in <%= @year %></h2>
       <% if @top_authors.any? %>
         <ol class="mb_none pl_sm"><% @top_authors.each do |(id, name), n| %><li><%= link_to name, author_path(id) %> <span class="ui-muted ui-small">× <%= n %></span></li><% end %></ol>
       <% else %><p class="ui-muted ui-small mb_none">Nothing finished yet this year.</p><% end %>
@@ -58,7 +58,7 @@
   </div>
   <div class="ui-col-md-6">
     <div class="pb_card_kit border_radius_md height_100_percent"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_6">Top genres in <%= @year %></h2>
+      <h2 class="pb_title_kit pb_title_4">Top genres in <%= @year %></h2>
       <% if @top_genres.any? %>
         <ol class="mb_none pl_sm"><% @top_genres.each do |(id, name), n| %><li><%= link_to name, genre_path(id) %> <span class="ui-muted ui-small">× <%= n %></span></li><% end %></ol>
       <% else %><p class="ui-muted ui-small mb_none">No genres yet.</p><% end %>
@@ -67,7 +67,7 @@
   <% if @ratings.any? %>
     <div class="ui-col-12">
       <div class="pb_card_kit border_radius_md"><div class="p_sm">
-        <h2 class="pb_title_kit pb_title_6">Your ratings</h2>
+        <h2 class="pb_title_kit pb_title_4">Your ratings</h2>
         <% rmax = @ratings.values.max %>
         <% 5.downto(1).each do |stars| %>
           <div class="hbar"><span class="hbar-label"><%= "★" * stars %></span><div class="hbar-track"><div class="hbar-fill" style="width: <%= (@ratings[stars].to_i * 100.0 / rmax).round %>%"></div></div><span class="hbar-n"><%= @ratings[stars].to_i %></span></div>
@@ -77,7 +77,7 @@
   <% end %>
   <div class="ui-col-12">
     <div class="pb_card_kit border_radius_md"><div class="p_sm">
-      <h2 class="pb_title_kit pb_title_6">The library</h2>
+      <h2 class="pb_title_kit pb_title_4">The library</h2>
       <p class="mb_none ui-small">
         <%= link_to pluralize(number_with_delimiter(@library[:books]), "book"), books_path %> by <%= link_to pluralize(number_with_delimiter(@library[:authors]), "author"), authors_path %>,
         <%= link_to "#{@library[:series]} series", series_index_path %>, about <%= number_with_delimiter(@library[:pages]) %> pages in all.

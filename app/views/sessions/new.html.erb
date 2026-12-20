@@ -1,5 +1,5 @@
 <% content_for :title, "Sign in" %>
-<h2 class="pb_title_kit pb_title_5 mb_sm">Sign in</h2>
+<h2 class="pb_title_kit pb_title_4 mb_sm">Sign in</h2>
 <%= form_with url: session_path, data: { turbo: false } do %>
   <%= ui_text_tag :login, @login, label: "Name or email", required: true, autofocus: true, autocomplete: "username", autocapitalize: "none" %>
   <%= ui_text_tag :password, nil, type: :password_field_tag, required: true, autocomplete: "current-password" %>

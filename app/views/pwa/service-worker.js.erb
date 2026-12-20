@@ -37,7 +37,7 @@ async function cacheShell() {
   const assets = await caches.open(ASSET_CACHE)
   for (const url of urls) {
     await cacheAsset(assets, url)
-    // Fonts referenced from the stylesheet (Bootstrap Icons).
+    // Fonts and images referenced from the stylesheets.
     if (url.endsWith(".css")) {
       const css = await (await assets.match(url))?.text()
       for (const m of (css || "").matchAll(/url\(["']?(\/assets\/[^"')?#]+)/g)) await cacheAsset(assets, m[1])

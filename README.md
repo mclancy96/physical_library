@@ -10,7 +10,7 @@ Our home library: a catalog of the books on our shelves, who has borrowed what, 
 - **Members:** everyone signs in with a name or email and password. Admins manage members, settings and imports.
 - **Offline:** search the whole catalog with covers, check "do I own this?" by scanning a barcode in a bookshop, queue books to add, and update your reading. Everything syncs when the phone reaches the NAS again.
 
-Built with Rails 8.1, SQLite and Bootstrap 5 (bundled into the app, so no CDN is needed and it works offline).
+Built with Rails 8.1, SQLite and the Playbook design system (bundled into the app, so no CDN is needed and it works offline).
 
 ## Who can do what
 
@@ -186,12 +186,27 @@ bundle exec rspec
 bin/rubocop
 ```
 
-## Developing: Playbook (the design system, moving in gradually)
+## Developing: Playbook (the design system)
 
-The app is Bootstrap, and is being moved to [Playbook](https://github.com/powerhome/playbook) a piece at a time. So far
-every dropdown of real records (authors, genres, series, publishers, shelves, members, collections) is a Playbook
-dropdown: searchable, with a clear button and a height limit. Use `record_dropdown` (a form field) or
-`record_dropdown_tag` (a plain field) from `LookupHelper`; they submit record ids, never names.
+The whole app uses [Playbook](https://github.com/powerhome/playbook); Bootstrap is gone. Every dropdown of real records
+(authors, genres, series, publishers, shelves, members, collections) is a searchable Playbook dropdown with a clear button
+and a height limit. Use `record_dropdown` (a form field) or `record_dropdown_tag` (a plain field) from `LookupHelper`;
+they submit record ids, never names.
+
+**How the pages are built**
+
+- **`UiHelper`** wraps Playbook's markup around normal Rails inputs, so field names, ids and values are unchanged:
+  `ui_text`, `ui_area`, `ui_select`, `ui_checkbox`, `ui_toggle` (form builder) and `ui_text_tag`, `ui_select_tag`,
+  `ui_check_tag`, `ui_radio_tag` (plain). Buttons, badges, alerts and icons are `ui_btn(:primary, size: :sm)`,
+  `ui_badge`, `ui_alert`, `ui_icon`.
+- **Layout and spacing** use Playbook's utility classes (`display_flex`, `gap_sm`, `mb_xs`, `p_sm`, …). Playbook has no
+  grid, alert or navbar, so `app/assets/stylesheets/_ui.scss` supplies a small layer: a 12-column `.ui-row`/`.ui-col-*`
+  grid, the top bar, bottom tab bar, menus, dialogs, toasts, tables and pagination, plus the theme variables (`--ui-*`)
+  and a minimal reset. Keep that file small; use a Playbook class when one exists.
+- **Headings:** Playbook only styles `pb_title_1` to `pb_title_4`; `ui-title-lg` makes a compact section heading.
+- **JavaScript-built screens** (offline mode, scanner) use `app/javascript/lib/ui.js`: `icon()`, `btn()`, `badge()`,
+  `alertBox()`, `textField()`, `selectField()`. The SVGs are bundled into the script (`--loader:.svg=text`).
+- **Dark mode** is a `dark` class on `<html>`, set before paint by `shared/_theme` and kept in step by `lib/theme.js`.
 
 Playbook needs more than the gem. These are the pieces, and why:
 
@@ -208,14 +223,11 @@ Playbook needs more than the gem. These are the pieces, and why:
   `@fortawesome/fontawesome-free` (`svgs/solid/`) into `app/assets/icons`.
 - **Layout:** `shared/_head` loads `playbook` before the app stylesheet (so ours wins) and the `playbook` script.
 - **Dark mode:** Playbook turns on dark styles with a `dark` class on the kit. `record_dropdown_controller.js` keeps that
-  class in step with the app's theme, and `_playbook.scss` points the dark colours at Bootstrap's greys (Playbook's
+  class in step with the app's theme, and `_playbook.scss` points the dark colours at the app's own greys (Playbook's
   rules use `!important`, so ours do too).
 - **Adding on the spot:** the "Create …" row of a dropdown with a `kind` makes the record through `POST /lookups` and
   swaps the typed text for the real record, so only ids are ever submitted.
 - Options are `{ id:, label:, value: }`. The **id** is what the form submits.
-
-Still Bootstrap: the page chrome, buttons, cards, text inputs and the short fixed lists (read status, rating, sort,
-length), which stay native selects.
 
 ## Developing: SQLite migrations
 

@@ -1,5 +1,5 @@
 <% content_for :title, "Set up" %>
-<h2 class="pb_title_kit pb_title_5">Welcome!</h2>
+<h2 class="pb_title_kit pb_title_4">Welcome!</h2>
 <p class="ui-muted ui-small">Create the first account. It's the admin: it can add members, change settings and import from LibraryThing.</p>
 <%= form_with model: @member, url: setup_path, data: { turbo: false } do |f| %>
   <%= render "setups/member_fields", f: f, member: @member %>

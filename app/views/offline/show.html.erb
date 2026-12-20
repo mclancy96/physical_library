@@ -1,23 +1,21 @@
-<nav class="navbar bg-body-tertiary border_bottom_default sticky-top">
-  <div class="ui-container-fluid">
-    <a class="navbar-brand display_flex align_items_center gap_xs" href="#/">
-      <img src="<%= asset_path("cat_logo.png") %>" alt="" width="40" height="40">
-      <span>Millian Library</span>
-    </a>
-    <span class="pb_badge_kit_warning">Offline</span>
-    <div class="display_none d-lg-flex gap_sm ml_auto">
-      <a class="nav-link" href="#/" data-offline-tab="catalog">Catalog</a>
-      <a class="nav-link" href="#/scan" data-offline-tab="scan">Do I own this?</a>
-      <a class="nav-link" href="#/queue" data-offline-tab="queue">Waiting to sync <span class="pb_badge_kit_info" data-queue-count></span></a>
-      <a class="nav-link" href="/">Reconnect</a>
-    </div>
-  </div>
+<nav class="ui-topbar" aria-label="Offline">
+  <a class="ui-topbar-brand" href="#/">
+    <img src="<%= asset_path("cat_logo.png") %>" alt="" width="40" height="40">
+    <span>Millian Library</span>
+  </a>
+  <%= ui_badge "Offline", variant: :warning, rounded: true %>
+  <ul class="ui-topbar-links ml_auto">
+    <li><a href="#/" data-offline-tab="catalog">Catalog</a></li>
+    <li><a href="#/scan" data-offline-tab="scan">Do I own this?</a></li>
+    <li><a href="#/queue" data-offline-tab="queue">Waiting to sync <span data-queue-count></span></a></li>
+    <li><a href="/">Reconnect</a></li>
+  </ul>
 </nav>
-<div class="toast-container position-fixed top-0 end-0 p_sm" id="toasts"></div>
+<div class="ui-toasts" id="toasts"></div>
 <main class="ui-container py_sm" id="offline-app"><p class="ui-muted">Loading your saved catalog…</p></main>
-<nav class="tabbar ui-hide-lg" aria-label="Offline">
-  <a class="tabbar-item" href="#/" data-offline-tab="catalog"><%= ui_icon "book" %><span>Catalog</span></a>
-  <a class="tabbar-item" href="#/scan" data-offline-tab="scan"><%= ui_icon "barcode" %><span>Own it?</span></a>
-  <a class="tabbar-item" href="#/queue" data-offline-tab="queue"><%= ui_icon "cloud-arrow-up" %><span>Sync <span class="pb_badge_kit_info" data-queue-count></span></span></a>
-  <a class="tabbar-item" href="/"><%= ui_icon "rotate" %><span>Reconnect</span></a>
+<nav class="ui-tabbar" aria-label="Offline">
+  <a class="ui-tabbar-item" href="#/" data-offline-tab="catalog"><%= ui_icon "book" %><span>Catalog</span></a>
+  <a class="ui-tabbar-item" href="#/scan" data-offline-tab="scan"><%= ui_icon "barcode" %><span>Own it?</span></a>
+  <a class="ui-tabbar-item" href="#/queue" data-offline-tab="queue"><%= ui_icon "cloud-arrow-up" %><span>Sync <span data-queue-count></span></span></a>
+  <a class="ui-tabbar-item" href="/"><%= ui_icon "rotate" %><span>Reconnect</span></a>
 </nav>

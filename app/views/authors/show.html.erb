@@ -7,5 +7,5 @@
   <% if admin? %><%= link_to "Edit", edit_author_path(@author), class: ui_btn(:secondary) %><% end %>
 </div>
 <% if @author.biography.present? %><p><%= simple_format(@author.biography) %></p><% end %>
-<h2 class="pb_title_kit pb_title_4 mt_sm"><%= pluralize(@books.size, "book") %></h2>
+<h2 class="pb_title_kit pb_title_4 ui-title-lg mt_sm"><%= pluralize(@books.size, "book") %></h2>
 <div class="ui-row"><%= render partial: "books/book", collection: @books, as: :book %></div>

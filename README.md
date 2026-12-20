@@ -88,6 +88,8 @@ Tailscale is already set up for the Pimsleur app, so this is the same container 
 
 **Backups:** the database (`production.sqlite3`), cover images and the app's secret key are all in `/volume2/docker/library`. Include that folder in your NAS backups.
 
+**Possible duplicates:** an admin can open **Possible duplicates** (account menu) to see authors, genres, publishers and shelves whose names look alike, such as "J. R. R. Tolkien" and "JRR Tolkien". Pick the spelling to keep and press Merge: every book and series that used the others moves to it, and the others are removed. Any two can be merged by hand at the bottom of the page, and an author's edit page has a Merge box too. Books with the same title and author are listed for you to clean up by hand, never merged automatically.
+
 **Download a backup:** an admin can go to Admin → Imports → **Back up everything** for one zip with a consistent copy of the database and every cover image. It's safe to take while the app is running, and it is checked before it downloads. It holds everyone's sign-in details, so keep it private. To restore, stop the container, copy `production.sqlite3` and the contents of `storage/` from the zip into `/volume2/docker/library` (keep the `secret_key_base` file that's already there), then start it again.
 
 **If the app can't start or save:** it runs as user ID 1000 inside the container. If the log says "permission denied" or "readonly database", give everyone read/write on the storage folder, or run the container as root (in compose: `user: "0:0"`).

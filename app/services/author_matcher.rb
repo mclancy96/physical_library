@@ -40,6 +40,12 @@ class AuthorMatcher
     close.one? ? Author.find(close.first.id) : nil
   end
 
+  # Could these two people be the same author? Same test the matcher uses, for the duplicates page.
+  def similar?(a, b)
+    return false if a.last.blank? || b.last.blank?
+    a.key == b.key || (similar_last?(a.last, b.last) && compatible_first?(a.first, b.first))
+  end
+
   private
 
   def similar_last?(a, b)

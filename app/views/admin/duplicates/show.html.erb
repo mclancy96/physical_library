@@ -1,0 +1,61 @@
+<% content_for :title, "Possible duplicates" %>
+<% labels = { "author" => "Authors", "genre" => "Genres", "publisher" => "Publishers", "shelf" => "Shelves" } %>
+<h1>Possible duplicates</h1>
+<p class="text-body-secondary">
+  Names that look like the same thing. In each group, pick the spelling to keep and merge: every book (and series) that used the others
+  moves to it, and the others are removed. Nothing changes until you press Merge.
+</p>
+
+<% @kinds.each do |kind| %>
+  <% groups = @groups.fetch(kind) %>
+  <h2 class="h5 mt-4"><%= labels.fetch(kind) %> <span class="badge text-bg-secondary rounded-pill"><%= groups.size %></span></h2>
+  <% if groups.empty? %>
+    <p class="text-body-secondary">None that look alike.</p>
+  <% else %>
+    <% groups.each do |group| %>
+      <%= form_with url: admin_duplicates_path, method: :post, class: "card mb-2", data: { turbo_confirm: "Merge these into the one you picked? The others are removed." } do %>
+        <div class="card-body">
+          <%= hidden_field_tag :kind, kind, id: nil %>
+          <% group.ids.each do |id| %><%= hidden_field_tag "from_ids[]", id, id: nil %><% end %>
+          <% group.records.each_with_index do |record, i| %>
+            <div class="form-check">
+              <%= radio_button_tag :into_id, record.id, i.zero?, class: "form-check-input", id: "into_#{kind}_#{record.id}" %>
+              <%= label_tag "into_#{kind}_#{record.id}", class: "form-check-label" do %>
+                <%= record.name %> <span class="text-body-secondary small">· <%= pluralize(group.counts.fetch(record.id, 0), "book") %></span>
+              <% end %>
+            </div>
+          <% end %>
+          <%= submit_tag "Merge into the selected", class: "btn btn-sm btn-primary mt-2" %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<h2 class="h5 mt-4">Books listed twice <span class="badge text-bg-secondary rounded-pill"><%= @books.size %></span></h2>
+<% if @books.empty? %>
+  <p class="text-body-secondary">No two books share both a title and an author.</p>
+<% else %>
+  <p class="text-body-secondary small">Same title and same author. If you own two copies, keep one record and raise its copies; otherwise delete the extra. Books aren't merged automatically, since each may carry its own reading history.</p>
+  <% @books.each do |list| %>
+    <div class="card mb-2"><div class="card-body">
+      <% list.each do |book| %>
+        <div><%= link_to book.title, book_path(book), class: "fw-semibold" %> <span class="small text-body-secondary">· <%= book.author_names.presence || "Unknown author" %> · <%= book.isbn13.presence || book.isbn10 || 'no ISBN' %></span>
+          · <%= link_to "Edit", edit_book_path(book) %></div>
+      <% end %>
+    </div></div>
+  <% end %>
+<% end %>
+
+<h2 class="h5 mt-4">Merge any two</h2>
+<p class="text-body-secondary small">For spellings the list above didn't catch.</p>
+<% @kinds.each do |kind| %>
+  <%= form_with url: admin_duplicates_path, method: :post, class: "row g-2 align-items-end mb-2", data: { turbo_confirm: "Merge the first into the second? The first is removed." } do %>
+    <%= hidden_field_tag :kind, kind, id: nil %>
+    <div class="col-12 col-md-4"><%= label_tag "any_from_#{kind}", "#{labels.fetch(kind).singularize} to remove", class: "form-label small mb-0" %>
+      <%= select_tag "from_ids[]", options_for_select(@all.fetch(kind)), id: "any_from_#{kind}", include_blank: true, class: "form-select form-select-sm" %></div>
+    <div class="col-12 col-md-4"><%= label_tag "any_into_#{kind}", "Merge into", class: "form-label small mb-0" %>
+      <%= select_tag :into_id, options_for_select(@all.fetch(kind)), id: "any_into_#{kind}", include_blank: true, class: "form-select form-select-sm" %></div>
+    <div class="col-auto"><%= submit_tag "Merge", class: "btn btn-sm btn-outline-primary" %></div>
+  <% end %>
+<% end %>

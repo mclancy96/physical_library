@@ -48,6 +48,7 @@ Rails.application.routes.draw do
     resource :series_lookup, only: :create
     resource :cover_refresh, only: :create
     resource :backup, only: :create
+    resource :duplicates, only: %i[show create]
   end
 
   resource :audit, only: :show

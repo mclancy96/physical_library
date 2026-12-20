@@ -9,3 +9,14 @@
     <%= f.submit "Save", class: "btn btn-primary" %> <%= link_to "Cancel", @author, class: "btn btn-outline-secondary" %>
   <% end %>
 </div></div>
+<div class="card mt-3"><div class="card-body">
+  <strong>Same author listed twice?</strong>
+  <div class="small text-body-secondary mb-2">Move all of this author's books and series to the other spelling, then remove this one.</div>
+  <%= form_with url: admin_duplicates_path, method: :post, class: "row g-2 align-items-end", data: { turbo_confirm: "Merge #{@author.name} into the author you chose? #{@author.name} is removed." } do %>
+    <%= hidden_field_tag :kind, "author" %>
+    <%= hidden_field_tag "from_ids[]", @author.id, id: nil %>
+    <div class="col-12 col-md-6"><%= label_tag :into_id, "Merge into", class: "form-label small mb-0" %>
+      <%= select_tag :into_id, options_for_select(Author.where.not(id: @author.id).alphabetical.pluck(:name, :id)), include_blank: true, class: "form-select" %></div>
+    <div class="col-auto"><%= submit_tag "Merge", class: "btn btn-outline-primary" %></div>
+  <% end %>
+</div></div>

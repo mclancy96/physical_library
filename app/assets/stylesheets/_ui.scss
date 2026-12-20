@@ -249,3 +249,31 @@ html.dark .pb_badge_kit_neutral, html.dark .pb_badge_kit_neutral_rounded { backg
 .ui-tabbar-item .ui-icon svg { width: 1.35rem; height: 1.35rem; }
 .pb_select_kit_caret svg { width: 1em; height: 1em; fill: currentColor; }
 .book-details dd, .book-details dt { overflow-wrap: anywhere; }
+
+// ---------- Fixes found on a real iPhone ----------
+// Icons: Playbook paints icon colours on the <svg> itself (so a button's colour never reaches them), shows the <svg> as
+// display:flex, and leaves overflow visible. Make them plain 1em inline icons that follow the surrounding text colour.
+svg.pb_custom_icon { display: inline-block; width: 1em; height: 1em; max-width: none; flex: none; overflow: hidden; fill: currentColor; color: inherit; }
+svg.pb_custom_icon.svg_fw { width: 1.25em; }
+
+// A selected button in a group (theme switch, list/cover switch).
+.ui-btn-group .pb_button_kit.active, html.dark .ui-btn-group .pb_button_kit.active {
+  background-color: var(--ui-primary); color: var(--ui-primary-contrast); box-shadow: none;
+}
+.view-switch .pb_button_kit { min-width: 2.5rem; justify-content: center; overflow: hidden; }
+
+// Native <button>s used as list rows (Log out): iOS paints these as blue pills unless told otherwise.
+.ui-list > form.button_to { padding: 0; display: block; }
+button.ui-list-item-link {
+  width: 100%; margin: 0; padding: .65rem .85rem; border: 0; border-radius: 0; background: none;
+  color: var(--ui-text); font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+button.ui-list-item-link:hover { background: var(--ui-surface); }
+
+// Dark mode: Playbook's captions (field labels, hints) are too dim on a dark page.
+html.dark [class*="pb_caption_kit"], html.dark .pb_text_input_kit_label { color: var(--ui-muted) !important; }
+html.dark .pb_text_input_kit_label, html.dark .pb_select_kit_label [class*="pb_caption_kit"], html.dark .pb_textarea_kit_label { color: #c4ccd3 !important; }
+html.dark .ui-hint, html.dark .ui_hint { color: var(--ui-muted) !important; }
+.view-switch { contain: paint; flex: none; }
+.view-switch .pb_button_kit { height: 2rem; padding: 0 .5rem; }
+.view-switch svg.pb_custom_icon { width: 1.1rem; height: 1.1rem; }

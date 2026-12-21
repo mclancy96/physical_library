@@ -70,7 +70,7 @@ async function navigate(request) {
     return await withTimeout(fetch(request), NETWORK_TIMEOUT_MS)
   } catch (_) {
     const cached = await caches.match(SHELL_URL, { cacheName: SHELL_CACHE })
-    return cached || new Response("<h1 class="pb_title_kit pb_title_3">Offline</h1><p>The library can't be reached.</p>", { status: 503, headers: { "Content-Type": "text/html" } })
+    return cached || new Response("<h1>Offline</h1><p>The library can't be reached.</p>", { status: 503, headers: { "Content-Type": "text/html" } })
   }
 }
 
